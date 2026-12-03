@@ -3,7 +3,7 @@
 TallyPrime EDU, run on 3-Dec-2026 with a new, empty company. In order; only what this invoice needed. Menu paths are
 TallyPrime's (Gateway of Tally, or Alt+K / Alt+G). Screenshots in `screens/`. Values Aryan did not give (addresses,
 PINs, the customer's PAN and GSTIN) come from the same company in our earlier S2 run. The set-up screenshots named in
-the last column are in `extra/screens/`.
+the last column are in `screens/tally/`.
 
 | # | What | Menu path in TallyPrime | Fields set (everything else left at Tally's default) | Screen |
 |---|---|---|---|---|
@@ -30,4 +30,4 @@ each); Provide GST/e-Way Bill details Yes → Additional Details (left empty); B
 
 **In our app** the Create menu lists the same masters in this order (Company, F11, GST Details, Ledger, Unit, Stock Item,
 Voucher Type: Sales). For the app screenshots the masters were entered through its API with the same values;
-`extra/screens/app_01` … `app_03` show the voucher type numbering entered on the screen.
+`screens/app/app_01` … `app_03` show the voucher type numbering entered on the screen.

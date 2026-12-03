@@ -8,7 +8,7 @@
    We made only the set-up the invoice needed (`setup.md`), then posted **Sales SI/26-27/0420** dated **2-Dec-2026** to
    Ganesh Engineering: Hydraulic Valve, 100 NOS at ₹5,000, HSN 8481, GST 18 %. Tally gave the number itself and showed the
    due date 1-Jan-2027 from the customer's 30-day credit period. We captured every sub-screen the invoice opened before posting, and the
-   reports after (`screens/`), and exported the voucher and the trial balance with Tally's own export (`exports/`; all masters in `extra/exports/`).
+   reports after (`screens/tally/`), and exported the voucher and the trial balance with Tally's own export (`exports/`; all masters in `extra/exports/`).
 2. **Checked the result.** Tally posted exactly your expected entry. The Day Book (`after_02`) shows Ganesh Engineering
    Dr 5,90,000.00; Sales – Domestic Cr 5,00,000.00; Output CGST Cr 45,000.00; Output SGST Cr 45,000.00. The Trial Balance on
    2-Dec-26 is 5,90,000.00 on each side (`after_04`, `after_05`, `exports/tally_trial_balance_2-Dec-26.xml`).
@@ -17,7 +17,7 @@
    is in `extra/fields_tally_xml.md`.
 4. **Our app.** Our app copies TallyPrime. Where it lacked something Tally keeps on this invoice, we added it (voucher type
    numbering, the buyer's PIN code and PAN, consignee, e-Way Bill details, godown and batch). The same invoice in our app
-   gives the same number, entry, bill and trial balance (`extra/screens/app_*`, `extra/exports/app_*.json`).
+   gives the same number, entry, bill and trial balance (`screens/app/app_*`, `extra/exports/app_*.json`).
 5. **Filled your common form** for the run (`event.json`), by hand, from our app's posted invoice (approved by a second person).
    Our app does not build or send the event yet; that is our next step (see question 1).
 
@@ -40,8 +40,8 @@ the mode for a service invoice or a price escalation (in our S2 run, the Debit N
 approver tag (`ISSECURITYONWHENENTERED` No). TallyPrime can keep user details when the company uses security control or
 its audit features; this company did not, and we did not test those.
 **Our app has the Approve step you suggest:**
-- the **Accounts Executive** saves the invoice (it waits, `extra/screens/app_05`);
-- the **Accounts Manager** approves it (`extra/screens/app_06`, `app_07`), and only then is it posted;
+- the **Accounts Executive** saves the invoice (it waits, `screens/app/app_05`);
+- the **Accounts Manager** approves it (`screens/app/app_06`, `app_07`), and only then is it posted;
 - only the Accounts Manager can approve (the test checks that the maker is refused); the database also refuses an
   approval by the same person who saved it.
 
@@ -56,7 +56,7 @@ Batch", by itself (XML `BATCHALLOCATIONS.LIST`). It also needs a **sales ledger*
 Accounting Invoice mode asks for no stock item (not tried in this run; our earlier S2 run used it for the Debit Note). Item lines stay in our app (OTHER), as
 your v0 says. Our app now keeps the godown and batch names too.
 
-**3. Who sets the voucher number?** **Tally's numbering**, on the Sales voucher type, set once (`extra/screens/setup_10a`, `setup_10b`):
+**3. Who sets the voucher number?** **Tally's numbering**, on the Sales voucher type, set once (`screens/tally/setup_10a`, `setup_10b`):
 - prefix "SI/26-27/" from 1-Apr-26;
 - starting number 420;
 - width 4, prefill with zero;
@@ -129,15 +129,13 @@ b80460fa-ca41-4de3-adf7-b41ac6dba8f7 (Accounts Manager, `decided_by_contact_id`)
 | File | What |
 |---|---|
 | `README.md` | this |
-| `fields.md` | every field: screen, sub-screens, F12-hidden, XML-only; value, mandatory, fact, ENG/PNC/APP/OTHER, our app |
+| `fields.md` | first your facts → the screen field and screenshot each comes from (Tally and our app); then every field: screen, sub-screens, F12, XML-only; where it is seen, value, mandatory, fact, ENG/PNC/APP/OTHER, our app |
 | `setup.md` | the least set-up, in order, with menu paths |
 | `event.json` | the common form, filled in |
-| `screens/invoice_*` | TallyPrime invoice: mode, the sub-screens it opened, F12, before posting, after save. Not opened: I More Details, L Optional, T Post-Dated |
-| `screens/after_*` | TallyPrime after posting: Day Book, the posted voucher, Trial Balance |
+| `screens/tally/` | **The real TallyPrime** (26): `setup_*` the set-up behind `setup.md`; `invoice_*` the invoice (mode, every sub-screen it opened, F12, before posting, after save; not opened: I More Details, L Optional, T Post-Dated); `after_*` after posting (Day Book, the posted voucher, Trial Balance) |
+| `screens/app/` | **Our app** (11): `app_*` numbering, the invoice, maker → checker, Day Book, Trial Balance, Ledger Vouchers |
 | `exports/tally_*.xml` | TallyPrime's own export: Day Book (whole voucher) and Trial Balance |
 | **`extra/`** | **More than you asked, for checking if you want it:** |
 | `extra/fields_tally_xml.md` | all 329 tags of Tally's posted voucher, each explained (proof no field was missed) |
-| `extra/screens/setup_*` | TallyPrime set-up screens behind `setup.md` (10 masters and the voucher type) |
-| `extra/screens/app_*` | our app: numbering, the invoice, maker → checker, Day Book, Trial Balance, Ledger Vouchers |
 | `extra/exports/tally_all_masters.xml` | TallyPrime's export of all masters |
 | `extra/exports/app_*.json` | our app's posted invoice and trial balance |
