@@ -1,0 +1,90 @@
+{
+  "event": "AE-EV-106",
+  "name": "Monthly TDS deposit by challan",
+  "date": "2026-11-05",
+  "voucher_type": "Payment",
+  "narration": "AE-EV-106 Monthly TDS deposit by challan",
+  "balanced": true,
+  "totals": {
+    "debit": 86400.0,
+    "credit": 86400.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "TDS Payable - Salary (old 192)",
+      "group": "Duties & Taxes",
+      "check": true
+    },
+    {
+      "name": "TDS Payable - Contractors (old 194C)",
+      "group": "Duties & Taxes",
+      "check": true
+    },
+    {
+      "name": "TDS Payable - Professional Fees (old 194J)",
+      "group": "Duties & Taxes",
+      "check": true
+    },
+    {
+      "name": "TDS Payable - Rent (old 194I)",
+      "group": "Duties & Taxes",
+      "check": true
+    },
+    {
+      "name": "TDS Payable - Purchase of Goods (old 194Q)",
+      "group": "Duties & Taxes",
+      "check": true
+    },
+    {
+      "name": "HDFC Bank Current",
+      "group": "Bank Accounts",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "TDS Payable - Salary (old 192)",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 65000.0
+    },
+    {
+      "side": "Dr",
+      "ledger": "TDS Payable - Contractors (old 194C)",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 3700.0
+    },
+    {
+      "side": "Dr",
+      "ledger": "TDS Payable - Professional Fees (old 194J)",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 9000.0
+    },
+    {
+      "side": "Dr",
+      "ledger": "TDS Payable - Rent (old 194I)",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 7500.0
+    },
+    {
+      "side": "Dr",
+      "ledger": "TDS Payable - Purchase of Goods (old 194Q)",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 1200.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "HDFC Bank Current",
+      "group": "Bank Accounts",
+      "check": true,
+      "amount": 86400.0
+    }
+  ],
+  "assumptions": []
+}

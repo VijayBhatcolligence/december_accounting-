@@ -1,0 +1,572 @@
+<title>Accounting Completeness Map</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: one report column in bands (answer, rings, ladder, order, map, curve, outside, decisions), Aikyat Day Book tokens */
+:root {
+  --page: #f3f5f8; --card: #ffffff; --sunken: #f7f9fb; --band: #e9eef5;
+  --line-hair: #e2e7ee; --line: #d3dae4; --line-strong: #aeb9c8;
+  --ink: #0f1a2a; --ink-2: #3a4759; --muted: #5d6b7e;
+  --accent: #1f5fd1; --accent-tint: #e8f0ff;
+  --dr: #1e4fb8; --dr-tint: #e7eefc; --cr: #a3450a; --cr-tint: #fbeee3;
+  --k: #1f5fd1; --k-tint: #e8f0ff;            /* ring 0 kernel */
+  --c: #6a3cbc; --c-tint: #efe9fb;            /* ring 1 capabilities */
+  --p: #475569; --p-tint: #eaeef3;            /* ring 2 producers */
+  --l1: #dde3ea; --l1-ink: #2f3b4c;           /* recordable */
+  --l2: #b7e3e8; --l2-ink: #0a4f57;           /* controlled */
+  --l3: #11734f; --l3-ink: #ffffff;           /* automatic */
+  --l4: #0b3f2c; --l4-ink: #ffffff;           /* proven */
+  --ok: #11734f; --ok-tint: #e2f4ec; --part: #8a5200; --part-tint: #fbf0d9; --warn: #b42318; --warn-tint: #fdeceb;
+  --shadow: 0 1px 2px rgba(15,26,42,0.06);
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --page: #0d1218; --card: #151b23; --sunken: #11171e; --band: #1d2631;
+  --line-hair: #252f3c; --line: #2f3a49; --line-strong: #46546a;
+  --ink: #e8edf4; --ink-2: #b8c2d0; --muted: #8d9aac;
+  --accent: #78a6ff; --accent-tint: #1b2a45;
+  --dr: #8db1ff; --dr-tint: #1a2640; --cr: #f2ab6c; --cr-tint: #2f2116;
+  --k: #78a6ff; --k-tint: #1b2a45; --c: #bea2ff; --c-tint: #261d3c; --p: #b0bccb; --p-tint: #232b36;
+  --l1: #2c3644; --l1-ink: #d5dce6; --l2: #14535b; --l2-ink: #d9f6f9; --l3: #2f9e70; --l3-ink: #06140e; --l4: #7fe0b5; --l4-ink: #06140e;
+  --ok: #55d4a4; --ok-tint: #10302a; --part: #f2bb52; --part-tint: #2f2410; --warn: #ff8b80; --warn-tint: #3a1714;
+  --shadow: 0 1px 2px rgba(0,0,0,0.4); color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --page: #0d1218; --card: #151b23; --sunken: #11171e; --band: #1d2631;
+  --line-hair: #252f3c; --line: #2f3a49; --line-strong: #46546a;
+  --ink: #e8edf4; --ink-2: #b8c2d0; --muted: #8d9aac;
+  --accent: #78a6ff; --accent-tint: #1b2a45;
+  --dr: #8db1ff; --dr-tint: #1a2640; --cr: #f2ab6c; --cr-tint: #2f2116;
+  --k: #78a6ff; --k-tint: #1b2a45; --c: #bea2ff; --c-tint: #261d3c; --p: #b0bccb; --p-tint: #232b36;
+  --l1: #2c3644; --l1-ink: #d5dce6; --l2: #14535b; --l2-ink: #d9f6f9; --l3: #2f9e70; --l3-ink: #06140e; --l4: #7fe0b5; --l4-ink: #06140e;
+  --ok: #55d4a4; --ok-tint: #10302a; --part: #f2bb52; --part-tint: #2f2410; --warn: #ff8b80; --warn-tint: #3a1714;
+  --shadow: 0 1px 2px rgba(0,0,0,0.4); color-scheme: dark; }
+
+* { box-sizing: border-box; }
+body { background: var(--page); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.55; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 28px 64px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
+h1, h2, h3 { text-wrap: balance; margin: 0; line-height: 1.25; }
+h1 { font-size: clamp(26px, 4vw, 36px); font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: 21px; font-weight: 600; }
+h3 { font-size: 16px; font-weight: 600; }
+p { margin: 0; max-width: 72ch; }
+.eyebrow { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted); }
+.sm { font-size: 13px; }
+.band { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 22px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; box-shadow: var(--shadow); min-width: 0; }
+.band > header { display: grid; gap: 6px; }
+.qtag { font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--accent); }
+ul.points { margin: 0; padding-left: 18px; display: grid; gap: 6px; max-width: 78ch; }
+ul.points li::marker { color: var(--muted); }
+.cols { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.cols > * { min-width: 0; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th { text-align: left; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+td { padding: 8px 10px; border-bottom: 1px solid var(--line-hair); vertical-align: top; }
+td.num, th.num { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.pill { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
+.pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.st-built { color: var(--ok); background: var(--ok-tint); }
+.st-part { color: var(--part); background: var(--part-tint); }
+.st-none { color: var(--muted); background: var(--sunken); border: 1px solid var(--line); }
+.st-mate { color: var(--c); background: var(--c-tint); }
+
+@media (max-width: 480px) { .band { padding: 16px; } .chip .nm { max-width: 190px; } }
+/* header */
+.top { display: grid; gap: 10px; padding-block: 8px 0; }
+.top p.lede { font-size: 17px; color: var(--ink-2); max-width: 70ch; }
+
+/* where we are */
+.now { display: grid; gap: 18px; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: start; }
+@media (max-width: 860px) { .now { grid-template-columns: minmax(0, 1fr); } }
+.tiles { display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tile { background: var(--sunken); border: 1px solid var(--line-hair); border-radius: 8px; padding: 12px 14px; display: grid; gap: 2px; }
+.tile .big { font-family: var(--mono); font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.tile .of { color: var(--muted); font-size: 15px; font-weight: 500; }
+.waffle { display: grid; grid-template-columns: repeat(15, minmax(0, 1fr)); gap: 3px; }
+.cell { aspect-ratio: 1; max-width: 100%; border-radius: 3px; border: 1px solid var(--line); background: var(--card); padding: 0; cursor: pointer; }
+.cell.l1 { background: var(--l1); border-color: var(--l1); }
+.cell.l2 { background: var(--l2); border-color: var(--l2); }
+.cell.l3 { background: var(--l3); border-color: var(--l3); }
+.cell.l4 { background: var(--l4); border-color: var(--l4); }
+.cell.sel, .cell:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12.5px; color: var(--ink-2); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 12px; height: 12px; border-radius: 3px; border: 1px solid var(--line); background: var(--card); display: inline-block; }
+.sw.l1 { background: var(--l1); border-color: var(--l1); } .sw.l2 { background: var(--l2); border-color: var(--l2); }
+.sw.l3 { background: var(--l3); border-color: var(--l3); } .sw.l4 { background: var(--l4); border-color: var(--l4); }
+
+/* rings */
+.rings { display: grid; gap: 20px; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); align-items: center; }
+@media (max-width: 760px) { .rings { grid-template-columns: minmax(0, 1fr); } .rings svg { max-width: 300px; margin: 0 auto; } }
+.rings svg { width: 100%; height: auto; display: block; }
+.ringcard { border-radius: 10px; padding: 14px; display: grid; gap: 8px; border: 1px solid var(--line-hair); background: var(--sunken); }
+.ringcard h3 { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.ringcard .tag { font-family: var(--mono); font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 4px; }
+.r0 .tag { color: var(--k); background: var(--k-tint); }
+.r1 .tag { color: var(--c); background: var(--c-tint); }
+.r2 .tag { color: var(--p); background: var(--p-tint); }
+.test { font-size: 14px; color: var(--ink-2); }
+.test b { color: var(--ink); font-weight: 600; }
+.members { display: flex; flex-wrap: wrap; gap: 6px; }
+.mem { font-size: 12.5px; padding: 3px 9px; border-radius: 6px; border: 1px solid var(--line); background: var(--card); display: inline-flex; gap: 6px; align-items: center; }
+.mem i { font-style: normal; font-family: var(--mono); font-size: 11px; color: var(--muted); }
+.mem.built { border-color: var(--ok); } .mem.part { border-color: var(--part); border-style: dashed; } .mem.mate { border-color: var(--c); border-style: dotted; }
+.mem .d { width: 7px; height: 7px; border-radius: 50%; background: var(--line-strong); }
+.mem.built .d { background: var(--ok); } .mem.part .d { background: var(--part); } .mem.mate .d { background: var(--c); }
+.threelevels { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.threelevels > div { border-left: 3px solid var(--line-strong); padding: 4px 0 4px 12px; display: grid; gap: 2px; }
+
+/* ladder */
+.ladder { display: grid; gap: 8px; }
+.step { display: grid; grid-template-columns: 74px minmax(0, 1fr) minmax(0, 1.2fr) 92px; gap: 14px; align-items: center; padding: 10px 12px; border-radius: 8px; background: var(--sunken); border: 1px solid var(--line-hair); }
+@media (max-width: 760px) { .step { grid-template-columns: 64px minmax(0, 1fr); } .step .needs { grid-column: 2; } .step .cnt { grid-column: 2; text-align: left; } }
+.lv { font-family: var(--mono); font-weight: 600; font-size: 13px; padding: 4px 0; border-radius: 6px; text-align: center; }
+.lv.l0 { background: var(--card); border: 1px dashed var(--line-strong); color: var(--muted); }
+.lv.l1 { background: var(--l1); color: var(--l1-ink); } .lv.l2 { background: var(--l2); color: var(--l2-ink); }
+.lv.l3 { background: var(--l3); color: var(--l3-ink); } .lv.l4 { background: var(--l4); color: var(--l4-ink); }
+.step .cnt { text-align: right; font-family: var(--mono); font-size: 14px; }
+.step .needs { font-size: 13px; color: var(--ink-2); }
+
+/* rules */
+ol.rules { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; counter-reset: r; }
+ol.rules li { counter-increment: r; display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 10px; align-items: start; }
+ol.rules li::before { content: "R" counter(r); font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--accent); background: var(--accent-tint); border-radius: 6px; text-align: center; padding: 3px 0; }
+.formula { font-family: var(--mono); font-size: 13.5px; background: var(--sunken); border: 1px solid var(--line-hair); border-radius: 8px; padding: 12px 14px; overflow-x: auto; white-space: nowrap; }
+
+/* build map */
+.mapgrid { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr) 360px; align-items: start; }
+@media (max-width: 980px) { .mapgrid { grid-template-columns: minmax(0, 1fr); } }
+.filters { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.filters label { font-size: 12.5px; color: var(--muted); display: inline-flex; gap: 6px; align-items: center; max-width: 100%; min-width: 0; }
+.filters select { max-width: min(240px, 62vw); }
+select, input[type="search"] { font: inherit; font-size: 13.5px; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; min-width: 0; max-width: 100%; }
+input[type="search"] { width: 190px; }
+.waves { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; }
+.wave { border: 1px solid var(--line-hair); border-radius: 10px; background: var(--sunken); padding: 12px; display: grid; gap: 10px; }
+.wave.here { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.whead { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; }
+.wno { font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--muted); }
+.wname { font-weight: 600; }
+.wstat { font-family: var(--mono); font-size: 12.5px; color: var(--ink-2); }
+.wwhy { font-size: 13px; color: var(--ink-2); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font: inherit; font-size: 12.5px; text-align: left; display: inline-flex; gap: 6px; align-items: center; max-width: 100%; padding: 4px 9px; border-radius: 6px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+.chip .id { font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+.chip .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 240px; }
+.chip.l1 { background: var(--l1); border-color: var(--l1); color: var(--l1-ink); }
+.chip.l2 { background: var(--l2); border-color: var(--l2); color: var(--l2-ink); }
+.chip.l3 { background: var(--l3); border-color: var(--l3); color: var(--l3-ink); }
+.chip.l4 { background: var(--l4); border-color: var(--l4); color: var(--l4-ink); }
+.chip.l1 .id, .chip.l2 .id, .chip.l3 .id, .chip.l4 .id { color: inherit; opacity: 0.8; }
+.chip.cond { border-style: dashed; }
+.chip.dim { opacity: 0.22; }
+.chip.sel, .chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.chip .sh { font-family: var(--mono); font-size: 10.5px; opacity: 0.85; }
+
+.panel { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: grid; gap: 12px; box-shadow: var(--shadow); min-width: 0; }
+@media (max-width: 980px) { .panel { position: static; } }
+.panel h3 { font-size: 16px; }
+.kv { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 4px 10px; font-size: 13px; }
+.kv dt { color: var(--muted); } .kv dd { margin: 0; min-width: 0; }
+.blocks { display: flex; flex-wrap: wrap; gap: 5px; }
+.je { width: 100%; font-size: 12.5px; border: 1px solid var(--line-hair); border-radius: 8px; overflow: hidden; }
+.je td { padding: 5px 8px; border-bottom: 1px dotted var(--line-hair); }
+.je td.amt { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.drcr { font-family: var(--mono); font-size: 11px; font-weight: 600; padding: 1px 5px; border-radius: 4px; }
+.drcr.Dr { color: var(--dr); background: var(--dr-tint); } .drcr.Cr { color: var(--cr); background: var(--cr-tint); }
+.je tr.Cr td.led { padding-left: 22px; }
+.note { font-size: 13px; color: var(--ink-2); background: var(--sunken); border-radius: 8px; padding: 10px 12px; }
+
+/* curve */
+.curve svg { width: 100%; height: auto; display: block; min-width: 620px; }
+.curve text { fill: var(--muted); font-family: var(--sans); font-size: 11px; }
+.curve .grid line { stroke: var(--line-hair); }
+.curve .axis { stroke: var(--line-strong); }
+.curve .s1 { fill: none; stroke: var(--line-strong); stroke-width: 2; stroke-dasharray: 5 4; }
+.curve .s2 { fill: none; stroke: var(--l3); stroke-width: 2.5; }
+.curve .a2 { fill: var(--l2); opacity: 0.45; }
+.curve .dot2 { fill: var(--l3); } .curve .dot1 { fill: var(--line-strong); }
+.curve .now { fill: var(--accent); } .curve .nowline { stroke: var(--accent); stroke-dasharray: 3 3; }
+.curve text.lbl { fill: var(--ink); font-weight: 600; }
+.curve text.acc { fill: var(--accent); font-weight: 600; }
+
+/* decisions */
+.dec td:first-child { font-family: var(--mono); color: var(--muted); white-space: nowrap; }
+.who { font-size: 12px; font-weight: 600; color: var(--muted); }
+footer p, .lede, .note { overflow-wrap: anywhere; }
+.je td.led { overflow-wrap: anywhere; }
+footer { font-size: 13px; color: var(--muted); display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) { .chip, .cell { transition: opacity .15s ease; } }
+</style>
+
+<div class="wrap">
+
+<header class="top">
+  <div class="eyebrow">Aikyat · Accounts Executive · the product's completeness · 30-Nov-2026</div>
+  <h1>Accounting Completeness Map</h1>
+  <p class="lede">The CA's <b id="n-total">149</b> accounting events are the measure of the product. This page says what the engine is, the order we build it in and why, and where <span class="mono">role-app-accounts-executive</span> stands today.</p>
+</header>
+
+<!-- WHERE WE ARE -->
+<section class="band" aria-labelledby="h-now">
+  <header><div class="eyebrow">Where we are today</div><h2 id="h-now">8 of 149 events are supported; the kernel is the next step</h2></header>
+  <div class="now">
+    <div style="display:grid; gap:10px">
+      <div class="waffle" id="waffle" role="group" aria-label="The 149 events, coloured by today's level; pick one to see it"></div>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div class="tiles" id="tiles"></div>
+  </div>
+  <p class="sm muted">Each square is one event of the CA's library, in its order (sales first, then purchase, expenses, bank …). Pick a square to open it in the build map below.</p>
+</section>
+
+<!-- Q1 -->
+<section class="band" aria-labelledby="h-q1">
+  <header><span class="qtag">Question 1</span><h2 id="h-q1">Can the CA's events measure how complete the product is?</h2></header>
+  <p><b>Yes.</b> The library lists everything an Accounts Executive records in a real company (a Bengaluru trading-cum-manufacturing company, FY 2026-27): <span id="n-post">115</span> events with an entry and <span id="n-nopost">34</span> without (holds, files, reconciliations). A product that handles all of them, at the CA's automation level, is complete for this role.</p>
+  <div class="cols">
+    <div><h3>Why events work as the measure</h3>
+      <ul class="points sm">
+        <li>They are the CA's list, not ours: the demand side. We cannot mark our own homework.</li>
+        <li>Each has the answer key: the exact entry, the source document, who records and who approves.</li>
+        <li>They already carry the intake facts: who sends it, the treatment, the automation level.</li>
+      </ul></div>
+    <div><h3>On four conditions</h3>
+      <ul class="points sm">
+        <li><b>Count each event at a level</b>, not done / not done (the ladder below). "Recorded by hand" and "proven automatic" are far apart.</li>
+        <li><b>Group events by the building block they need.</b> One block unlocks many events at once, which is why progress jumps.</li>
+        <li><b>Keep the <span id="n-cond">15</span> conditional events apart</b> (exporters, importers, branches in another state …): they apply only to some companies.</li>
+        <li><b>Keep the library complete:</b> it misses a few events we build (customer creation, opening balances). Listed under Differences.</li>
+      </ul></div>
+  </div>
+</section>
+
+<!-- Q4 RINGS -->
+<section class="band" aria-labelledby="h-rings">
+  <header><span class="qtag">Questions 2 and 4</span><h2 id="h-rings">What the engine is: one kernel, accounting capabilities around it, producers outside</h2>
+  <p class="muted sm">The same test we used on the customer fields (6 fields are the party account, 89 are party settings), applied to everything.</p></header>
+  <div class="rings">
+    <svg viewBox="0 0 300 300" role="img" aria-label="Three rings: the kernel at the centre, 16 capabilities around it, 10 producer groups outside">
+      <circle cx="150" cy="150" r="142" fill="var(--p-tint)" stroke="var(--p)" stroke-width="1.5"/>
+      <circle cx="150" cy="150" r="100" fill="var(--c-tint)" stroke="var(--c)" stroke-width="1.5"/>
+      <circle cx="150" cy="150" r="56" fill="var(--k-tint)" stroke="var(--k)" stroke-width="2"/>
+      <text x="150" y="140" text-anchor="middle" style="fill:var(--k); font:600 15px var(--sans)">Kernel</text>
+      <text x="150" y="160" text-anchor="middle" style="fill:var(--k); font:500 12px var(--mono)">8 blocks</text>
+      <text x="150" y="176" text-anchor="middle" style="fill:var(--ink-2); font:400 11px var(--sans)">the engine</text>
+      <text x="150" y="68" text-anchor="middle" style="fill:var(--c); font:600 13px var(--sans)">Capabilities</text>
+      <text x="150" y="84" text-anchor="middle" style="fill:var(--c); font:500 11px var(--mono)">16 · not core</text>
+      <text x="150" y="232" text-anchor="middle" style="fill:var(--c); font:400 11px var(--sans)">plug into the kernel</text>
+      <text x="150" y="27" text-anchor="middle" style="fill:var(--p); font:600 13px var(--sans)">Producers</text>
+      <text x="150" y="272" text-anchor="middle" style="fill:var(--p); font:500 11px var(--mono)">10 groups · outside</text>
+    </svg>
+    <div style="display:grid; gap:10px; min-width:0">
+      <div class="ringcard r0"><h3><span class="tag">Ring 0</span> Kernel: the engine</h3>
+        <p class="test"><b>Test:</b> would any company, in any industry, need it in exactly this form? Yes → kernel.</p>
+        <div class="members" id="m-k"></div></div>
+      <div class="ringcard r1"><h3><span class="tag">Ring 1</span> Accounting capabilities: accounting, but not core</h3>
+        <p class="test"><b>Test:</b> is it accounting knowledge that only some events need (a tax, a valuation method, a register)? → a capability that plugs into the kernel.</p>
+        <div class="members" id="m-c"></div></div>
+      <div class="ringcard r2"><h3><span class="tag">Ring 2</span> Producers: outside the engine</h3>
+        <p class="test"><b>Test:</b> is it a fact about what happened in the business, owned by a role or a feed? → a producer. The engine owns only the packet it accepts.</p>
+        <div class="members" id="m-p"></div></div>
+    </div>
+  </div>
+  <div class="threelevels">
+    <div><span class="eyebrow">Field level</span><span class="sm">Party account: 6 fields are kernel (party, ledger, code, name, opened, closed). Credit days, terms, TCS, MSME are settings (Ring 1).</span></div>
+    <div><span class="eyebrow">Table level</span><span class="sm">Chart, journal, lines, periods, party account are kernel. Credit limits, locations, bank details are capability tables.</span></div>
+    <div><span class="eyebrow">Event level</span><span class="sm">Every posting event needs the kernel. "Rent with TDS" also needs Vendor accounts, GST on purchases and TDS.</span></div>
+  </div>
+  <div class="scroll">
+    <table>
+      <caption class="sm muted" style="text-align:left; padding-bottom:6px">How a capability plugs in without changing the kernel ("never break done work"): five sockets</caption>
+      <thead><tr><th>Socket</th><th>What it adds</th><th>Capabilities</th><th>Rule</th></tr></thead>
+      <tbody>
+        <tr><td><b>Settings</b></td><td>Fields tagged to the party account</td><td>Customer, Vendor, Employee accounts</td><td>The voucher reads them on its date and stamps the result (the due date)</td></tr>
+        <tr><td><b>Line attributes</b></td><td>Facts on a voucher line and their checks</td><td>GST on sales, GST on purchases, TDS, Foreign currency, Branches</td><td>The line still posts only ledger, party, Dr, Cr</td></tr>
+        <tr><td><b>Registers</b></td><td>A detail table beside a ledger</td><td>Open items, Bank and cash, Inventory, Fixed assets</td><td>It always ties to its ledger (customers = receivable ledgers; stock = inventory ledger)</td></tr>
+        <tr><td><b>Generators</b></td><td>Make vouchers on a clock or for a run</td><td>Schedules, Batches, Close and provisions</td><td>A generated voucher goes through the same approval as a typed one</td></tr>
+        <tr><td><b>Readers</b></td><td>Reports that change nothing</td><td>Statements</td><td>A finding becomes a correction event, never an edit</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- LADDER -->
+<section class="band" aria-labelledby="h-ladder">
+  <header><span class="qtag">Question 5 · how we show completeness</span><h2 id="h-ladder">Each event climbs a ladder; each rung is earned by one ring</h2></header>
+  <div class="ladder" id="ladder"></div>
+  <p class="sm"><b>One number for the trend:</b> completeness = Σ (each event's level) ÷ (149 × 4). Today <b class="mono" id="n-index">3.2%</b>. It moves when an event climbs a rung, so depth counts as well as breadth.</p>
+</section>
+
+<!-- ORDER -->
+<section class="band" aria-labelledby="h-order">
+  <header><span class="qtag">Question 2 · the framework</span><h2 id="h-order">The order: build blocks, not events; take the block that unlocks the most</h2>
+  <p class="muted sm">An event is <b>detachable</b> when it misses only one block and the balance it uses already exists. Its dependency = the blocks it needs + the events whose balance it uses. The rules decide the order; a script applies them to the CA's file.</p></header>
+  <ol class="rules">
+    <li><div><b>Kernel first.</b> All 149 events need it, so nothing else is detachable until it is whole. Finishing it lifts every event to "recordable by hand" (Tally level).</div></li>
+    <li><div><b>Then, repeatedly, the capability with the highest unlock score.</b> An event that needs only this block gives it 1 point; one that needs it and two more gives ⅓.
+      <div class="formula" style="margin-top:8px">score(block) = Σ over events still needing it of 1 ÷ (blocks that event still misses)</div></div></li>
+    <li><div><b>The balance must exist first.</b> An event never comes before the event that creates the balance it settles: PF is paid after the pay run that creates the PF payable. This moved <b id="n-shift">8</b> events later; checked by script.</div></li>
+    <li><div><b>Inside a wave, the accounting cycle:</b> master → originate → settle → correct → period-end → review. Each uses what the one before created.</div></li>
+    <li><div><b>Ties:</b> the block that finishes more events at once, then more daily events (the AE's volume), then unconditional before conditional.</div></li>
+  </ol>
+  <p class="sm"><b>How the framework stays right:</b> re-run the script when the CA adds an event, a block is built, or a decision changes a tag (e.g. the GRN policy). When the team sizes each block, divide the score by its size (value ÷ effort); until then every block counts the same.</p>
+  <div class="scroll">
+    <table id="wavetable">
+      <thead><tr><th>Wave</th><th>Block</th><th>Status</th><th class="num">Score</th><th class="num">Events</th><th class="num">Total</th><th>Why this one now</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <p class="sm muted">"Events" can differ from the events that miss only this block: R3 holds some back until the balance they settle exists, and releases them in a later wave.</p>
+</section>
+
+<!-- MAP -->
+<section class="band" aria-labelledby="h-map">
+  <header><span class="qtag">Question 3 · the graph</span><h2 id="h-map">The build map: every event in the wave that completes it</h2>
+  <p class="muted sm">An event sits in the wave where its last missing block arrives. Colour = its level today. Dashed = conditional. The ring marks where we are.</p></header>
+  <div class="filters">
+    <label for="f-q">Find <input id="f-q" type="search" placeholder="rent, TDS, EV-049 …"></label>
+    <label for="f-area">Area <select id="f-area"><option value="">All 33</option></select></label>
+    <label for="f-prod">Sent by <select id="f-prod"><option value="">Everyone</option></select></label>
+    <label for="f-cond"><input id="f-cond" type="checkbox"> Hide conditional</label>
+  </div>
+  <div class="legend" id="legend2"></div>
+  <div class="mapgrid">
+    <div class="waves" id="waves"></div>
+    <aside class="panel" id="panel" aria-live="polite"></aside>
+  </div>
+</section>
+
+<!-- CURVE -->
+<section class="band curve" aria-labelledby="h-curve">
+  <header><div class="eyebrow">The completeness curve</div><h2 id="h-curve">Recordable jumps to 149 with the kernel; controlled climbs one block at a time</h2></header>
+  <div class="scroll"><svg id="curve" viewBox="0 0 780 360" role="img" aria-label="Events recordable and controlled after each wave"></svg></div>
+  <p class="sm muted">Controlled = the event's blocks are all built. Automatic and proven depend on the producers and the CA's tests, so they are not projected here.</p>
+</section>
+
+<!-- OUTSIDE -->
+<section class="band" aria-labelledby="h-out">
+  <header><div class="eyebrow">Outside the engine</div><h2 id="h-out">Who sends the events: the packet is all the engine owns</h2>
+  <p class="muted sm">An event reaches "automatic" only when its producer sends a packet. Until then the AE is the producer (the manual path), which is why every task works both ways.</p></header>
+  <div class="scroll"><table id="prodtable"><thead><tr><th>Producer</th><th>Sends</th><th class="num">Events</th><th class="num">Automatic today</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<!-- DIFFERENCES -->
+<section class="band" aria-labelledby="h-diff">
+  <header><div class="eyebrow">Differences and decisions</div><h2 id="h-diff">Where the library and our work differ, and who decides</h2></header>
+  <div class="scroll"><table class="dec">
+    <thead><tr><th>#</th><th>Difference</th><th>Effect on the map</th><th>Who decides</th></tr></thead>
+    <tbody>
+      <tr><td>D1</td><td>The library has no "new customer approved" event; AE-EV-137 is the supplier only. Our T12 is its customer twin.</td><td>T12 is not counted in the 149; it sits in Customer accounts</td><td><span class="who">CA</span> add the event</td></tr>
+      <tr><td>D2</td><td>No go-live event (opening balances, books from). Ledger checks already test "opening = audited closing".</td><td>Belongs to the kernel (S1 set up the books)</td><td><span class="who">CA</span> add the event</td></tr>
+      <tr><td>D3</td><td>Where the entry is decided. Library (Intake): "Accounting's rules decide the entry". Ours (REC, 27-Nov): the role app's accounting layer proposes; the AE app has no posting rules.</td><td>Changes who builds the "automatic" rung, not the order</td><td><span class="who">Team lead, CA, Vijay</span> agree one</td></tr>
+      <tr><td>D4</td><td>The library's entries are periodic (no cost line on AE-EV-001; closing stock AE-EV-145). Our sales voucher posts the cost of goods at sale (perpetual, S1 setting). The CA's own change log asks "perpetual or periodic?".</td><td>Why we started Inventory early (wave 12 in the map)</td><td><span class="who">CA</span></td></tr>
+      <tr><td>D5</td><td>GRN policy: accrue at GRN (AE-EV-142) or hold the bill until it arrives (AE-EV-017). CA change log #4.</td><td>Decides whether purchases need Inventory too</td><td><span class="who">CA</span></td></tr>
+      <tr><td>D6</td><td>Auto-reverse every accrual on day 1 (AE-EV-086, change log #8).</td><td>Shapes the Schedules block</td><td><span class="who">CA</span></td></tr>
+      <tr><td>D7</td><td>One set of books with branch tags (change log #9). Our journal line already carries the branch.</td><td>Agrees: no inter-branch accounts unless a branch has its own GSTIN</td><td><span class="who">—</span> agreed</td></tr>
+      <tr><td>D8</td><td>Income-tax Act 2025: TDS under s.393 / s.392; old sections (194C, 194J …) in brackets.</td><td>The TDS block maps old to new sections</td><td><span class="who">Compliance</span></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- NEXT -->
+<section class="band" aria-labelledby="h-next">
+  <header><div class="eyebrow">What we do next, by the framework</div><h2 id="h-next">Finish the kernel, prove what we have, then Bank and cash</h2></header>
+  <div class="cols">
+    <div><h3>1 · Finish the kernel (wave 0)</h3>
+      <ul class="points sm">
+        <li><b>Vouchers:</b> add Journal, Receipt, Payment, Contra (Purchase with Manoj).</li>
+        <li><b>Party accounts:</b> one 6-field shape for every party type (customer, vendor, employee, other).</li>
+        <li><b>Intake:</b> an inward register with the 7 treatments and the exception queue.</li>
+        <li><b>Periods:</b> month close and lock.</li>
+        <li><b>Chart:</b> seed the library's <span id="n-led">124</span> ledgers (+ <span id="n-pa">39</span> party accounts in its examples).</li>
+        <li><b>Effect:</b> 149 events recordable by hand; <span id="n-w0">15</span> controlled.</li>
+      </ul></div>
+    <div><h3>2 · Prove what we have (rung 4)</h3>
+      <ul class="points sm">
+        <li>Write the library's own entries for the events we already control as tests (both paths, on PostgreSQL).</li>
+        <li>Our tests pass the CA's earlier answer keys (T24, T25, T26), not yet this library's numbers.</li>
+        <li><b>Effect:</b> the first events at "proven".</li>
+      </ul></div>
+    <div><h3>3 · Wave 1: Bank and cash</h3>
+      <ul class="points sm">
+        <li>The highest score (<span id="n-s1">28.75</span>): needed by <span id="n-c08">48</span> events, the only missing block of 14.</li>
+        <li>Daily work: the AE starts the day with the bank (CA, Daily Workflow).</li>
+        <li><b>Effect:</b> controlled events <span id="n-w0b">15</span> → <span id="n-w1">25</span>.</li>
+      </ul></div>
+  </div>
+</section>
+
+<footer>
+  <div class="scroll"><table>
+    <thead><tr><th>Date</th><th>Who</th><th>Input</th><th>Effect</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">30-Nov-2026</td><td>Vijay</td><td>"Can the CA's events be the base to show the product's completeness? Define the framework that orders them, show the graph and where we are."</td><td>This page</td></tr>
+      <tr><td class="mono">30-Nov-2026</td><td>Vijay</td><td>"Core of core: like party settings, many things are accounting but not core."</td><td>The three rings and their tests</td></tr>
+      <tr><td class="mono">27-Nov-2026</td><td>Vijay (REC)</td><td>The AE app records like Tally; role apps propose entries.</td><td>The manual path = rung 1; difference D3</td></tr>
+    </tbody>
+  </table></div>
+  <p>Source: <span class="mono" id="src"></span> (sheet "2 Event Master", 149 events; "3 Accounting Entries" for the lines). Today's levels: <span class="mono">role-app-accounts-executive</span> (app/sales, schema rev 19). The blocks each event needs are tagged by hand from its CA entry and need the CA's review; the order is computed by <span class="mono">december_start/tools/build_completeness.py</span>.</p>
+</footer>
+</div>
+
+<script id="data" type="application/json">__DATA__</script>
+<script>
+(function () {
+  const D = JSON.parse(document.getElementById('data').textContent);
+  const E = D.events, CAPS = D.caps, K = D.kernel, P = D.producers, O = D.order;
+  const byId = Object.fromEntries(E.map(e => [e.id, e]));
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const inr = (n) => n ? new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 }).format(n) : '';
+  const LV = [
+    { n: 0, name: 'Not yet', needs: '—', what: 'Not in the product.' },
+    { n: 1, name: 'Recordable', needs: 'Ring 0 · the kernel', what: 'The AE can do it by hand and the books are right: the entry posts, balances, shows in the ledgers (Tally level). For a task: it can be done from the books.' },
+    { n: 2, name: 'Controlled', needs: '+ Ring 1 · its capabilities', what: 'The product knows the event: its sub-ledger effect, its tax, its stops and warnings.' },
+    { n: 3, name: 'Automatic', needs: '+ Ring 2 · its producer\'s packet', what: 'The packet arrives; the entry is proposed or posted at the CA\'s automation level; exceptions go to the AE.' },
+    { n: 4, name: 'Proven', needs: '+ the CA\'s answer key', what: 'The library\'s own entry passes as a test, manual and automatic, on PostgreSQL; the CA has reviewed it.' },
+  ];
+  const STAGE = ['Master', 'Context', 'Originate', 'Settle', 'Correct', 'Period-end', 'Review'];
+  const SHORT = { C08: 'Bank & cash', C02: 'Vendors', C06: 'GST in', C04: 'Open items', C07: 'TDS', C16: 'Statements', C11: 'Schedules', C12: 'Batches', C15: 'Close', C10: 'Assets', C03: 'Employees', C09: 'Inventory', C13: 'FX', C14: 'Branches' };
+  const stName = { built: 'Built', part: 'Part built', none: 'Not started', mate: 'Teammate' };
+
+  // ---------- counts
+  const total = E.length, posting = E.filter(e => e.posts).length, cond = E.filter(e => e.cond).length;
+  const atLeast = (k) => E.filter(e => e.level >= k).length;
+  const idx = E.reduce((t, e) => t + e.level, 0) / (total * 4);
+  const kb = K.filter(k => k[4] === 'built').length, kp = K.filter(k => k[4] === 'part').length;
+  const cp = Object.values(CAPS).filter(c => c[2] === 'part').length, cm = Object.values(CAPS).filter(c => c[2] === 'mate').length;
+  const w0 = E.filter(e => e.wave === 0).length;
+  const cumAt = (w) => E.filter(e => e.wave <= w).length;
+  const set = (id, v) => { const el = $(id); if (el) el.textContent = v; };
+  set('n-total', total); set('n-post', posting); set('n-nopost', total - posting); set('n-cond', cond);
+  set('n-index', (idx * 100).toFixed(1) + '%'); set('n-shift', D.shifted.length); set('n-led', D.ledgers.length); set('n-pa', D.party_accounts.length);
+  set('n-w0', w0); set('n-w0b', w0); set('n-w1', cumAt(1)); set('n-s1', O[0].score); set('n-c08', E.filter(e => e.need.includes('C08')).length); set('src', D.source);
+  document.getElementById('h-now').textContent = `${atLeast(1)} of ${total} events are supported; the kernel is the next step`;
+
+  // ---------- where we are
+  const legendHTML = '<span><i class="sw"></i>Not yet</span>' + [1, 2, 3, 4].map(k => `<span><i class="sw l${k}"></i>L${k} ${LV[k].name}</span>`).join('');
+  $('legend').innerHTML = legendHTML; $('legend2').innerHTML = legendHTML + '<span><i class="sw" style="border-style:dashed"></i>Conditional</span>';
+  $('waffle').innerHTML = E.map(e => `<button class="cell ${e.level ? 'l' + e.level : ''}" data-id="${e.id}" aria-label="${esc(e.id)} ${esc(e.name)}: ${LV[e.level].name}" title="${esc(e.id)} · ${esc(e.name)} · ${LV[e.level].name}"></button>`).join('');
+  const tile = (big, of, label) => `<div class="tile"><div class="big">${big}<span class="of">${of}</span></div><div class="sm muted">${label}</div></div>`;
+  $('tiles').innerHTML = [
+    tile(atLeast(1), ` / ${total}`, `events supported (${(atLeast(1) / total * 100).toFixed(1)}%): ${atLeast(3)} automatic, ${E.filter(e => e.level === 2).length} controlled, ${E.filter(e => e.level === 1).length} recordable`),
+    tile(atLeast(4), ` / ${total}`, 'proven against this library\'s entries'),
+    tile(kb, ` / ${K.length}`, `kernel blocks built; ${kp} part built`),
+    tile(0, ` / ${Object.keys(CAPS).length}`, `capabilities complete; ${cp} part built, ${cm} in the teammate's repo`),
+  ].join('');
+
+  // ---------- rings
+  const mem = (code, name, st, tip) => `<span class="mem ${st}" title="${esc(stName[st] + (tip ? ': ' + tip : ''))}"><span class="d"></span><i>${code}</i>${esc(name)}</span>`;
+  $('m-k').innerHTML = K.map(k => mem(k[0], k[1], k[4], k[5])).join('');
+  $('m-c').innerHTML = Object.entries(CAPS).map(([c, v]) => mem(c, v[0], v[2], v[4])).join('');
+  $('m-p').innerHTML = Object.entries(P).map(([c, v]) => `<span class="mem"><i>${c}</i>${esc(v[0])}</span>`).join('');
+
+  // ---------- ladder
+  $('ladder').innerHTML = LV.slice().reverse().map(l => {
+    const n = E.filter(e => e.level === l.n).length;
+    return `<div class="step"><div class="lv l${l.n}">L${l.n}</div><div><b>${l.name}</b><div class="sm muted">${esc(l.what)}</div></div><div class="needs">${esc(l.needs)}</div><div class="cnt">${n} <span class="muted">today</span></div></div>`;
+  }).join('');
+
+  // ---------- wave table
+  const stOf = (c) => CAPS[c][2];
+  const rows = [`<tr><td class="mono">0</td><td><b>Kernel</b> <span class="muted sm">(8 blocks)</span></td><td><span class="pill st-part">${kb} built · ${kp} part</span></td><td class="num">—</td><td class="num">${w0}</td><td class="num">${w0}</td><td class="sm">Every event needs it. Also completes the ${w0 - E.filter(e => !e.need.length).length} events whose blocks (Customer accounts, GST on sales) we already have.</td></tr>`];
+  O.forEach((o, i) => {
+    const c = CAPS[o.cap]; const run = o.runners[0];
+    const why = `${o.single} events miss only this block${run ? `; next best ${esc(CAPS[run[0]][0])} (${run[1]})` : ''}.`;
+    rows.push(`<tr><td class="mono">${i + 1}</td><td><b>${esc(c[0])}</b> <span class="muted mono sm">${o.cap}</span></td><td><span class="pill st-${c[2]}">${stName[c[2]]}</span></td><td class="num">${o.score}</td><td class="num">+${o.unlocked.length}</td><td class="num">${cumAt(i + 1)}</td><td class="sm">${why}</td></tr>`);
+  });
+  document.querySelector('#wavetable tbody').innerHTML = rows.join('');
+
+  // ---------- filters
+  const areas = [...new Set(E.map(e => e.area))];
+  $('f-area').innerHTML += areas.map(a => `<option>${esc(a)}</option>`).join('');
+  $('f-prod').innerHTML += Object.entries(P).map(([c, v]) => `<option value="${c}">${esc(v[0])}</option>`).join('');
+
+  // ---------- build map
+  const freqRank = { 'Daily': 0, 'Weekly': 1, 'Monthly': 2, 'Event-based': 3, 'Quarterly': 4, 'Annual': 5 };
+  const sortEv = (a, b) => STAGE.indexOf(a.stage) - STAGE.indexOf(b.stage) || (freqRank[a.freq] ?? 9) - (freqRank[b.freq] ?? 9) || a.n - b.n;
+  const waves = [{ w: 0, name: 'Kernel', code: 'K1–K8', st: 'part', why: 'The engine. Finishing it makes every event recordable by hand.' }]
+    .concat(O.map((o, i) => ({ w: i + 1, name: CAPS[o.cap][0], code: o.cap, st: CAPS[o.cap][2], why: CAPS[o.cap][1] })));
+  $('waves').innerHTML = waves.map(wv => {
+    const evs = E.filter(e => e.wave === wv.w).sort(sortEv);
+    const here = wv.w === 0 ? ' here' : '';
+    return `<div class="wave${here}" data-w="${wv.w}"><div class="whead"><span class="wno">WAVE ${wv.w}</span><span class="wname">${esc(wv.name)}</span><span class="pill st-${wv.st}">${stName[wv.st]}</span><span class="wstat">+${evs.length} → ${cumAt(wv.w)} controlled</span>${wv.w === 0 ? '<span class="pill" style="color:var(--accent);background:var(--accent-tint)">We are here</span>' : ''}</div>
+      <div class="wwhy">${esc(wv.why)}</div>
+      <div class="chips">${evs.map(e => `<button class="chip ${e.level ? 'l' + e.level : ''} ${e.cond ? 'cond' : ''}" data-id="${e.id}" title="${esc(e.name)} · ${e.stage}"><span class="id">${e.id.slice(3)}</span><span class="nm">${esc(e.name)}</span><span class="sh">${e.stage === 'Period-end' ? 'PE' : e.stage.slice(0, 2).toUpperCase()}</span></button>`).join('')}</div></div>`;
+  }).join('');
+
+  function applyFilters() {
+    const q = $('f-q').value.trim().toLowerCase(), a = $('f-area').value, p = $('f-prod').value, hc = $('f-cond').checked;
+    document.querySelectorAll('.chip').forEach(ch => {
+      const e = byId[ch.dataset.id];
+      const ok = (!q || (e.id + ' ' + e.name + ' ' + e.area + ' ' + e.entry).toLowerCase().includes(q)) && (!a || e.area === a) && (!p || e.p === p) && (!hc || !e.cond);
+      ch.classList.toggle('dim', !ok);
+    });
+  }
+  ['f-q', 'f-area', 'f-prod', 'f-cond'].forEach(id => $(id).addEventListener('input', applyFilters));
+
+  // ---------- detail panel
+  const capPill = (c) => `<span class="pill st-${CAPS[c][2]}" title="${esc(CAPS[c][1])}">${esc(CAPS[c][0])}</span>`;
+  function show(id, scroll) {
+    const e = byId[id]; if (!e) return;
+    document.querySelectorAll('.chip.sel, .cell.sel').forEach(x => x.classList.remove('sel'));
+    document.querySelectorAll(`[data-id="${id}"]`).forEach(x => x.classList.add('sel'));
+    const lines = e.lines.length ? `<table class="je"><tbody>${e.lines.map(l => `<tr class="${l[0]}"><td><span class="drcr ${l[0]}">${l[0]}</span></td><td class="led">${esc(String(l[1]).replace(/\s+A\/c$/, ''))}</td><td class="amt">${inr(+l[2])}</td><td class="amt">${inr(+l[3])}</td></tr>`).join('')}</tbody></table>` : `<div class="note">${esc(e.entry)}</div>`;
+    const last = e.need.length ? (e.wave === e.capwave ? `Its last missing block arrives in wave ${e.wave}.` : `Its blocks are ready in wave ${e.capwave}, but it settles a balance created by ${e.pred.join(', ')}: wave ${e.wave}.`) : 'It needs only the kernel.';
+    $('panel').innerHTML = `
+      <div style="display:grid; gap:4px"><span class="eyebrow">${esc(e.id)} · ${esc(e.area)}</span><h3>${esc(e.name)}${e.cond ? ' <span class="pill st-none">Conditional</span>' : ''}</h3></div>
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap"><span class="lv l${e.level}" style="padding:3px 10px">L${e.level}</span><b>${LV[e.level].name}</b><span class="muted sm">today</span></div>
+      ${e.today ? `<div class="note">${esc(e.today)}</div>` : ''}
+      <div style="display:grid; gap:6px"><span class="eyebrow">The CA's entry</span>${lines}</div>
+      <dl class="kv">
+        <dt>Needs</dt><dd><div class="blocks"><span class="pill" style="color:var(--k);background:var(--k-tint)">Kernel</span>${e.need.map(capPill).join('')}</div></dd>
+        <dt>Wave</dt><dd>${e.wave} · ${esc(last)}</dd>
+        <dt>Stage</dt><dd>${esc(e.stage)} · ${esc(e.freq)}</dd>
+        <dt>Sent by</dt><dd>${esc(e.sent || '—')} <span class="muted">(${esc(P[e.p][0])})</span></dd>
+        <dt>Treatment</dt><dd>${esc(e.treat || '—')}${e.auto && e.auto !== '—' ? ' · ' + esc(e.auto) : ''}</dd>
+        ${e.intake && e.intake !== '—' ? `<dt>Packet</dt><dd class="mono sm">${esc(e.intake)}</dd>` : ''}
+      </dl>
+      ${e.note ? `<div class="note"><b>CA's note:</b> ${esc(e.note)}</div>` : ''}`;
+    if (scroll) document.querySelector(`.chip[data-id="${id}"]`)?.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }
+  document.addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-id]'); if (!b) return;
+    show(b.dataset.id, b.classList.contains('cell'));
+  });
+  show('AE-EV-001', false);
+
+  // ---------- curve
+  (function () {
+    const svg = $('curve'); const W = 780, H = 360, L = 52, R = 24, T = 26, B = 96;
+    const pts = [{ x: 'Now', l1: atLeast(1), l2: atLeast(2) }].concat([{ x: 'Kernel', l1: total, l2: w0 }]).concat(O.map((o, i) => ({ x: SHORT[o.cap] || o.cap, l1: total, l2: cumAt(i + 1) })));
+    const n = pts.length; const xs = (i) => L + i * (W - L - R) / (n - 1); const ys = (v) => T + (H - T - B) * (1 - v / total);
+    let g = '<g class="grid">';
+    [0, 25, 50, 75, 100, 125, 149].forEach(v => { g += `<line x1="${L}" x2="${W - R}" y1="${ys(v)}" y2="${ys(v)}"/><text x="${L - 8}" y="${ys(v) + 4}" text-anchor="end">${v}</text>`; });
+    g += '</g>';
+    const step = (key) => pts.map((p, i) => (i === 0 ? `M${xs(i)},${ys(p[key])}` : `H${xs(i)}V${ys(p[key])}`)).join('');
+    const area = step('l2') + `V${ys(0)}H${xs(0)}Z`;
+    let s = g + `<line class="axis" x1="${L}" x2="${W - R}" y1="${ys(0)}" y2="${ys(0)}"/>`;
+    s += `<path class="a2" d="${area}"/><path class="s1" d="${step('l1')}"/><path class="s2" d="${step('l2')}"/>`;
+    pts.forEach((p, i) => { s += `<circle class="dot2" cx="${xs(i)}" cy="${ys(p.l2)}" r="3.5"/>`; s += `<text transform="translate(${xs(i) + 4},${ys(0) + 14}) rotate(40)">${esc(p.x)}</text>`; });
+    s += `<line class="nowline" x1="${xs(0)}" x2="${xs(0)}" y1="${T}" y2="${ys(0)}"/><circle class="now" cx="${xs(0)}" cy="${ys(pts[0].l2)}" r="5"/>`;
+    s += `<text class="acc" x="${xs(0) + 8}" y="${ys(pts[0].l2) - 10}">Now: ${pts[0].l1} recordable, ${pts[0].l2} controlled</text>`;
+    s += `<text class="lbl" x="${xs(1) + 6}" y="${ys(total) - 8}">Recordable by hand: ${total} after the kernel</text>`;
+    s += `<text class="lbl" x="${xs(n - 1)}" y="${ys(total) + 18}" text-anchor="end">Controlled: ${total}</text>`;
+    s += `<text class="lbl" x="${xs(1) + 6}" y="${ys(w0) - 8}">${w0}</text><text class="lbl" x="${xs(2) + 6}" y="${ys(cumAt(1)) - 8}">${cumAt(1)}</text>`;
+    s += `<text x="${L}" y="${T - 10}">Events</text>`;
+    svg.innerHTML = s;
+  })();
+
+  // ---------- producers
+  document.querySelector('#prodtable tbody').innerHTML = Object.entries(P).map(([c, v]) => {
+    const evs = E.filter(e => e.p === c);
+    return `<tr><td><b>${esc(v[0])}</b> <span class="mono muted sm">${c}</span></td><td class="sm">${esc(v[1])}</td><td class="num">${evs.length}</td><td class="num">${evs.filter(e => e.level >= 3).length}</td></tr>`;
+  }).join('');
+})();
+</script>

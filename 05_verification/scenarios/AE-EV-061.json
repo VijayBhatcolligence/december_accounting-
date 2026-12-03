@@ -1,0 +1,42 @@
+{
+  "event": "AE-EV-061",
+  "name": "UPI receipt from customer",
+  "date": "2026-11-05",
+  "voucher_type": "Receipt",
+  "narration": "AE-EV-061 UPI receipt from customer",
+  "balanced": true,
+  "totals": {
+    "debit": 8500.0,
+    "credit": 8500.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "HDFC Bank Current",
+      "group": "Bank Accounts",
+      "check": true
+    },
+    {
+      "name": "Rakesh Motors (Customer)",
+      "group": "Sundry Debtors",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "HDFC Bank Current",
+      "group": "Bank Accounts",
+      "check": true,
+      "amount": 8500.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Rakesh Motors (Customer)",
+      "group": "Sundry Debtors",
+      "check": true,
+      "amount": 8500.0
+    }
+  ],
+  "assumptions": []
+}

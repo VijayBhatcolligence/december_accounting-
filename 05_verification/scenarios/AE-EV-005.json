@@ -1,0 +1,42 @@
+{
+  "event": "AE-EV-005",
+  "name": "Adjustment of customer advance against final invoice",
+  "date": "2026-11-05",
+  "voucher_type": "Journal",
+  "narration": "AE-EV-005 Adjustment of customer advance against final invoice",
+  "balanced": true,
+  "totals": {
+    "debit": 100000.0,
+    "credit": 100000.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Advance from Customers - Ganesh Engineering",
+      "group": "Loans & Advances (Asset)",
+      "check": true
+    },
+    {
+      "name": "Ganesh Engineering (Customer)",
+      "group": "Sundry Debtors",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Advance from Customers - Ganesh Engineering",
+      "group": "Loans & Advances (Asset)",
+      "check": true,
+      "amount": 100000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Ganesh Engineering (Customer)",
+      "group": "Sundry Debtors",
+      "check": true,
+      "amount": 100000.0
+    }
+  ],
+  "assumptions": []
+}

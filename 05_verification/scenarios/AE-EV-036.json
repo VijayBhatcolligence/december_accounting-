@@ -1,0 +1,54 @@
+{
+  "event": "AE-EV-036",
+  "name": "Software subscription (SaaS) annual renewal",
+  "date": "2026-11-05",
+  "voucher_type": "Journal",
+  "narration": "AE-EV-036 Software subscription (SaaS) annual renewal",
+  "balanced": true,
+  "totals": {
+    "debit": 141600.0,
+    "credit": 141600.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Prepaid Expenses - Software",
+      "group": "Loans & Advances (Asset)",
+      "check": true
+    },
+    {
+      "name": "Input IGST",
+      "group": "Duties & Taxes",
+      "check": true
+    },
+    {
+      "name": "CloudBooks (Creditor for Expenses)",
+      "group": "Sundry Creditors",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Prepaid Expenses - Software",
+      "group": "Loans & Advances (Asset)",
+      "check": true,
+      "amount": 120000.0
+    },
+    {
+      "side": "Dr",
+      "ledger": "Input IGST",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 21600.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "CloudBooks (Creditor for Expenses)",
+      "group": "Sundry Creditors",
+      "check": true,
+      "amount": 141600.0
+    }
+  ],
+  "assumptions": []
+}

@@ -1,0 +1,78 @@
+{
+  "event": "AE-EV-019",
+  "name": "Contractor bill (civil repair work) with TDS",
+  "date": "2026-11-05",
+  "voucher_type": "Journal",
+  "narration": "AE-EV-019 Contractor bill (civil repair work) with TDS",
+  "balanced": true,
+  "totals": {
+    "debit": 94400.0,
+    "credit": 94400.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Repairs & Maintenance - Building",
+      "group": "Fixed Assets",
+      "check": true
+    },
+    {
+      "name": "Input CGST",
+      "group": "Duties & Taxes",
+      "check": true
+    },
+    {
+      "name": "Input SGST",
+      "group": "Duties & Taxes",
+      "check": true
+    },
+    {
+      "name": "BuildRight Pvt Ltd (Supplier)",
+      "group": "Sundry Creditors",
+      "check": true
+    },
+    {
+      "name": "TDS Payable - Contractors (old 194C)",
+      "group": "Duties & Taxes",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Repairs & Maintenance - Building",
+      "group": "Fixed Assets",
+      "check": true,
+      "amount": 80000.0
+    },
+    {
+      "side": "Dr",
+      "ledger": "Input CGST",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 7200.0
+    },
+    {
+      "side": "Dr",
+      "ledger": "Input SGST",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 7200.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "BuildRight Pvt Ltd (Supplier)",
+      "group": "Sundry Creditors",
+      "check": true,
+      "amount": 92800.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "TDS Payable - Contractors (old 194C)",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 1600.0
+    }
+  ],
+  "assumptions": []
+}

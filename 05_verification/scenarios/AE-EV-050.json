@@ -1,0 +1,42 @@
+{
+  "event": "AE-EV-050",
+  "name": "Vendor payment through NEFT",
+  "date": "2026-11-05",
+  "voucher_type": "Payment",
+  "narration": "AE-EV-050 Vendor payment through NEFT",
+  "balanced": true,
+  "totals": {
+    "debit": 54000.0,
+    "credit": 54000.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Rao & Associates (Supplier)",
+      "group": "Sundry Creditors",
+      "check": true
+    },
+    {
+      "name": "HDFC Bank Current",
+      "group": "Bank Accounts",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Rao & Associates (Supplier)",
+      "group": "Sundry Creditors",
+      "check": true,
+      "amount": 54000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "HDFC Bank Current",
+      "group": "Bank Accounts",
+      "check": true,
+      "amount": 54000.0
+    }
+  ],
+  "assumptions": []
+}

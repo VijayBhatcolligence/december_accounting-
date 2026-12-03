@@ -1,0 +1,54 @@
+{
+  "event": "AE-EV-002",
+  "name": "Credit sale of goods to another state (inter-state)",
+  "date": "2026-11-05",
+  "voucher_type": "Sales",
+  "narration": "AE-EV-002 Credit sale of goods to another state (inter-state)",
+  "balanced": true,
+  "totals": {
+    "debit": 472000.0,
+    "credit": 472000.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Chennai Agencies (Customer)",
+      "group": "Sundry Debtors",
+      "check": true
+    },
+    {
+      "name": "Sales - Domestic",
+      "group": "Sales Accounts",
+      "check": true
+    },
+    {
+      "name": "Output IGST",
+      "group": "Duties & Taxes",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Chennai Agencies (Customer)",
+      "group": "Sundry Debtors",
+      "check": true,
+      "amount": 472000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Sales - Domestic",
+      "group": "Sales Accounts",
+      "check": true,
+      "amount": 400000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Output IGST",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 72000.0
+    }
+  ],
+  "assumptions": []
+}

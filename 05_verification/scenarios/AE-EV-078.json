@@ -1,0 +1,42 @@
+{
+  "event": "AE-EV-078",
+  "name": "Write-back of old payable no longer payable",
+  "date": "2026-11-05",
+  "voucher_type": "Journal",
+  "narration": "AE-EV-078 Write-back of old payable no longer payable",
+  "balanced": true,
+  "totals": {
+    "debit": 8200.0,
+    "credit": 8200.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Om Packaging (Supplier)",
+      "group": "Sundry Creditors",
+      "check": true
+    },
+    {
+      "name": "Liabilities No Longer Required Written Back",
+      "group": "Indirect Expenses",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Om Packaging (Supplier)",
+      "group": "Sundry Creditors",
+      "check": true,
+      "amount": 8200.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Liabilities No Longer Required Written Back",
+      "group": "Indirect Expenses",
+      "check": true,
+      "amount": 8200.0
+    }
+  ],
+  "assumptions": []
+}

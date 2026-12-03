@@ -1,0 +1,66 @@
+{
+  "event": "AE-EV-147",
+  "name": "Gratuity and leave encashment provision",
+  "date": "2026-11-05",
+  "voucher_type": "Journal",
+  "narration": "AE-EV-147 Gratuity and leave encashment provision",
+  "balanced": true,
+  "totals": {
+    "debit": 65000.0,
+    "credit": 65000.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Gratuity Expense",
+      "group": "Indirect Expenses",
+      "check": true
+    },
+    {
+      "name": "Leave Encashment Expense",
+      "group": "Indirect Expenses",
+      "check": true
+    },
+    {
+      "name": "Provision for Gratuity",
+      "group": "Current Liabilities",
+      "check": true
+    },
+    {
+      "name": "Provision for Leave Encashment",
+      "group": "Current Liabilities",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Gratuity Expense",
+      "group": "Indirect Expenses",
+      "check": true,
+      "amount": 40000.0
+    },
+    {
+      "side": "Dr",
+      "ledger": "Leave Encashment Expense",
+      "group": "Indirect Expenses",
+      "check": true,
+      "amount": 25000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Provision for Gratuity",
+      "group": "Current Liabilities",
+      "check": true,
+      "amount": 40000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Provision for Leave Encashment",
+      "group": "Current Liabilities",
+      "check": true,
+      "amount": 25000.0
+    }
+  ],
+  "assumptions": []
+}

@@ -1,0 +1,66 @@
+{
+  "event": "AE-EV-021",
+  "name": "Purchase return - debit note issued to supplier",
+  "date": "2026-11-05",
+  "voucher_type": "Debit Note",
+  "narration": "AE-EV-021 Purchase return - debit note issued to supplier",
+  "balanced": true,
+  "totals": {
+    "debit": 11800.0,
+    "credit": 11800.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Balaji Steels (Supplier)",
+      "group": "Sundry Creditors",
+      "check": true
+    },
+    {
+      "name": "Purchase Returns",
+      "group": "Purchase Accounts",
+      "check": true
+    },
+    {
+      "name": "Input CGST",
+      "group": "Duties & Taxes",
+      "check": true
+    },
+    {
+      "name": "Input SGST",
+      "group": "Duties & Taxes",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Balaji Steels (Supplier)",
+      "group": "Sundry Creditors",
+      "check": true,
+      "amount": 11800.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Purchase Returns",
+      "group": "Purchase Accounts",
+      "check": true,
+      "amount": 10000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Input CGST",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 900.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Input SGST",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 900.0
+    }
+  ],
+  "assumptions": []
+}

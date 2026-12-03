@@ -1,0 +1,42 @@
+{
+  "event": "AE-EV-009",
+  "name": "Post-sale cash discount (financial credit note without GST)",
+  "date": "2026-11-05",
+  "voucher_type": "Journal",
+  "narration": "AE-EV-009 Post-sale cash discount (financial credit note without GST)",
+  "balanced": true,
+  "totals": {
+    "debit": 10000.0,
+    "credit": 10000.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Discount Allowed",
+      "group": "Indirect Expenses",
+      "check": true
+    },
+    {
+      "name": "Chennai Agencies (Customer)",
+      "group": "Sundry Debtors",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Discount Allowed",
+      "group": "Indirect Expenses",
+      "check": true,
+      "amount": 10000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Chennai Agencies (Customer)",
+      "group": "Sundry Debtors",
+      "check": true,
+      "amount": 10000.0
+    }
+  ],
+  "assumptions": []
+}

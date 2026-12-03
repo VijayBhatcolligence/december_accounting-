@@ -1,0 +1,66 @@
+{
+  "event": "AE-EV-056",
+  "name": "Customer cheque dishonoured",
+  "date": "2026-11-05",
+  "voucher_type": "Payment",
+  "narration": "AE-EV-056 Customer cheque dishonoured",
+  "balanced": true,
+  "totals": {
+    "debit": 75354.0,
+    "credit": 75354.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Kumar Traders (Customer)",
+      "group": "Sundry Debtors",
+      "check": true
+    },
+    {
+      "name": "Bank Charges",
+      "group": "Indirect Expenses",
+      "check": true
+    },
+    {
+      "name": "Input IGST",
+      "group": "Duties & Taxes",
+      "check": true
+    },
+    {
+      "name": "HDFC Bank Current",
+      "group": "Bank Accounts",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Kumar Traders (Customer)",
+      "group": "Sundry Debtors",
+      "check": true,
+      "amount": 75000.0
+    },
+    {
+      "side": "Dr",
+      "ledger": "Bank Charges",
+      "group": "Indirect Expenses",
+      "check": true,
+      "amount": 300.0
+    },
+    {
+      "side": "Dr",
+      "ledger": "Input IGST",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 54.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "HDFC Bank Current",
+      "group": "Bank Accounts",
+      "check": true,
+      "amount": 75354.0
+    }
+  ],
+  "assumptions": []
+}

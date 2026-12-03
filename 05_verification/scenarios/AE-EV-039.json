@@ -1,0 +1,56 @@
+{
+  "event": "AE-EV-039",
+  "name": "Settlement of travel advance against claim",
+  "date": "2026-11-05",
+  "voucher_type": "Receipt",
+  "narration": "AE-EV-039 Settlement of travel advance against claim",
+  "balanced": true,
+  "totals": {
+    "debit": 20000.0,
+    "credit": 20000.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Travelling Expenses",
+      "group": "Indirect Expenses",
+      "check": true
+    },
+    {
+      "name": "HDFC Bank Current",
+      "group": "Bank Accounts",
+      "check": true
+    },
+    {
+      "name": "Employee Advance - Ravi Kumar",
+      "group": "Loans & Advances (Asset)",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Travelling Expenses",
+      "group": "Indirect Expenses",
+      "check": true,
+      "amount": 14500.0
+    },
+    {
+      "side": "Dr",
+      "ledger": "HDFC Bank Current",
+      "group": "Bank Accounts",
+      "check": true,
+      "amount": 5500.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Employee Advance - Ravi Kumar",
+      "group": "Loans & Advances (Asset)",
+      "check": true,
+      "amount": 20000.0
+    }
+  ],
+  "assumptions": [
+    "Alternative to the first travel-claim event: used where an advance was given; do not book both"
+  ]
+}

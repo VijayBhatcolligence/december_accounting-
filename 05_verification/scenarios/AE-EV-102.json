@@ -1,0 +1,42 @@
+{
+  "event": "AE-EV-102",
+  "name": "Net salary payment through bank",
+  "date": "2026-11-05",
+  "voucher_type": "Payment",
+  "narration": "AE-EV-102 Net salary payment through bank",
+  "balanced": true,
+  "totals": {
+    "debit": 1041900.0,
+    "credit": 1041900.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Salary Payable",
+      "group": "Current Liabilities",
+      "check": true
+    },
+    {
+      "name": "HDFC Bank Current",
+      "group": "Bank Accounts",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Salary Payable",
+      "group": "Current Liabilities",
+      "check": true,
+      "amount": 1041900.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "HDFC Bank Current",
+      "group": "Bank Accounts",
+      "check": true,
+      "amount": 1041900.0
+    }
+  ],
+  "assumptions": []
+}

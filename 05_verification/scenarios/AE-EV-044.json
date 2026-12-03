@@ -1,0 +1,44 @@
+{
+  "event": "AE-EV-044",
+  "name": "Petty cash shortage found on count",
+  "date": "2026-11-05",
+  "voucher_type": "Contra",
+  "narration": "AE-EV-044 Petty cash shortage found on count",
+  "balanced": true,
+  "totals": {
+    "debit": 350.0,
+    "credit": 350.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Cash Shortage Written Off",
+      "group": "Cash-in-Hand",
+      "check": true
+    },
+    {
+      "name": "Petty Cash",
+      "group": "Cash-in-Hand",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Cash Shortage Written Off",
+      "group": "Cash-in-Hand",
+      "check": true,
+      "amount": 350.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Petty Cash",
+      "group": "Cash-in-Hand",
+      "check": true,
+      "amount": 350.0
+    }
+  ],
+  "assumptions": [
+    "AM approved write-off rather than recovery from custodian"
+  ]
+}

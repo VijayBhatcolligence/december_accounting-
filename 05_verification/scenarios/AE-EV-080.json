@@ -1,0 +1,54 @@
+{
+  "event": "AE-EV-080",
+  "name": "Exchange gain on realisation of export receivable [Conditional]",
+  "date": "2026-11-05",
+  "voucher_type": "Receipt",
+  "narration": "AE-EV-080 Exchange gain on realisation of export receivable [Conditional]",
+  "balanced": true,
+  "totals": {
+    "debit": 841000.0,
+    "credit": 841000.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "HDFC Bank EEFC/Current",
+      "group": "Bank Accounts",
+      "check": true
+    },
+    {
+      "name": "ABC Inc. USA (Customer - USD)",
+      "group": "Indirect Expenses",
+      "check": true
+    },
+    {
+      "name": "Foreign Exchange Gain",
+      "group": "Indirect Expenses",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "HDFC Bank EEFC/Current",
+      "group": "Bank Accounts",
+      "check": true,
+      "amount": 841000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "ABC Inc. USA (Customer - USD)",
+      "group": "Indirect Expenses",
+      "check": true,
+      "amount": 835000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Foreign Exchange Gain",
+      "group": "Indirect Expenses",
+      "check": true,
+      "amount": 6000.0
+    }
+  ],
+  "assumptions": []
+}

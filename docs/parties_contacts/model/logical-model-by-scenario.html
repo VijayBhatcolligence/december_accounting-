@@ -1,0 +1,469 @@
+<title>Parties and Contacts · walked against the core challenges</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Serif:wght@500;600&amp;display=swap">
+<style>
+  :root{
+    --ink:#16233A; --ink2:#1E3050; --paper:#FFFFFF; --mist:#F1F4F7;
+    --sell:#0E7C6B; --buy:#B4531F; --mute:#6B7683;
+    --rule:#D5DCE3; --ice:#C9D6E4; --dim:#8FA3B8; --plum:#6B3FA0;
+    --ser:"IBM Plex Serif",Georgia,serif;
+    --san:"IBM Plex Sans",-apple-system,"Segoe UI",sans-serif;
+    --mon:"IBM Plex Mono",ui-monospace,monospace;
+    color-scheme: light;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#0B1017;font-family:var(--san);overflow:hidden}
+  #fit{position:fixed;inset:0;display:grid;place-items:center}
+  .stage{width:1280px;height:720px;position:relative;background:var(--paper);
+    box-shadow:0 24px 80px rgba(0,0,0,.55);overflow:hidden}
+  .slide{position:absolute;inset:0;display:none;flex-direction:column;
+    padding:50px 62px 56px;background:var(--paper)}
+  .slide.on{display:flex}
+  .slide.dark{background:var(--ink)}
+  .kick{font-family:var(--mon);font-size:13px;letter-spacing:.19em;font-weight:500;
+    color:var(--mute);text-transform:uppercase}
+  .dark .kick{color:var(--ice)}
+  h1{font-family:var(--ser);font-size:56px;font-weight:600;line-height:1.08;
+    color:var(--paper);letter-spacing:-.015em}
+  h2{font-family:var(--ser);font-size:37px;font-weight:600;line-height:1.15;
+    color:var(--ink);letter-spacing:-.01em;margin-top:9px;text-wrap:balance}
+  .dark h2{color:var(--paper)}
+  .body{flex:1;display:flex;flex-direction:column;justify-content:center;gap:17px;margin-top:24px}
+  .body.top{justify-content:flex-start}
+  .foot{position:absolute;left:62px;right:62px;bottom:21px;display:flex;
+    justify-content:space-between;font-family:var(--mon);font-size:11px;
+    letter-spacing:.1em;color:#A6B0BB}
+  .dark .foot{color:#5F7594}
+  .pill{display:inline-block;font-family:var(--mon);font-size:12px;letter-spacing:.12em;
+    text-transform:uppercase;padding:5px 11px;border-radius:2px;font-weight:500}
+  .card{background:var(--mist);border-radius:5px;padding:21px 23px}
+  .cardw{background:var(--paper);border:1px solid var(--rule);border-radius:5px;padding:20px 23px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  .num{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;
+    color:#fff;font-weight:600;font-size:16px;flex:0 0 38px}
+  h3{font-family:var(--ser);font-size:22px;font-weight:600;color:var(--ink);margin-bottom:7px}
+  p{font-size:16px;line-height:1.5;color:var(--mute)}
+  p.on-ink{color:var(--ink)}
+  .strip{background:var(--mist);border-radius:5px;padding:15px 21px;font-size:16px;
+    color:var(--ink);line-height:1.45}
+  .strip.solid{background:var(--ink);color:var(--paper)}
+  .strip.good{background:#EAF5F2}
+  .strip.warn{background:#FBF0E8}
+  .strip.plum{background:#F7F3FD}
+  ul{list-style:none;display:flex;flex-direction:column;gap:9px}
+  li{font-size:16px;line-height:1.45;color:var(--ink);padding-left:20px;position:relative}
+  li::before{content:"";position:absolute;left:2px;top:9px;width:6px;height:6px;
+    border-radius:50%;background:var(--buy)}
+  table{border-collapse:collapse;width:100%;font-size:14.5px;font-variant-numeric:tabular-nums}
+  th{font-family:var(--mon);font-size:11px;letter-spacing:.11em;text-transform:uppercase;
+    text-align:left;padding:8px 13px;background:var(--ink);color:#fff;font-weight:500}
+  td{padding:7.5px 13px;border:1px solid var(--rule);color:var(--ink);vertical-align:top}
+  td.col{font-family:var(--mon);font-size:13.5px;font-weight:500;background:#FAFBFC}
+  td.val{font-family:var(--mon);font-size:13.5px}
+  td.note{font-size:13px;color:var(--mute);font-style:italic}
+  .nul{color:#A6B0BB;font-style:italic}
+  tr.new td{background:#EAF5F2}
+  tr.new td.col{background:#DCEEE9;color:var(--sell)}
+  tr.hl td{background:#EAF5F2}
+  tr.bad td{background:#FBF0E8}
+  tr.bad td.col{background:#F6E3D6;color:var(--buy)}
+  .tag{font-family:var(--mon);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;
+    padding:3px 8px;border-radius:2px;background:var(--sell);color:#fff;vertical-align:middle}
+  .tag.b{background:var(--buy)} .tag.n{background:var(--mute)} .tag.p{background:var(--plum)}
+  table.tight th{padding:6px 9px;font-size:10px}
+  table.tight td{padding:5.5px 9px;font-size:13.5px}
+  table.tight td.val,table.tight td.col{font-size:12.5px}
+  .req{font-family:var(--mon);font-size:11px;color:var(--sell);font-weight:600}
+  .opt{font-family:var(--mon);font-size:11px;color:#A6B0BB}
+  #nav{position:fixed;bottom:13px;left:50%;transform:translateX(-50%);display:flex;
+    align-items:center;gap:13px;z-index:5}
+  #nav button{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);
+    color:#D6DEE8;font-family:var(--mon);font-size:13px;padding:6px 14px;border-radius:3px;cursor:pointer}
+  #nav button:hover{background:rgba(255,255,255,.2)}
+  #count{font-family:var(--mon);font-size:12px;color:#8593A5;letter-spacing:.1em;min-width:64px;text-align:center}
+  @media print{
+    body{overflow:visible;background:#fff}
+    #fit{position:static;display:block}
+    #nav{display:none}
+    .stage{width:100%;height:auto;box-shadow:none;transform:none!important}
+    .slide{display:flex!important;position:relative;inset:auto;height:190mm;
+      page-break-after:always;border:1px solid #ddd}
+  }
+</style>
+
+<div id="fit"><div class="stage" id="stage">
+<section class="slide dark">
+  <div class="kick">Aikyat · 3 October 2026</div>
+  <div class="body" style="gap:18px">
+    <h1>The model, walked</h1>
+    <p style="font-size:19px;color:var(--ice);max-width:960px">Thirty-eight sub-problems from core challenges
+      <b style="color:#fff">C1 to C7 and C10</b>, taken one at a time against the Parties and Contacts model approved on 2 October.
+      <b style="color:#fff">This shows the model in use; it does not define it.</b></p>
+    <div class="grid3" style="gap:16px;margin-top:4px">
+      <div style="background:#1E3050;border-radius:5px;padding:16px 19px">
+        <p style="font-size:13px;font-family:var(--mon);letter-spacing:.12em;color:#9FB6D4">WHY THIS EXISTS</p>
+        <p style="font-size:16px;color:#fff;margin-top:7px">The recharter was reviewed for coherence, not for scenario coverage. Nobody had walked it.</p></div>
+      <div style="background:#1E3050;border-radius:5px;padding:16px 19px">
+        <p style="font-size:13px;font-family:var(--mon);letter-spacing:.12em;color:#9FB6D4">THE RESULT</p>
+        <p style="font-size:16px;color:#fff;margin-top:7px">29 pass · 1 gap · 1 named deferral · 7 belong elsewhere. Five answers are <b>better</b> than before.</p></div>
+      <div style="background:#1E3050;border-radius:5px;padding:16px 19px">
+        <p style="font-size:13px;font-family:var(--mon);letter-spacing:.12em;color:#9FB6D4">PLUS</p>
+        <p style="font-size:16px;color:#fff;margin-top:7px">Three cross-cutting findings that are not any single scenario’s failure.</p></div>
+    </div>
+  </div>
+  <div class="foot"><span>Aikyat Parties and Contacts · walked against the core challenges</span><span class="pg"></span></div>
+</section>
+
+<section class="slide">
+  <div class="kick">The whole result</div>
+  <h2>Thirty-eight sub-problems, before the detail</h2>
+  <div class="body top"><table class="tight" style="font-size:13.6px"><tr><th style="width:110px">Challenge</th><th>What it tests</th><th style="width:70px">Pass</th><th style="width:62px">Gap</th><th style="width:90px">Elsewhere</th></tr><tr><td><b>C1</b> · 4</td><td>two of our own companies in one workspace</td><td>3</td><td><b>1</b></td><td>—</td></tr><tr><td><b>C2</b> · 4</td><td>a trading name, a person who is not a company, a registration that appears</td><td>4</td><td>—</td><td>—</td></tr><tr><td><b>C3</b> · 4</td><td>the order route survives a mailbox change</td><td>4</td><td>—</td><td>—</td></tr><tr><td><b>C4</b> · 4</td><td>five people share one mailbox — who wrote this?</td><td>3</td><td>—</td><td>1</td></tr><tr><td><b>C5</b> · 5</td><td>an agent, a handover, an assistant, a claimed authority, our own limits</td><td>4</td><td>—</td><td>1</td></tr><tr><td><b>C6</b> · 5</td><td>sources disagree, evidence ages, a correction is challenged</td><td>4</td><td>—</td><td>1</td></tr><tr><td><b>C7</b> · 6</td><td>one issue across nine records in six products</td><td>3</td><td>—</td><td>3</td></tr><tr><td><b>C10</b> · 6</td><td>a move, two Rameshes, a duplicate, a takeover, dead routes</td><td>4</td><td>—</td><td>2</td></tr><tr class="hl"><td><b>Total</b></td><td></td><td><b>29</b></td><td><b>1</b></td><td><b>8</b></td></tr></table><div class="strip good" style="padding:12px 19px;font-size:15.5px"><b>Five answers improved.</b> A shared mailbox is now a <b>Destination</b> with its own identity (C3, C4) · agency is <b>representation</b>, and a self-claim can no longer create it (C5) · confirming evidence finally attaches directly to the fact it concerns (C6) · and “disclosure precedes action” gives C7’s visibility problem a stated principle.</div><div class="strip warn" style="padding:12px 19px;font-size:15.5px"><b>One gap, and three things that quietly went missing.</b> A route cannot be restricted to one of our own businesses — and unlike last time, that is no longer on the deferred list. The route-resolution precedence rules are gone. Nicknames remain nowhere.</div></div>
+  <div class="foot"><span>Aikyat Parties and Contacts · walked against the core challenges</span><span class="pg"></span></div>
+</section>
+
+<section class="slide">
+  <div class="kick">C1</div>
+  <h2>Two of our companies in one workspace</h2>
+  <div class="body top"><table class="tight" style="font-size:14.6px"><tr><th style="width:40px">#</th><th>The sub-problem</th><th style="width:230px">Result</th></tr><tr><td>1</td><td>Where does Kaveri Precision itself go?</td><td><span class="tag">passes</span></td></tr><tr><td>2</td><td>A standing must say which of our companies it is with</td><td><span class="tag">passes</span></td></tr><tr><td>3</td><td>One Ramesh everyone points to</td><td><span class="tag">passes</span></td></tr><tr class="bad"><td>4</td><td>Some routes belong to one of our companies only</td><td><span class="tag b">gap</span></td></tr></table><div class="strip" style="padding:11px 19px;font-size:15px">Kaveri runs <b>Kaveri Precision Works</b> and <b>Kaveri Toolings LLP</b> from one workspace. Separate legal businesses, common promoters, some shared people.</div></div>
+  <div class="foot"><span>Aikyat Parties and Contacts · walked against the core challenges</span><span class="pg"></span></div>
+</section>
+
+<section class="slide">
+  <div class="kick">C1 · 1 of 4</div>
+  <h2>Our own business is a Party like any other &nbsp;<span class="tag">passes</span></h2>
+  <div class="body top"><div class="strip good" style="padding:12px 20px;font-size:16px"><b>The situation &mdash;</b> Kaveri Precision Works is our own company. It also buys from Deccan and sells to Vaayu, so it needs a legal name, a GSTIN and an address exactly as an external company does.</div><div class="strip" style="padding:12px 20px;font-size:15.5px"><b>How the model answers it &mdash;</b> one <code style='font-family:var(--mon)'>private_anchor</code> of kind <code style='font-family:var(--mon)'>organization</code>, its <code style='font-family:var(--mon)'>party</code> facet, and an <code style='font-family:var(--mon)'>operated_party</code> row saying we run its business. Two such rows means two of our own companies.</div><div style="margin-top:1px"><span style="font-family:var(--mon);font-size:13px;font-weight:600;color:var(--ink)">private_anchor &nbsp;+&nbsp; party &nbsp;+&nbsp; operated_party</span></div><table class="tight" style="font-size:12.5px"><tr><th style="width:110px">anchor_id</th><th style="width:140px">anchor_kind</th><th>legal_name</th><th style="width:150px">legal_form_code</th><th style="width:130px">operated_party_id</th></tr><tr><td class="val">AN-0002</td><td class="val">organization</td><td>Kaveri Precision Works Pvt Ltd</td><td class="val">IN_PVT_LTD</td><td class="val">OP-1</td></tr><tr><td class="val">AN-0009</td><td class="val">organization</td><td>Kaveri Toolings LLP</td><td class="val">IN_LLP</td><td class="val">OP-2</td></tr></table></div>
+  <div class="foot"><span>Aikyat Parties and Contacts · walked against the core challenges</span><span class="pg"></span></div>
+</section>
+
+<section class="slide">
+  <div class="kick">C1 · 2 of 4</div>
+  <h2>Vaayu is a customer — of which one of us? &nbsp;<span class="tag">passes</span></h2>
+  <div class="body top"><div class="strip good" style="padding:12px 20px;font-size:16px"><b>The situation &mdash;</b> Vaayu buys from Precision. Later it also buys from Toolings. Two dealings, different start dates, different history, one day different terms.</div><div class="strip" style="padding:12px 20px;font-size:15.5px"><b>How the model answers it &mdash;</b> <code style='font-family:var(--mon)'>party_standing</code> always names an <code style='font-family:var(--mon)'>operated_party_id</code>. This is the old <code style='font-family:var(--mon)'>party_role</code> renamed, with the rule that mattered most in C1 intact.</div><div style="margin-top:1px"><span style="font-family:var(--mon);font-size:13px;font-weight:600;color:var(--ink)">party_standing</span></div><table class="tight" style="font-size:12.5px"><tr><th style="width:120px">party_standing_id</th><th style="width:175px">party_id</th><th style="width:175px">operated_party_id</th><th style="width:140px">standing_type_code</th><th>since</th></tr><tr><td class="val">PST-01</td><td class="val">AN-0001 · Vaayu</td><td class="val">OP-1 · Precision</td><td class="val">customer</td><td class="val">2022-05-02</td></tr><tr><td class="val">PST-02</td><td class="val">AN-0001 · Vaayu</td><td class="val">OP-2 · Toolings</td><td class="val">customer</td><td class="val">2025-01-20</td></tr><tr class="new"><td class="val">PST-04</td><td class="val">AN-0009 · Toolings</td><td class="val">OP-1 · Precision</td><td class="val">customer</td><td class="val">2023-03-01</td></tr></table><div class="strip good" style="padding:10px 19px;font-size:14.6px">The last row is intercompany trade, and it needs nothing new: being one of our own businesses and being a customer of a sister business are two different facts.</div></div>
+  <div class="foot"><span>Aikyat Parties and Contacts · walked against the core challenges</span><span class="pg"></span></div>
+</section>
+
+<section class="slide">
+  <div class="kick">C1 · 3 of 4</div>
+  <h2>One Ramesh, and every team keeps its own file &nbsp;<span class="tag">passes</span></h2>
+  <div class="body top"><div class="strip good" style="padding:12px 20px;font-size:16px"><b>The situation &mdash;</b> Ramesh Gowda is Precision’s purchase manager. HR holds his employment, Mail knows his address, Purchasing knows his approval limit.</div><div class="strip" style="padding:12px 20px;font-size:15.5px"><b>How the model answers it &mdash;</b> one <code style='font-family:var(--mon)'>private_anchor</code>. He is a Person, so he is <b>always</b> a Contact; he gains a Party facet because <code style='font-family:var(--mon)'>employee</code> standing is accepted for him. Invariant 1: one semantic Person identity per workspace, and the two facets move together.</div><div class="strip" style="padding:11px 19px;font-size:15px">What we do <b>not</b> hold: his position, salary, leave, approval limit, sign-in account, or who may see any of it. That list is unchanged from the previous model.</div></div>
+  <div class="foot"><span>Aikyat Parties and Contacts · walked against the core challenges</span><span class="pg"></span></div>
+</section>
+
+<section class="slide">
+  <div class="kick">C1 · 4 of 4</div>
+  <h2>A route that belongs to one of our companies only &nbsp;<span class="tag b">gap</span></h2>
+  <div class="body top"><div class="strip warn" style="padding:12px 20px;font-size:16px"><b>The situation &mdash;</b> Buzzworks gives us a mailbox meant for the Precision engagement only. It must not be offered when someone is working on behalf of Toolings.</div><div class="strip" style="padding:12px 20px;font-size:15.5px"><b>How the model answers it &mdash;</b> <b>it still cannot be said.</b> <code style='font-family:var(--mon)'>route_use</code> carries a scope — territory, location, channel capability — and an optional <code style='font-family:var(--mon)'>association_id</code>, but an association is between that Contact and a Party, not a restriction to one of <i>our</i> operated businesses.</div><div class="strip warn" style="padding:12px 20px;font-size:15.5px"><b>And this time it is not written down.</b> The previous model listed <i>“routes restricted to selected operated Parties”</i> in its deferred list. The new deferred list does not mention it — so a capability that was knowingly postponed has quietly become an omission.</div><div class="strip" style="padding:11px 19px;font-size:14.8px"><b>Smallest correction:</b> put it back on the deferred list. If it is genuinely wanted, <code style="font-family:var(--mon)">route_use.scope</code> is the natural home and needs only an admitted scope kind.</div></div>
+  <div class="foot"><span>Aikyat Parties and Contacts · walked against the core challenges</span><span class="pg"></span></div>
+</section>
+
+<section class="slide">
+  <div class="kick">C2</div>
+  <h2>A trading name, a person, a registration that appears</h2>
+  <div class="body top"><table class="tight" style="font-size:14.6px"><tr><th style="width:40px">#</th><th>The sub-problem</th><th style="width:230px">Result</th></tr><tr><td>1</td><td>Mahadeva trades under a shop name that is not his legal name</td><td><span class="tag">passes</span></td></tr><tr><td>2</td><td>Not everyone is a company — what kind of thing is this?</td><td><span class="tag">passes · better than before</span></td></tr><tr><td>3</td><td>Ravikumar is unregistered, then registers for GST</td><td><span class="tag">passes</span></td></tr><tr><td>4</td><td>Ramanna &amp; Sons gets a new karta</td><td><span class="tag">passes</span></td></tr></table></div>
+  <div class="foot"><span>Aikyat Parties and Contacts · walked against the core challenges</span><span class="pg"></span></div>
+</section>
+
+<section class="slide">
+  <div class="kick">C2 · 1 of 4</div>
+  <h2>Mahadeva is one person, trading under a shop name &nbsp;<span class="tag">passes</span></h2>
+  <div class="body top"><div class="strip good" style="padding:12px 20px;font-size:16px"><b>The situation &mdash;</b> Mahadeva runs a hardware shop. The invoice says <b>Sri Venkateswara Enterprises</b>; the PAN says Mahadeva. One human, one legal subject, two names in use.</div><div class="strip" style="padding:12px 20px;font-size:15.5px"><b>How the model answers it &mdash;</b> <code style='font-family:var(--mon)'>party_trade_name</code> on his Party, and <code style='font-family:var(--mon)'>party_standing.trade_name_id</code> pointing at it. He is a Person, so he is a Contact already; supplying us is the standing fact that gives him the Party facet.</div><div style="margin-top:1px"><span style="font-family:var(--mon);font-size:13px;font-weight:600;color:var(--ink)">party_trade_name &nbsp;+&nbsp; party_standing</span></div><table class="tight" style="font-size:12.5px"><tr><th style="width:125px">trade_name_id</th><th style="width:180px">party_id</th><th>name</th><th style="width:140px">standing_type_code</th><th style="width:130px">operated_party_id</th></tr><tr><td class="val">TN-07</td><td class="val">AN-0044 · Mahadeva</td><td>Sri Venkateswara Enterprises</td><td class="val">supplier</td><td class="val">OP-1</td></tr></table></div>
+  <div class="foot"><span>Aikyat Parties and Contacts · walked against the core challenges</span><span class="pg"></span></div>
+</section>
+
+<section class="slide">
+  <div class="kick">C2 · 2 of 4</div>
+  <h2>A person, a company — and now a destination and a system &nbsp;<span class="tag">passes · better than before</span></h2>
+  <div class="body top"><div class="strip good" style="padding:12px 20px;font-size:16px"><b>The situation &mdash;</b> Some counterparties are companies, some individuals, a few an HUF or a partnership. And some of what we deal with is not a legal subject at all — a shared mailbox, an automated agent.</div><div class="strip" style="padding:12px 20px;font-size:15.5px"><b>How the model answers it &mdash;</b> <code style='font-family:var(--mon)'>anchor_kind</code> now has <b>four</b> values, and the facet table decides what each may hold.</div><table class="tight" style="font-size:13.6px"><tr><th style="width:255px">Real thing</th><th style="width:175px">anchor_kind</th><th style="width:245px">Party?</th><th>Contact?</th></tr><tr><td>Vaayu Motors</td><td class="val">organization</td><td>yes</td><td class="nul">no</td></tr><tr><td>Mahadeva</td><td class="val">person</td><td>yes — he has standing</td><td>yes</td></tr><tr><td>Priya at Acme</td><td class="val">person</td><td class="nul">no — none accepted</td><td>yes</td></tr><tr class="new"><td>Vaayu · Purchase Orders</td><td class="val">destination</td><td class="nul">no</td><td>yes</td></tr><tr class="new"><td>the mail triage agent</td><td class="val">system</td><td class="nul">no</td><td>yes</td></tr></table></div>
+  <div class="foot"><span>Aikyat Parties and Contacts · walked against the core challenges</span><span class="pg"></span></div>
+</section>
+
+<section class="slide">
+  <div class="kick">C2 · 3 of 4</div>
+  <h2>Ravikumar had no GST. Then he registered. &nbsp;<span class="tag">passes</span></h2>
+  <div class="body top"><div class="strip good" style="padding:12px 20px;font-size:16px"><b>The situation &mdash;</b> Ravikumar supplies us without a GSTIN. We check, and confirm he holds none. Fourteen months later he registers in Karnataka.</div><div class="strip" style="padding:12px 20px;font-size:15.5px"><b>How the model answers it &mdash;</b> <code style='font-family:var(--mon)'>party_identifier</code> survived the recharter unchanged, with the three states intact: <b>no row</b> means we never asked, <code style='font-family:var(--mon)'>none_held</code> means we checked and none is held for a stated place and period, and a numbered row means registered.</div><div style="margin-top:1px"><span style="font-family:var(--mon);font-size:13px;font-weight:600;color:var(--ink)">party_identifier</span></div><table class="tight" style="font-size:12.5px"><tr><th style="width:110px">scheme_code</th><th style="width:95px">scope</th><th>value</th><th style="width:120px">standing_code</th><th style="width:115px">since</th><th style="width:110px">until</th></tr><tr><td class="val">IN_GST</td><td class="val">IN</td><td class="nul">none · prohibited</td><td class="val">none_held</td><td class="val">2024-08-01</td><td class="val">2025-09-30</td></tr><tr class="new"><td class="val">IN_GST</td><td class="val">IN-KA</td><td class="val">29AAJPR5521C1ZB</td><td class="val">active</td><td class="val">2025-10-01</td><td class="nul">empty</td></tr></table></div>
+  <div class="foot"><span>Aikyat Parties and Contacts · walked against the core challenges</span><span class="pg"></span></div>
+</section>
+
+<section class="slide">
+  <div class="kick">C2 · 4 of 4</div>
+  <h2>Ramanna &amp; Sons gets a new head of family &nbsp;<span class="tag">passes</span></h2>
+  <div class="body top"><div class="strip good" style="padding:12px 20px;font-size:16px"><b>The situation &mdash;</b> Ramanna is the karta of an HUF. He dies and his son becomes karta. The HUF itself does not change — same PAN, same business, same open orders.</div><div class="strip" style="padding:12px 20px;font-size:15.5px"><b>How the model answers it &mdash;</b> two <code style='font-family:var(--mon)'>party_relationship</code> rows of type <code style='font-family:var(--mon)'>karta_of</code>, one end-dated and one started. The HUF’s own identity, identifiers and standings are untouched.</div><div class="strip" style="padding:11px 19px;font-size:15px">Being karta grants <b>no authority</b> — the model is explicit that a relationship never grants resource access or action authority. Whether the son may <i>sign</i> for the HUF is <code style="font-family:var(--mon)">representation</code>, and only the HUF or law can establish it.</div></div>
+  <div class="foot"><span>Aikyat Parties and Contacts · walked against the core challenges</span><span class="pg"></span></div>
+</section>
+
+<section class="slide">
+  <div class="kick">C3</div>
+  <h2>The order route survives a mailbox change</h2>
+  <div class="body top"><table class="tight" style="font-size:14.6px"><tr><th style="width:40px">#</th><th>The sub-problem</th><th style="width:230px">Result</th></tr><tr><td>1</td><td>Send a purchase order when no person is known at all</td><td><span class="tag">passes · better than before</span></td></tr><tr><td>2</td><td>The mailbox is replaced</td><td><span class="tag">passes</span></td></tr><tr><td>3</td><td>Why this mailbox — and what if people disagree</td><td><span class="tag">passes</span></td></tr><tr><td>4</td><td>A purpose, not a word</td><td><span class="tag">passes</span></td></tr></table><div class="strip good" style="padding:11px 19px;font-size:15px">C3 is where the new model reads best. The thing we could only describe as “a route with no known reader” is now a <b>Destination</b> with its own identity.</div></div>
+  <div class="foot"><span>Aikyat Parties and Contacts · walked against the core challenges</span><span class="pg"></span></div>
+</section>
+
+<section class="slide">
+  <div class="kick">C3 · 1 of 4</div>
+  <h2>A mailbox we can write to, with no person behind it &nbsp;<span class="tag">passes · better than before</span></h2>
+  <div class="body top"><div class="strip good" style="padding:12px 20px;font-size:16px"><b>The situation &mdash;</b> Vaayu tells us to send purchase orders to <code>orders@vaayumotors.example</code>. We do not know who reads it, and we may never find out.</div><div class="strip" style="padding:12px 20px;font-size:15.5px"><b>How the model answers it &mdash;</b> the mailbox becomes a <b>qualified Destination Contact</b> — <i>Vaayu · Purchase Orders</i> — accountable to the Vaayu Party, owning its own route. No person is involved, and none is invented.</div><div style="margin-top:1px"><span style="font-family:var(--mon);font-size:13px;font-weight:600;color:var(--ink)">contact &nbsp;+&nbsp; contact_point &nbsp;+&nbsp; route_use</span></div><table class="tight" style="font-size:12.5px"><tr><th style="width:105px">contact_id</th><th style="width:115px">contact_kind</th><th style="width:115px">destination_role</th><th style="width:160px">accountable_party_id</th><th>route_value</th><th style="width:140px">purpose_refs</th></tr><tr><td class="val">AN-0088</td><td class="val">destination</td><td class="val">qualified</td><td class="val">AN-0001 · Vaayu</td><td class="val">orders@vaayumotors.example</td><td class="val">{order_intake}</td></tr></table><div class="strip good" style="padding:10px 19px;font-size:14.6px">Before, this was a route owned by an anchor with no handler. Now the <b>destination itself is the thing</b> — it can be handled, scoped, ended, and reasoned about, and it still never acts.</div></div>
+  <div class="foot"><span>Aikyat Parties and Contacts · walked against the core challenges</span><span class="pg"></span></div>
+</section>
+
+<section class="slide">
+  <div class="kick">C3 · 2 of 4</div>
+  <h2>Old route out, new route in &nbsp;<span class="tag">passes</span></h2>
+  <div class="body top"><div class="strip good" style="padding:12px 20px;font-size:16px"><b>The situation &mdash;</b> <code>orders@vaayumotors.example</code> is replaced by <code>po.desk@vaayumotors.example</code> from 1 November. Two years of purchase orders went to the old one.</div><div class="strip" style="padding:12px 20px;font-size:15.5px"><b>How the model answers it &mdash;</b> the old <code style='font-family:var(--mon)'>contact_point</code> is end-dated and a new one created, both owned by the <b>same Destination</b>. The Destination’s identity does not move, so “where do orders go?” has a continuous answer across the change.</div><div style="margin-top:1px"><span style="font-family:var(--mon);font-size:13px;font-weight:600;color:var(--ink)">contact_point &nbsp;<span style='font-family:var(--san);font-size:11.5px;color:var(--mute)'>both on AN-0088</span></span></div><table class="tight" style="font-size:12.5px"><tr><th style="width:140px">contact_point_id</th><th style="width:110px">channel_kind</th><th>route_value</th><th style="width:120px">since</th><th style="width:115px">until</th></tr><tr><td class="val">CP-40</td><td class="val">email</td><td class="val">orders@vaayumotors.example</td><td class="val">2023-02-01</td><td class="val">2025-10-31</td></tr><tr class="new"><td class="val">CP-41</td><td class="val">email</td><td class="val">po.desk@vaayumotors.example</td><td class="val">2025-11-01</td><td class="nul">empty</td></tr></table></div>
+  <div class="foot"><span>Aikyat Parties and Contacts · walked against the core challenges</span><span class="pg"></span></div>
+</section>
+
+<section class="slide">
+  <div class="kick">C3 · 3 of 4</div>
+  <h2>Keep every reason, decide once &nbsp;<span class="tag">passes</span></h2>
+  <div class="body top"><div class="strip good" style="padding:12px 20px;font-size:16px"><b>The situation &mdash;</b> One person says orders go to <code>orders@</code>. A printed template says the same. Then a Vaayu email says it is <code>po.desk@</code> from November.</div><div class="strip" style="padding:12px 20px;font-size:15.5px"><b>How the model answers it &mdash;</b> each statement is a <code style='font-family:var(--mon)'>claim</code> whose <code style='font-family:var(--mon)'>subject_ref</code> is the route itself. A <code style='font-family:var(--mon)'>proposal</code> lists them in <code style='font-family:var(--mon)'>supporting_claim_refs</code> and carries the decision.</div><div class="strip good" style="padding:11px 19px;font-size:15px">The model states the rule plainly: <b>claims coexist and may disagree</b>, and <i>“stronger evidence does not overwrite weaker or earlier evidence.”</i> Nothing is deleted when the answer changes.</div></div>
+  <div class="foot"><span>Aikyat Parties and Contacts · walked against the core challenges</span><span class="pg"></span></div>
+</section>
+
+<section class="slide">
+  <div class="kick">C3 · 4 of 4</div>
+  <h2>“Orders”, “PO desk”, “purchase orders” — one purpose &nbsp;<span class="tag">passes</span></h2>
+  <div class="body top"><div class="strip good" style="padding:12px 20px;font-size:16px"><b>The situation &mdash;</b> Three ways of saying the same business function, and a fourth next month.</div><div class="strip" style="padding:12px 20px;font-size:15.5px"><b>How the model answers it &mdash;</b> governed platform purpose types plus workspace-local purposes, referenced from <code style='font-family:var(--mon)'>route_use.purpose_refs</code>. The model keeps the warning that mattered: <b>a label alone never creates product behaviour</b>, and new canonical meaning needs a real consumer.</div><div class="strip warn" style="padding:12px 20px;font-size:15.5px"><b>But the resolution rules went missing.</b> The previous model said precisely how to choose: a trade-name-scoped route beats an unscoped one, a region-scoped route is <b>never</b> used outside its region, and untagged routes are general only until something is specialised. <code style="font-family:var(--mon)">route_use</code> carries the scope — but <b>nothing states the precedence</b>. See the findings at the end.</div></div>
+  <div class="foot"><span>Aikyat Parties and Contacts · walked against the core challenges</span><span class="pg"></span></div>
+</section>
+
+<section class="slide">
+  <div class="kick">C4</div>
+  <h2>Five people share one mailbox</h2>
+  <div class="body top"><table class="tight" style="font-size:14.6px"><tr><th style="width:40px">#</th><th>The sub-problem</th><th style="width:230px">Result</th></tr><tr><td>1</td><td>One mailbox, five readers</td><td><span class="tag">passes · better than before</span></td></tr><tr><td>2</td><td>Knowing the mailbox is not knowing the writer</td><td><span class="tag">passes</span></td></tr><tr><td>3</td><td>Proof for one email only</td><td><span class="tag n">not ours</span></td></tr><tr><td>4</td><td>Never guess the writer</td><td><span class="tag">passes</span></td></tr></table></div>
+  <div class="foot"><span>Aikyat Parties and Contacts · walked against the core challenges</span><span class="pg"></span></div>
+</section>
+
+<section class="slide">
+  <div class="kick">C4 · 1 of 4</div>
+  <h2>The mailbox is a thing, and the readers are separate &nbsp;<span class="tag">passes · better than before</span></h2>
+  <div class="body top"><div class="strip good" style="padding:12px 20px;font-size:16px"><b>The situation &mdash;</b> <code>sales@bharatbearings.example</code> is monitored by several people at Bharat. Who is on the rota changes, and nobody tells us when it does.</div><div class="strip" style="padding:12px 20px;font-size:15.5px"><b>How the model answers it &mdash;</b> the mailbox is a <b>Destination Contact</b> accountable to Bharat. Each reader is a <code style='font-family:var(--mon)'>handler</code> row — now a Contact-to-Contact relationship, where a Person or System Contact handles a Destination.</div><div style="margin-top:1px"><span style="font-family:var(--mon);font-size:13px;font-weight:600;color:var(--ink)">handler</span></div><table class="tight" style="font-size:12.5px"><tr><th style="width:115px">handler_id</th><th style="width:215px">destination_contact_id</th><th>handler_contact_id</th><th style="width:120px">since</th><th style="width:110px">until</th></tr><tr><td class="val">HND-01</td><td class="val">AN-0090 · Bharat · Sales</td><td class="val">AN-0031 · Suresh Menon <span class="tag n">person</span></td><td class="val">2025-04-01</td><td class="nul">empty</td></tr><tr class="new"><td class="val">HND-02</td><td class="val">AN-0090 · Bharat · Sales</td><td class="val">AN-0077 · triage agent <span class="tag p">system</span></td><td class="val">2026-02-10</td><td class="nul">empty</td></tr></table><div class="strip good" style="padding:10px 19px;font-size:14.6px">The sharpening worth noticing: a handler now always handles a <b>Destination</b>. A personal route is operated by the person who owns it — which removes a whole class of ambiguity.</div></div>
+  <div class="foot"><span>Aikyat Parties and Contacts · walked against the core challenges</span><span class="pg"></span></div>
+</section>
+
+<section class="slide">
+  <div class="kick">C4 · 2 and 4 of 4</div>
+  <h2>Recognising the mailbox is not knowing who wrote &nbsp;<span class="tag">passes</span></h2>
+  <div class="body top"><div class="strip good" style="padding:12px 20px;font-size:16px"><b>The situation &mdash;</b> An email arrives from the shared mailbox. One has a signature, one has none, one is signed by somebody we have never heard of.</div><div class="strip" style="padding:12px 20px;font-size:15.5px"><b>How the model answers it &mdash;</b> the model says it twice. Invariant 9: <b>route recognition is not identity proof</b>. And under <code style='font-family:var(--mon)'>contact</code>: <i>“receiving an interaction through a Destination does not prove which Person or System acted.”</i></div><div class="strip good" style="padding:12px 20px;font-size:15.5px">This is <b>stronger</b> than the previous wording, because the Destination now exists as a thing. Before, the danger was treating a route as a person. Now the route belongs to a destination that is <i>defined</i> as never acting — so the mistake is structurally harder to make.</div></div>
+  <div class="foot"><span>Aikyat Parties and Contacts · walked against the core challenges</span><span class="pg"></span></div>
+</section>
+
+<section class="slide">
+  <div class="kick">C4 · 3 of 4 · not ours</div>
+  <h2>Proof about one email improves that email &nbsp;<span class="tag n">not ours</span></h2>
+  <div class="body top"><div class="strip" style="padding:13px 20px;font-size:16px"><b>The situation &mdash;</b> A signature, a reply-chain, a header check — strong evidence about <i>one</i> message.</div><div class="grid2" style="gap:18px"><div class="cardw" style="padding:16px 20px"><h3>Why it is not ours</h3><p style="font-size:15.5px">The answer is different for every message, and it is evidence <i>about a message</i> — not a reusable fact about a person or a destination. Messages, threading and delivery are named in the model’s own exclusion list.</p></div><div class="cardw" style="padding:16px 20px"><h3>What we do supply</h3><p style="font-size:15.5px">the <b>Destination</b> the message arrived at, its <b>accountable Party</b>, and <code style="font-family:var(--mon)">ContactRef</code>s for the people and systems the communication product may want to name.</p></div></div><div class="strip good" style="padding:12px 20px;font-size:15.5px">If the evidence does establish something lasting — “Suresh handles this destination” — it comes back as a <b>claim with that destination as its subject</b>, and is accepted on its own merits.</div></div>
+  <div class="foot"><span>Aikyat Parties and Contacts · walked against the core challenges</span><span class="pg"></span></div>
+</section>
+
+<section class="slide">
+  <div class="kick">C5</div>
+  <h2>An agent, a handover, an assistant, an authority, a limit</h2>
+  <div class="body top"><table class="tight" style="font-size:14.6px"><tr><th style="width:40px">#</th><th>The sub-problem</th><th style="width:230px">Result</th></tr><tr><td>1</td><td>Naveen acts for Deccan without working for Deccan</td><td><span class="tag">passes · better than before</span></td></tr><tr><td>2</td><td>Farida takes over Ranjith’s account</td><td><span class="tag">passes</span></td></tr><tr><td>3</td><td>Meena assists Swastik</td><td><span class="tag">passes</span></td></tr><tr><td>4</td><td>Kiran claims he may commit on Deccan’s behalf</td><td><span class="tag">passes · better than before</span></td></tr><tr><td>5</td><td>Kaveri’s own ₹2 lakh approval limit</td><td><span class="tag n">not ours</span></td></tr></table><div class="strip good" style="padding:11px 19px;font-size:15px">C5 improved most. The old model had one table for every kind of connection. The new one splits <b>association</b> (a connection) from <b>representation</b> (may act for) — which is exactly the distinction C5 was testing.</div></div>
+  <div class="foot"><span>Aikyat Parties and Contacts · walked against the core challenges</span><span class="pg"></span></div>
+</section>
+
+<section class="slide">
+  <div class="kick">C5 · 1 of 5</div>
+  <h2>Naveen acts for Deccan without working for Deccan &nbsp;<span class="tag">passes · better than before</span></h2>
+  <div class="body top"><div class="strip good" style="padding:12px 20px;font-size:16px"><b>The situation &mdash;</b> Naveen Shetty is an independent commission agent. He represents Deccan Steels, and three other mills, each for a different region. He is nobody’s employee.</div><div class="strip" style="padding:12px 20px;font-size:15.5px"><b>How the model answers it &mdash;</b> one <code style='font-family:var(--mon)'>representation</code> per principal, each with its own <code style='font-family:var(--mon)'>authority_scope</code>. He is a Person Contact; <b>none of this gives him a Party facet</b>, because representing someone else is not standing of his own.</div><div style="margin-top:1px"><span style="font-family:var(--mon);font-size:13px;font-weight:600;color:var(--ink)">representation</span></div><table class="tight" style="font-size:12.5px"><tr><th style="width:125px">representation_id</th><th style="width:165px">representative_contact_id</th><th style="width:180px">represented_party_id</th><th style="width:180px">representation_kind_code</th><th style="width:150px">authority_scope</th><th>since</th></tr><tr><td class="val">REP-40</td><td class="val">AN-0033 · Naveen</td><td class="val">AN-0003 · Deccan</td><td class="val">commercial_agent</td><td class="val">sales · IN-KA</td><td class="val">2024-02-01</td></tr><tr><td class="val">REP-41</td><td class="val">AN-0033 · Naveen</td><td class="val">AN-0007 · Surya Mills</td><td class="val">commercial_agent</td><td class="val">sales · IN-TN</td><td class="val">2023-06-15</td></tr></table></div>
+  <div class="foot"><span>Aikyat Parties and Contacts · walked against the core challenges</span><span class="pg"></span></div>
+</section>
+
+<section class="slide">
+  <div class="kick">C5 · 2 and 3 of 5</div>
+  <h2>A function moves; employment does not &nbsp;<span class="tag">passes</span></h2>
+  <div class="body top"><div class="strip good" style="padding:12px 20px;font-size:16px"><b>The situation &mdash;</b> Buzzworks handles Kaveri’s account. Ranjith managed it until March; Farida manages it now, and Ranjith is still at Buzzworks doing something else. Separately, Meena assists Swastik Rao.</div><div class="strip" style="padding:12px 20px;font-size:15.5px"><b>How the model answers it &mdash;</b> <code style='font-family:var(--mon)'>contact_party_association</code> with a <code style='font-family:var(--mon)'>capacity_code</code> and optional purposes. Ranjith’s account-management association ends; Farida’s begins; their <code style='font-family:var(--mon)'>works_for</code> associations are untouched.</div><div style="margin-top:1px"><span style="font-family:var(--mon);font-size:13px;font-weight:600;color:var(--ink)">contact_party_association</span></div><table class="tight" style="font-size:12.5px"><tr><th style="width:110px">association_id</th><th style="width:150px">contact_id</th><th style="width:165px">party_id</th><th style="width:150px">capacity_code</th><th style="width:135px">purpose_refs</th><th style="width:115px">since</th><th>until</th></tr><tr><td class="val">ASC-10</td><td class="val">AN-0021 · Ranjith</td><td class="val">AN-0005 · Buzzworks</td><td class="val">works_for</td><td class="nul">empty</td><td class="val">2019-07-01</td><td class="nul">empty</td></tr><tr><td class="val">ASC-11</td><td class="val">AN-0021 · Ranjith</td><td class="val">AN-0002 · Precision</td><td class="val">account_contact</td><td class="val">{account_mgmt}</td><td class="val">2022-01-05</td><td class="val">2026-03-31</td></tr><tr class="new"><td class="val">ASC-12</td><td class="val">AN-0026 · Farida</td><td class="val">AN-0002 · Precision</td><td class="val">account_contact</td><td class="val">{account_mgmt}</td><td class="val">2026-04-01</td><td class="nul">empty</td></tr><tr class="new"><td class="val">ASC-13</td><td class="val">AN-0034 · Meena</td><td class="val">AN-0035 · Swastik Rao</td><td class="val">assists</td><td class="nul">empty</td><td class="val">2024-09-01</td><td class="nul">empty</td></tr></table></div>
+  <div class="foot"><span>Aikyat Parties and Contacts · walked against the core challenges</span><span class="pg"></span></div>
+</section>
+
+<section class="slide">
+  <div class="kick">C5 · 4 of 5</div>
+  <h2>Kiran says he may commit on Deccan’s behalf &nbsp;<span class="tag">passes · better than before</span></h2>
+  <div class="body top"><div class="strip good" style="padding:12px 20px;font-size:16px"><b>The situation &mdash;</b> Kiran, associated with Deccan, tells us he can agree prices and sign off deliveries for them. Deccan has never said so.</div><div class="strip" style="padding:12px 20px;font-size:15.5px"><b>How the model answers it &mdash;</b> his own word supports at most a <code style='font-family:var(--mon)'>contact_party_association</code>. A <code style='font-family:var(--mon)'>representation</code> <b>cannot</b> be created from it, because the model states that <i>only the represented Party or another governing legal source may establish or extend binding representation.</i></div><div class="strip good" style="padding:12px 20px;font-size:15.5px"><b>This is better than the previous answer.</b> Before, the whole question was deferred to the access round, so the model simply had nothing to say and a product could have written anything. Now there is a record for it, a rule about who may create it, and a scope on it — and it is still, explicitly, <b>not access</b>.</div><div class="strip" style="padding:11px 19px;font-size:14.8px">What is still later: whether Kiran may actually be <i>allowed</i> to do something in Aikyat. That is Authorization, and the model keeps it out by name.</div></div>
+  <div class="foot"><span>Aikyat Parties and Contacts · walked against the core challenges</span><span class="pg"></span></div>
+</section>
+
+<section class="slide">
+  <div class="kick">C5 · 5 of 5 · not ours</div>
+  <h2>Ramesh up to ₹2 lakh, then Girish &nbsp;<span class="tag n">not ours</span></h2>
+  <div class="body top"><div class="strip" style="padding:13px 20px;font-size:16px"><b>The situation &mdash;</b> At Kaveri, Ramesh may approve a purchase up to ₹2 lakh. Above that it goes to Girish. While Ramesh is on leave, Girish covers both.</div><div class="grid2" style="gap:18px"><div class="cardw" style="padding:16px 20px"><h3>Why it is not ours</h3><p style="font-size:15.5px">A rupee limit is a policy of one workflow. The model excludes <i>grants, denies, barriers, policy language, evaluation engine and decision receipts</i> by name, and invariant 8 says no relation grants access.</p></div><div class="cardw" style="padding:16px 20px"><h3>What we supply</h3><p style="font-size:15.5px">stable <b>ContactRef</b>s for Ramesh and Girish, and the fact that both hold <code style="font-family:var(--mon)">employee</code> standing toward OP-1. Purchasing attaches the limits and the cover rule to those references.</p></div></div><div class="strip" style="padding:11px 19px;font-size:15px">Unchanged from the previous walk — and worth repeating, because this is the most common way a reference model gets bloated: the fact is about a person, several teams read it, and nobody else has claimed it. None of which is enough.</div></div>
+  <div class="foot"><span>Aikyat Parties and Contacts · walked against the core challenges</span><span class="pg"></span></div>
+</section>
+
+<section class="slide">
+  <div class="kick">C6</div>
+  <h2>Sources disagree, evidence ages, a correction is challenged</h2>
+  <div class="body top"><table class="tight" style="font-size:14.6px"><tr><th style="width:40px">#</th><th>The sub-problem</th><th style="width:230px">Result</th></tr><tr><td>1</td><td>Two hints about Anitha</td><td><span class="tag">passes</span></td></tr><tr><td>2</td><td>Vaayu publishes its own route</td><td><span class="tag">passes</span></td></tr><tr class="new"><td>3</td><td>Evidence gets old</td><td><span class="tag">passes · better than before</span></td></tr><tr><td>4</td><td>A person said no, then proof arrives</td><td><span class="tag">passes</span></td></tr><tr><td>5</td><td>An email asks to change a bank account</td><td><span class="tag n">not ours</span></td></tr></table><div class="strip good" style="padding:11px 19px;font-size:15px">Problem 3 is the one we raised against the previous model and it is now <b>structurally</b> solved — not by a workaround, but by changing where a claim points.</div></div>
+  <div class="foot"><span>Aikyat Parties and Contacts · walked against the core challenges</span><span class="pg"></span></div>
+</section>
+
+<section class="slide">
+  <div class="kick">C6 · 1 and 2 of 5</div>
+  <h2>Nothing becomes a fact because we saw it twice &nbsp;<span class="tag">passes</span></h2>
+  <div class="body top"><div class="strip good" style="padding:12px 20px;font-size:16px"><b>The situation &mdash;</b> Anitha Raghavan appears twice — CC’d on a payment thread, and in a signature reading “Anitha Raghavan · Accounts”. Then Vaayu’s finance head writes and says payments go to <code>ap@vaayumotors.example</code>.</div><div class="strip" style="padding:12px 20px;font-size:15.5px"><b>How the model answers it &mdash;</b> each observation is a <code style='font-family:var(--mon)'>claim</code> with its own <code style='font-family:var(--mon)'>formation_method</code> and issuer. A <code style='font-family:var(--mon)'>proposal</code> gathers them and carries the decision. Nothing enters an accepted record until someone accepts it.</div><div style="margin-top:1px"><span style="font-family:var(--mon);font-size:13px;font-weight:600;color:var(--ink)">claim</span></div><table class="tight" style="font-size:12.5px"><tr><th style="width:105px">claim_id</th><th style="width:160px">claim_kind</th><th style="width:190px">subject_ref</th><th style="width:145px">asserted_by_ref</th><th style="width:150px">formation_method</th><th>observed_at</th></tr><tr><td class="val">CLM-10</td><td class="val">contact_capacity</td><td class="val">AN-0055 · Anitha</td><td class="val">the reader</td><td class="val">inference</td><td class="val">2026-03-04</td></tr><tr><td class="val">CLM-11</td><td class="val">contact_capacity</td><td class="val">AN-0055 · Anitha</td><td class="val">Anitha</td><td class="val">extraction</td><td class="val">2026-03-19</td></tr><tr><td class="val">CLM-12</td><td class="val">route_purpose</td><td class="val">CP-0044 · ap@vaayu…</td><td class="val">Vaayu</td><td class="val">attestation</td><td class="val">2026-04-02</td></tr></table><div class="strip good" style="padding:10px 19px;font-size:14.6px">Note the issuers. A CC pattern is an inference <b>nobody stated</b>, so the reader owns it. A signature is <b>Anitha’s own words</b>. <code>formation_method</code> now also admits <b>attestation</b> and <b>federation</b>, which the old enum did not.</div></div>
+  <div class="foot"><span>Aikyat Parties and Contacts · walked against the core challenges</span><span class="pg"></span></div>
+</section>
+
+<section class="slide">
+  <div class="kick">C6 · 3 of 5</div>
+  <h2>Old is not the same as wrong — and now it can be said &nbsp;<span class="tag">passes · better than before</span></h2>
+  <div class="body top"><div class="strip good" style="padding:12px 20px;font-size:16px"><b>The situation &mdash;</b> In April our purchase manager records, as an ordinary authorised edit, that Suresh handles Bharat’s sales destination. In January a signed reply arrives from Suresh through it. Nothing changed; the fact is simply <b>confirmed and fresher</b>.</div><div class="strip" style="padding:12px 20px;font-size:15.5px"><b>How the model answers it &mdash;</b> a claim carries <code style='font-family:var(--mon)'>subject_ref</code> — <i>the Party, Contact, relationship, route or candidate it concerns</i>. The observation attaches <b>directly to the handler record</b>. No proposal is needed, because nothing is being proposed.</div><div style="margin-top:1px"><span style="font-family:var(--mon);font-size:13px;font-weight:600;color:var(--ink)">claim &nbsp;<span style='font-family:var(--san);font-size:11.5px;color:var(--sell)'>the January confirmation</span></span></div><table class="tight" style="font-size:12.5px"><tr><th style="width:105px">claim_id</th><th style="width:170px">claim_kind</th><th style="width:150px">subject_ref</th><th style="width:190px">formation_method</th><th>observed_at</th></tr><tr class="new"><td class="val">CLM-77</td><td class="val">handler_current</td><td class="val">HND-01</td><td class="val">direct observation</td><td class="val">2026-01-14</td></tr></table><div class="strip good" style="padding:11px 19px;font-size:15px"><b>We raised this against the previous model.</b> There, <code style="font-family:var(--mon)">claim.proposal_id</code> was required, a confirmation proposed no change, and a directly-edited record had no proposal to attach to. The answer then was to open a proposal that resolved to the matching record. <b>Now the problem does not arise:</b> evidence points at its subject, and the proposal points at the evidence. “How old is this fact?” is the newest <code style="font-family:var(--mon)">observed_at</code> on its subject.</div></div>
+  <div class="foot"><span>Aikyat Parties and Contacts · walked against the core challenges</span><span class="pg"></span></div>
+</section>
+
+<section class="slide">
+  <div class="kick">C6 · 4 of 5</div>
+  <h2>Said no, then proof arrives &nbsp;<span class="tag">passes</span></h2>
+  <div class="body top"><div class="strip good" style="padding:12px 20px;font-size:16px"><b>The situation &mdash;</b> Someone at Kaveri rejects the suggestion that Anitha handles payments. Four months later Vaayu’s finance head says she does.</div><div class="strip" style="padding:12px 20px;font-size:15.5px"><b>How the model answers it &mdash;</b> the refusal lives on the <code style='font-family:var(--mon)'>proposal</code> as <code style='font-family:var(--mon)'>rejected</code>, with its <code style='font-family:var(--mon)'>decision_context</code>. The model keeps the rule: <i>rejection remains available as memory so the same weak inference does not silently return.</i></div><div class="strip" style="padding:11px 19px;font-size:15px">The outcome vocabulary grew: <b>open · accepted · rejected · superseded · expired</b>. <code style="font-family:var(--mon)">superseded</code> is new, and it names something the old <code style="font-family:var(--mon)">closed</code> was being asked to cover.</div></div>
+  <div class="foot"><span>Aikyat Parties and Contacts · walked against the core challenges</span><span class="pg"></span></div>
+</section>
+
+<section class="slide">
+  <div class="kick">C6 · 5 of 5 · not ours</div>
+  <h2>“Please pay our new account from now on” &nbsp;<span class="tag n">not ours</span></h2>
+  <div class="body top"><div class="strip" style="padding:13px 20px;font-size:16px"><b>The situation &mdash;</b> An email from a supplier’s known address asks us to pay a different bank account. The most common invoice-fraud pattern there is.</div><div class="strip warn" style="padding:13px 20px;font-size:16px">The dangerous system treats <i>“arrived on a known route”</i> as <i>“the supplier asked for it”</i>. The model blocks that as <b>invariant 9</b> — route recognition is not identity proof, and establishes neither performer nor represented Party nor authorship.</div><div class="grid2" style="gap:18px"><div class="cardw" style="padding:16px 20px"><h3>Why it is not ours</h3><p style="font-size:15.5px">Bank accounts and payment instructions are not in this model at all. We never hold the account, so we can never be where it is changed.</p></div><div class="cardw" style="padding:16px 20px"><h3>What we do supply</h3><p style="font-size:15.5px">that the mail arrived at an accepted route of that supplier — and the warning attached to it.</p></div></div></div>
+  <div class="foot"><span>Aikyat Parties and Contacts · walked against the core challenges</span><span class="pg"></span></div>
+</section>
+
+<section class="slide">
+  <div class="kick">C7</div>
+  <h2>One issue across nine records in six products</h2>
+  <div class="body top"><table class="tight" style="font-size:14.6px"><tr><th style="width:40px">#</th><th>The sub-problem</th><th style="width:230px">Result</th></tr><tr><td>1</td><td>Something must hold the list of all the parts</td><td><span class="tag n">not ours</span></td></tr><tr><td>2</td><td>Linking them must not change any of them</td><td><span class="tag n">not ours</span></td></tr><tr><td>3</td><td>Every part must point back to the same company</td><td><span class="tag">passes</span></td></tr><tr><td>4</td><td>Deciding whether an incoming mail belongs</td><td><span class="tag">passes</span></td></tr><tr><td>5</td><td>Outsiders take part with no account at all</td><td><span class="tag">passes</span></td></tr><tr class="new"><td>6</td><td>Seeing one part must not reveal all of it</td><td><span class="tag n">held for later</span></td></tr></table></div>
+  <div class="foot"><span>Aikyat Parties and Contacts · walked against the core challenges</span><span class="pg"></span></div>
+</section>
+
+<section class="slide">
+  <div class="kick">C7 · 1 and 2 of 6 · not ours</div>
+  <h2>The list, and why linking must be harmless &nbsp;<span class="tag n">not ours</span></h2>
+  <div class="body top"><div class="strip" style="padding:13px 20px;font-size:16px"><b>The situation &mdash;</b> A Vaayu fulfilment failure touches a purchase order, two shipments, three invoices, a complaint, emails and tasks. Nine records, six products, one problem.</div><div class="grid2" style="gap:18px"><div class="cardw" style="padding:16px 20px"><h3>Still not ours</h3><p style="font-size:15.5px">The model excludes <i>Matters, Cases, tasks, documents, work groups, participation and universal collaboration context</i> by name. Each product keeps its own records and lifecycle.</p></div><div class="cardw" style="padding:16px 20px"><h3>What we supply</h3><p style="font-size:15.5px"><b>PartyRef</b> and <b>ContactRef</b> — the stable things every one of those nine records can point back to.</p></div></div><div class="strip" style="padding:11px 19px;font-size:15px">Unchanged from the previous walk, and still right. The capability that holds the list is Case Management’s; this model supplies the identities it coordinates around.</div></div>
+  <div class="foot"><span>Aikyat Parties and Contacts · walked against the core challenges</span><span class="pg"></span></div>
+</section>
+
+<section class="slide">
+  <div class="kick">C7 · 3, 4 and 5 of 6</div>
+  <h2>The three parts that are ours, and all three hold &nbsp;<span class="tag">passes</span></h2>
+  <div class="body top"><div class="strip good" style="padding:12px 20px;font-size:16px"><b>The situation &mdash;</b> Across nine records, every part must resolve back to <b>Vaayu Motors</b>; an incoming mail saying “regarding PO-2291” must be judged rather than assumed; and Vaayu’s people take part without ever signing in.</div><div class="strip" style="padding:12px 20px;font-size:15.5px"><b>How the model answers it &mdash;</b> a stable Party, a claim, and a Contact with no binding.</div><table class="tight" style="font-size:13.4px"><tr><th style="width:250px"></th><th style="width:255px">What answers it</th><th>Why it holds</th></tr><tr><td><b>3</b> · one company behind every part</td><td><code>PartyRef</code> to Vaayu, resolved through <code>identity_merge</code></td><td>routes change and people move, but the Party is stable — and a later duplicate merge redirects rather than rewrites</td></tr><tr><td><b>4</b> · does this mail belong?</td><td>a <code>claim</code> whose subject is the Contact or route</td><td>“regarding PO-2291” is evidence, not a fact. Claims coexist; acceptance is a separate decision</td></tr><tr><td><b>5</b> · they never sign in</td><td>a Person Contact with <b>no</b> <code>principal_binding</code></td><td>every Person is a Contact from the moment they are recorded. Authentication proves control of a Principal — nothing else</td></tr></table><div class="strip good" style="padding:10px 19px;font-size:14.6px">Worth noting for 5: Anitha and Vinod have <b>no Party facet either</b>. They are Vaayu’s people — reachable, nameable, associable — and neither needs standing of their own to take part.</div></div>
+  <div class="foot"><span>Aikyat Parties and Contacts · walked against the core challenges</span><span class="pg"></span></div>
+</section>
+
+<section class="slide">
+  <div class="kick">C7 · 6 of 6</div>
+  <h2>Seeing the complaint must not reveal the costing &nbsp;<span class="tag n">held for later</span></h2>
+  <div class="body top"><div class="strip" style="padding:12px 20px;font-size:16px"><b>The situation &mdash;</b> Vaayu’s quality engineer may reasonably see the complaint and the shipment dates. He must not see our internal costing note on the same problem.</div><div class="strip" style="padding:12px 20px;font-size:15.5px"><b>How the model answers it &mdash;</b> still the access round — but the model now says something it did not before.</div><div class="grid2" style="gap:18px"><div class="cardw" style="padding:16px 20px"><h3 style="font-size:20px">What is new</h3><p style="font-size:15.5px"><b>Invariant 12 — disclosure precedes action.</b> <i>“Candidate discovery and route revelation are policy-sensitive even before a message, call or meeting is attempted.”</i> And Contactability <b>fails closed</b> when required policy is unknown or unavailable.</p></div><div class="cardw" style="padding:16px 20px"><h3 style="font-size:20px">What is still open</h3><p style="font-size:15.5px">who may see what. That is Authorization and Governance, excluded by name. Contactability <i>consumes</i> their decisions; it is not the final authority, and communication products enforce again at the moment of the action.</p></div></div><div class="strip good" style="padding:11px 19px;font-size:15px">The previous model had nothing to say here at all. Naming <b>discovery itself as disclosure</b> is the useful half of the answer, and it arrived without the access round.</div></div>
+  <div class="foot"><span>Aikyat Parties and Contacts · walked against the core challenges</span><span class="pg"></span></div>
+</section>
+
+<section class="slide">
+  <div class="kick">C10</div>
+  <h2>Time passes, and yesterday’s records must still read correctly</h2>
+  <div class="body top"><table class="tight" style="font-size:14.6px"><tr><th style="width:40px">#</th><th>The sub-problem</th><th style="width:230px">Result</th></tr><tr><td>1</td><td>Ranjith changes employer</td><td><span class="tag">passes</span></td></tr><tr><td>2</td><td>Two people, one first name</td><td><span class="tag">passes</span></td></tr><tr><td>3</td><td>The same company typed twice</td><td><span class="tag">passes</span></td></tr><tr><td>4</td><td>One company takes over another</td><td><span class="tag n">deferred, and named</span></td></tr><tr><td>5</td><td>Dead routes, live history</td><td><span class="tag">passes</span></td></tr><tr><td>6</td><td>A 2023 invoice must still read as it did in 2023</td><td><span class="tag n">not ours</span></td></tr></table></div>
+  <div class="foot"><span>Aikyat Parties and Contacts · walked against the core challenges</span><span class="pg"></span></div>
+</section>
+
+<section class="slide">
+  <div class="kick">C10 · 1 of 6</div>
+  <h2>Ranjith is one human with two jobs in sequence &nbsp;<span class="tag">passes</span></h2>
+  <div class="body top"><div class="strip good" style="padding:12px 20px;font-size:16px"><b>The situation &mdash;</b> Ranjith managed our Buzzworks account. He leaves, and turns up at Vaayu Motors writing from a new address. Same person throughout.</div><div class="strip" style="padding:12px 20px;font-size:15.5px"><b>How the model answers it &mdash;</b> one identity. His <code style='font-family:var(--mon)'>contact_party_association</code> with Buzzworks ends and a new one with Vaayu begins; his old route is end-dated and a new one created — both owned by <b>his own Person Contact</b>.</div><div style="margin-top:1px"><span style="font-family:var(--mon);font-size:13px;font-weight:600;color:var(--ink)">contact_point &nbsp;<span style='font-family:var(--san);font-size:11.5px;color:var(--mute)'>both owned by AN-0021</span></span></div><table class="tight" style="font-size:12.5px"><tr><th style="width:135px">contact_point_id</th><th style="width:160px">contact_id</th><th>route_value</th><th style="width:120px">since</th><th style="width:115px">until</th></tr><tr><td class="val">CP-31</td><td class="val">AN-0021 · Ranjith</td><td class="val">ranjith@buzzworks.example</td><td class="val">2022-01-05</td><td class="val">2026-03-31</td></tr><tr class="new"><td class="val">CP-32</td><td class="val">AN-0021 · Ranjith</td><td class="val">ranjith.k@vaayumotors.example</td><td class="val">2026-04-15</td><td class="nul">empty</td></tr></table><div class="strip good" style="padding:10px 19px;font-size:14.6px">Between 1 and 15 April he has no current association and no current route. That is <b>correct</b>, not a gap — and <code>route_use</code> now lets his Buzzworks capacity end without touching the route’s own identity.</div></div>
+  <div class="foot"><span>Aikyat Parties and Contacts · walked against the core challenges</span><span class="pg"></span></div>
+</section>
+
+<section class="slide">
+  <div class="kick">C10 · 2 of 6</div>
+  <h2>Ramesh Gowda and Ramesh Kumar are different humans &nbsp;<span class="tag">passes</span></h2>
+  <div class="body top"><div class="strip good" style="padding:12px 20px;font-size:16px"><b>The situation &mdash;</b> Kaveri has Ramesh Gowda in purchase and Ramesh Kumar in quality. Everyone says “Ramesh” and means Gowda. Vaayu has a Ramesh too.</div><div class="strip" style="padding:12px 20px;font-size:15.5px"><b>How the model answers it &mdash;</b> two private Anchors, two Person Contacts, two Party facets — kept apart by their standings, associations and routes.</div><div class="strip warn" style="padding:12px 20px;font-size:15.5px"><b>And the same gap as last time.</b> Nothing stores a nickname, or “what ‘Ramesh’ means in purchase context”. S38 asked for exactly that. It is still not modelled, and it is still <b>not on the deferred list</b> — so it is an omission rather than a decision.</div></div>
+  <div class="foot"><span>Aikyat Parties and Contacts · walked against the core challenges</span><span class="pg"></span></div>
+</section>
+
+<section class="slide">
+  <div class="kick">C10 · 3 of 6</div>
+  <h2>Two Deccan rows, one real supplier &nbsp;<span class="tag">passes</span></h2>
+  <div class="body top"><div class="strip good" style="padding:12px 20px;font-size:16px"><b>The situation &mdash;</b> Deccan Steels was typed in twice — once during migration, once by a buyer in a hurry. Both have orders against them.</div><div class="strip" style="padding:12px 20px;font-size:15.5px"><b>How the model answers it &mdash;</b> <code style='font-family:var(--mon)'>identity_merge</code>: an accepted identity-wide redirect between two same-kind Anchors. New references resolve to the survivor; historical references stay interpretable.</div><div class="strip good" style="padding:12px 20px;font-size:15.5px"><b>One rule is sharper than before.</b> The merge moves the Party and Contact facets <b>together</b>, and <i>independent Party and Contact merges may not disagree.</i> That closes a hole the two-facet design would otherwise have opened.</div><div class="strip" style="padding:11px 19px;font-size:14.8px">Unchanged and still right: equal email, phone, name or Principal may <b>propose</b> a merge, never perform one.</div></div>
+  <div class="foot"><span>Aikyat Parties and Contacts · walked against the core challenges</span><span class="pg"></span></div>
+</section>
+
+<section class="slide">
+  <div class="kick">C10 · 4 of 6</div>
+  <h2>Nandi ended and Deccan took its place &nbsp;<span class="tag n">deferred, and named</span></h2>
+  <div class="body top"><div class="strip" style="padding:12px 20px;font-size:16px"><b>The situation &mdash;</b> Nandi Tooling Works amalgamated into Deccan Steels on 1 July 2025. Amalgamation letter, GSTIN cancelled 30 June, a 2024 invoice and an open warranty claim.</div><div class="strip" style="padding:12px 20px;font-size:15.5px"><b>How the model answers it &mdash;</b> <b>still not recordable, and still written down.</b> The deferred list carries it: <i>“legal succession and transfer of predecessor obligations or contact paths.”</i></div><div class="strip good" style="padding:12px 20px;font-size:15.5px">This is what we asked for and got. Everything <i>around</i> the fact records cleanly — the cancelled GSTIN, the ended standing, the new supplier standing for Deccan. The link itself is a <b>known gap</b>, not a hidden one, and the deferral explicitly includes resolving <b>contact paths</b> to the successor, which the earlier wording did not.</div></div>
+  <div class="foot"><span>Aikyat Parties and Contacts · walked against the core challenges</span><span class="pg"></span></div>
+</section>
+
+<section class="slide">
+  <div class="kick">C10 · 5 and 6 of 6</div>
+  <h2>Dead routes, and a 2023 invoice &nbsp;<span class="tag">passes</span></h2>
+  <div class="body top"><div class="strip good" style="padding:12px 20px;font-size:16px"><b>The situation &mdash;</b> <code>orders@vaayumotors.example</code> stopped working in November, and two years of orders went to it. Separately, a 2023 invoice carries a name, an address and a GSTIN that have all since changed.</div><div class="strip" style="padding:12px 20px;font-size:15.5px"><b>How the model answers it &mdash;</b> for the route: <code style='font-family:var(--mon)'>until</code> on the <code style='font-family:var(--mon)'>contact_point</code>. For the invoice: it is not ours.</div><div class="grid2" style="gap:18px"><div class="cardw" style="padding:15px 19px"><h3 style="font-size:19px">5 · the dead route</h3><p style="font-size:15px">End-dated, never deleted. A past-dated route is never selected today, and is still there to read against a 2024 document. No status flag, no archive table.</p></div><div class="cardw" style="padding:15px 19px"><h3 style="font-size:19px">6 · the old invoice <span class="tag n">not ours</span></h3><p style="font-size:15px">The model is explicit: <i>“products that must preserve what they used copy the required values into their own immutable or statutory records.”</i> That is also why there is no as-of query.</p></div></div></div>
+  <div class="foot"><span>Aikyat Parties and Contacts · walked against the core challenges</span><span class="pg"></span></div>
+</section>
+
+<section class="slide">
+  <div class="kick">Findings</div>
+  <h2>One gap, and three things that went quiet</h2>
+  <div class="body top"><table class="tight" style="font-size:12.4px"><tr><th style="width:46px"></th><th style="width:270px">What it is</th><th>Why it matters</th><th style="width:270px">Smallest correction</th></tr><tr class="bad"><td><b>1 · A route cannot be restricted to one of our businesses</b><br><span style='font-size:12px;color:var(--mute)'>C1 · 4</span></td><td>Buzzworks gives us a mailbox for the Precision engagement only. <code>route_use.scope</code> covers territory and location; an association is to a Party, not to one of <i>our</i> operated businesses.</td><td>The previous model had this on its deferred list. <b>Put it back</b>, or add an admitted scope kind to <code>route_use</code></td></tr><tr class="bad"><td><b>2 · The route-resolution precedence rules are gone</b><br><span style='font-size:12px;color:var(--mute)'>C3 · cross-cutting</span></td><td>The old model said exactly how to choose a route: trade-name-scoped beats unscoped, region-scoped is never used outside its region, untagged is general only until something is specialised. <code>route_use</code> carries the scope but states no precedence.</td><td>Say where they live. If Contactability owns them now, write them there — otherwise every consumer invents its own resolution</td></tr><tr><td><b>3 · Nicknames are still nowhere</b><br><span style='font-size:12px;color:var(--mute)'>C10 · 2</span></td><td>“Ramesh” meaning Ramesh Gowda in purchase context. S38 asked for it; two models have now passed without it.</td><td>Either defer it by name, or decide it belongs to search</td></tr><tr><td><b>4 · Is <code>party_standing.operated_party_id</code> required?</b><br><span style='font-size:12px;color:var(--mute)'>C1 · 2</span></td><td>The old <code>party_role.internal_party_id</code> was mandatory, and that is what made “customer <i>of which of our businesses</i>” work. The new table does not mark it required.</td><td>A word in the model file</td></tr></table></div>
+  <div class="foot"><span>Aikyat Parties and Contacts · walked against the core challenges</span><span class="pg"></span></div>
+</section>
+
+<section class="slide">
+  <div class="kick">What this walk could not test</div>
+  <h2>Three honest limits</h2>
+  <div class="body top">
+<ul style="gap:12px">
+<li><b>Contactability was not exercised.</b> It is a computed area over inputs from Identity, Control Plane, HR, Authorization and the communication products.
+  Walking it needs those contracts to exist, and none of them does yet. <b>Possible</b> can be checked against this model; <b>Permitted</b>, <b>Preferred</b> and
+  <b>Available</b> cannot.</li>
+<li><b>C8, C9, C11 and C12 were not walked.</b> Authority, sign-in, mandates and visibility. The model excludes access by design, so every one of them would fail for
+  a reason that says nothing about the model. The exception is C12, where <b>disclosure precedes action</b> is now a stated principle worth testing once there is
+  something to test it against.</li>
+<li><b>Preferences and consent are deliberately unspecified.</b> The model says the record vocabulary <i>“remains outside this candidate until the owning purpose,
+  users and scenarios are approved”</i>, and that absence of a record implies neither consent nor prohibition. That is the right posture — but it means the
+  <b>Preferred</b> dimension has no shape yet.</li>
+</ul>
+<div class="strip good" style="padding:12px 20px;font-size:15.5px">Net of all that: <b>29 of 38 pass, five of them better than before.</b>
+  The one real gap and the three quiet omissions are each a sentence to fix, not a design change.</div>
+</div>
+  <div class="foot"><span>Aikyat Parties and Contacts · walked against the core challenges</span><span class="pg"></span></div>
+</section>
+
+</div></div>
+
+<div id="nav">
+  <button id="prev" aria-label="Previous slide">&larr;</button>
+  <span id="count"></span>
+  <button id="next" aria-label="Next slide">&rarr;</button>
+  <button id="full" aria-label="Toggle full screen">full screen</button>
+</div>
+
+<script>
+(function(){
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var i = 0, stage = document.getElementById('stage'), count = document.getElementById('count');
+  slides.forEach(function(s, k){
+    var pg = s.querySelector('.pg');
+    if (pg) pg.textContent = (k + 1) + ' / ' + slides.length;
+  });
+  function show(n){
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach(function(s, k){ s.classList.toggle('on', k === i); });
+    count.textContent = (i + 1) + ' / ' + slides.length;
+    try { location.hash = String(i + 1); } catch(e){}
+  }
+  function fit(){
+    stage.style.transform = 'scale(' + Math.min(window.innerWidth / 1280,
+      (window.innerHeight - 54) / 720) + ')';
+  }
+  document.getElementById('next').onclick = function(){ show(i + 1); };
+  document.getElementById('prev').onclick = function(){ show(i - 1); };
+  document.getElementById('full').onclick = function(){
+    if (document.fullscreenElement) { document.exitFullscreen(); }
+    else if (document.documentElement.requestFullscreen) { document.documentElement.requestFullscreen(); }
+  };
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { show(i + 1); e.preventDefault(); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { show(i - 1); e.preventDefault(); }
+    else if (e.key === 'Home') { show(0); }
+    else if (e.key === 'End') { show(slides.length - 1); }
+  });
+  window.addEventListener('resize', fit);
+  fit();
+  var start = parseInt((location.hash || '').replace('#',''), 10);
+  show(isNaN(start) ? 0 : start - 1);
+})();
+</script>

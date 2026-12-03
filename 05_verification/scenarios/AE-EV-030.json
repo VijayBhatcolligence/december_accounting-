@@ -1,0 +1,66 @@
+{
+  "event": "AE-EV-030",
+  "name": "Telephone and internet bill",
+  "date": "2026-11-05",
+  "voucher_type": "Journal",
+  "narration": "AE-EV-030 Telephone and internet bill",
+  "balanced": true,
+  "totals": {
+    "debit": 4720.0,
+    "credit": 4720.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Telephone & Internet",
+      "group": "Indirect Expenses",
+      "check": true
+    },
+    {
+      "name": "Input CGST",
+      "group": "Duties & Taxes",
+      "check": true
+    },
+    {
+      "name": "Input SGST",
+      "group": "Duties & Taxes",
+      "check": true
+    },
+    {
+      "name": "Bharti Airtel (Creditor for Expenses)",
+      "group": "Sundry Creditors",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Telephone & Internet",
+      "group": "Indirect Expenses",
+      "check": true,
+      "amount": 4000.0
+    },
+    {
+      "side": "Dr",
+      "ledger": "Input CGST",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 360.0
+    },
+    {
+      "side": "Dr",
+      "ledger": "Input SGST",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 360.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Bharti Airtel (Creditor for Expenses)",
+      "group": "Sundry Creditors",
+      "check": true,
+      "amount": 4720.0
+    }
+  ],
+  "assumptions": []
+}

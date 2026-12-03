@@ -1,0 +1,78 @@
+{
+  "event": "AE-EV-094",
+  "name": "Sale of old machinery",
+  "date": "2026-11-05",
+  "voucher_type": "Journal",
+  "narration": "AE-EV-094 Sale of old machinery",
+  "balanced": true,
+  "totals": {
+    "debit": 856000.0,
+    "credit": 856000.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Metro Scrap (Customer)",
+      "group": "Sundry Debtors",
+      "check": true
+    },
+    {
+      "name": "Accumulated Depreciation - Plant & Machinery",
+      "group": "Indirect Expenses",
+      "check": true
+    },
+    {
+      "name": "Plant & Machinery",
+      "group": "Fixed Assets",
+      "check": true
+    },
+    {
+      "name": "Output IGST",
+      "group": "Duties & Taxes",
+      "check": true
+    },
+    {
+      "name": "Profit on Sale of Assets",
+      "group": "Indirect Expenses",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Metro Scrap (Customer)",
+      "group": "Sundry Debtors",
+      "check": true,
+      "amount": 236000.0
+    },
+    {
+      "side": "Dr",
+      "ledger": "Accumulated Depreciation - Plant & Machinery",
+      "group": "Indirect Expenses",
+      "check": true,
+      "amount": 620000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Plant & Machinery",
+      "group": "Fixed Assets",
+      "check": true,
+      "amount": 800000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Output IGST",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 36000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Profit on Sale of Assets",
+      "group": "Indirect Expenses",
+      "check": true,
+      "amount": 20000.0
+    }
+  ],
+  "assumptions": []
+}

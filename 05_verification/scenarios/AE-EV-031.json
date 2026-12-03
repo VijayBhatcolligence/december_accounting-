@@ -1,0 +1,66 @@
+{
+  "event": "AE-EV-031",
+  "name": "Newspaper advertisement",
+  "date": "2026-11-05",
+  "voucher_type": "Journal",
+  "narration": "AE-EV-031 Newspaper advertisement",
+  "balanced": true,
+  "totals": {
+    "debit": 31500.0,
+    "credit": 31500.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Advertisement Expenses",
+      "group": "Indirect Expenses",
+      "check": true
+    },
+    {
+      "name": "Input IGST",
+      "group": "Duties & Taxes",
+      "check": true
+    },
+    {
+      "name": "AdMark (Creditor for Expenses)",
+      "group": "Sundry Creditors",
+      "check": true
+    },
+    {
+      "name": "TDS Payable - Contractors (old 194C)",
+      "group": "Duties & Taxes",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Advertisement Expenses",
+      "group": "Indirect Expenses",
+      "check": true,
+      "amount": 30000.0
+    },
+    {
+      "side": "Dr",
+      "ledger": "Input IGST",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 1500.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "AdMark (Creditor for Expenses)",
+      "group": "Sundry Creditors",
+      "check": true,
+      "amount": 30900.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "TDS Payable - Contractors (old 194C)",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 600.0
+    }
+  ],
+  "assumptions": []
+}

@@ -1,0 +1,42 @@
+{
+  "event": "AE-EV-076",
+  "name": "Capital item wrongly expensed - reclassification",
+  "date": "2026-11-05",
+  "voucher_type": "Journal",
+  "narration": "AE-EV-076 Capital item wrongly expensed - reclassification",
+  "balanced": true,
+  "totals": {
+    "debit": 65000.0,
+    "credit": 65000.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Computers",
+      "group": "Fixed Assets",
+      "check": true
+    },
+    {
+      "name": "Office Expenses",
+      "group": "Indirect Expenses",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Computers",
+      "group": "Fixed Assets",
+      "check": true,
+      "amount": 65000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Office Expenses",
+      "group": "Indirect Expenses",
+      "check": true,
+      "amount": 65000.0
+    }
+  ],
+  "assumptions": []
+}

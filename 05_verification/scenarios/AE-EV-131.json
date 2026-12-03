@@ -1,0 +1,78 @@
+{
+  "event": "AE-EV-131",
+  "name": "Duplicate purchase invoice entry reversed",
+  "date": "2026-11-05",
+  "voucher_type": "Journal",
+  "narration": "AE-EV-131 Duplicate purchase invoice entry reversed",
+  "balanced": true,
+  "totals": {
+    "debit": 59000.0,
+    "credit": 59000.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Rao & Associates (Supplier)",
+      "group": "Sundry Creditors",
+      "check": true
+    },
+    {
+      "name": "TDS Payable - Professional Fees (old 194J)",
+      "group": "Duties & Taxes",
+      "check": true
+    },
+    {
+      "name": "Professional Fees",
+      "group": "Indirect Expenses",
+      "check": true
+    },
+    {
+      "name": "Input CGST",
+      "group": "Duties & Taxes",
+      "check": true
+    },
+    {
+      "name": "Input SGST",
+      "group": "Duties & Taxes",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Rao & Associates (Supplier)",
+      "group": "Sundry Creditors",
+      "check": true,
+      "amount": 54000.0
+    },
+    {
+      "side": "Dr",
+      "ledger": "TDS Payable - Professional Fees (old 194J)",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 5000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Professional Fees",
+      "group": "Indirect Expenses",
+      "check": true,
+      "amount": 50000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Input CGST",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 4500.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Input SGST",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 4500.0
+    }
+  ],
+  "assumptions": []
+}

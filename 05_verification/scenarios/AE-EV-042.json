@@ -1,0 +1,78 @@
+{
+  "event": "AE-EV-042",
+  "name": "Petty cash expenses booked from vouchers",
+  "date": "2026-11-05",
+  "voucher_type": "Payment",
+  "narration": "AE-EV-042 Petty cash expenses booked from vouchers",
+  "balanced": true,
+  "totals": {
+    "debit": 2550.0,
+    "credit": 2550.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Courier & Postage",
+      "group": "Indirect Expenses",
+      "check": true
+    },
+    {
+      "name": "Staff Welfare Expenses",
+      "group": "Indirect Expenses",
+      "check": true
+    },
+    {
+      "name": "Conveyance Expenses",
+      "group": "Indirect Expenses",
+      "check": true
+    },
+    {
+      "name": "Printing & Stationery",
+      "group": "Indirect Expenses",
+      "check": true
+    },
+    {
+      "name": "Petty Cash",
+      "group": "Cash-in-Hand",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Courier & Postage",
+      "group": "Indirect Expenses",
+      "check": true,
+      "amount": 650.0
+    },
+    {
+      "side": "Dr",
+      "ledger": "Staff Welfare Expenses",
+      "group": "Indirect Expenses",
+      "check": true,
+      "amount": 1200.0
+    },
+    {
+      "side": "Dr",
+      "ledger": "Conveyance Expenses",
+      "group": "Indirect Expenses",
+      "check": true,
+      "amount": 400.0
+    },
+    {
+      "side": "Dr",
+      "ledger": "Printing & Stationery",
+      "group": "Indirect Expenses",
+      "check": true,
+      "amount": 300.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Petty Cash",
+      "group": "Cash-in-Hand",
+      "check": true,
+      "amount": 2550.0
+    }
+  ],
+  "assumptions": []
+}

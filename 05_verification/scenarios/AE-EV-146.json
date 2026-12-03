@@ -1,0 +1,42 @@
+{
+  "event": "AE-EV-146",
+  "name": "Month-end revaluation of open foreign-currency balance [Conditional]",
+  "date": "2026-11-05",
+  "voucher_type": "Journal",
+  "narration": "AE-EV-146 Month-end revaluation of open foreign-currency balance [Conditional]",
+  "balanced": true,
+  "totals": {
+    "debit": 7000.0,
+    "credit": 7000.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "ABC Inc. USA (Customer - USD)",
+      "group": "Indirect Expenses",
+      "check": true
+    },
+    {
+      "name": "Unrealised Exchange Gain",
+      "group": "Indirect Expenses",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "ABC Inc. USA (Customer - USD)",
+      "group": "Indirect Expenses",
+      "check": true,
+      "amount": 7000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Unrealised Exchange Gain",
+      "group": "Indirect Expenses",
+      "check": true,
+      "amount": 7000.0
+    }
+  ],
+  "assumptions": []
+}

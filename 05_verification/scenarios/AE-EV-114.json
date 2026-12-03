@@ -1,0 +1,42 @@
+{
+  "event": "AE-EV-114",
+  "name": "Deposit into GST electronic cash ledger (PMT-06)",
+  "date": "2026-11-05",
+  "voucher_type": "Payment",
+  "narration": "AE-EV-114 Deposit into GST electronic cash ledger (PMT-06)",
+  "balanced": true,
+  "totals": {
+    "debit": 75400.0,
+    "credit": 75400.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "GST Electronic Cash Ledger",
+      "group": "Duties & Taxes",
+      "check": true
+    },
+    {
+      "name": "HDFC Bank Current",
+      "group": "Bank Accounts",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "GST Electronic Cash Ledger",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 75400.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "HDFC Bank Current",
+      "group": "Bank Accounts",
+      "check": true,
+      "amount": 75400.0
+    }
+  ],
+  "assumptions": []
+}

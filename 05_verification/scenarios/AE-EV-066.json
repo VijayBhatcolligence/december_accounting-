@@ -1,0 +1,42 @@
+{
+  "event": "AE-EV-066",
+  "name": "Clearing of suspense after identification",
+  "date": "2026-11-05",
+  "voucher_type": "Journal",
+  "narration": "AE-EV-066 Clearing of suspense after identification",
+  "balanced": true,
+  "totals": {
+    "debit": 37500.0,
+    "credit": 37500.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Suspense - Unidentified Receipts",
+      "group": "Indirect Expenses",
+      "check": true
+    },
+    {
+      "name": "Kumar Traders (Customer)",
+      "group": "Sundry Debtors",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Suspense - Unidentified Receipts",
+      "group": "Indirect Expenses",
+      "check": true,
+      "amount": 37500.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Kumar Traders (Customer)",
+      "group": "Sundry Debtors",
+      "check": true,
+      "amount": 37500.0
+    }
+  ],
+  "assumptions": []
+}

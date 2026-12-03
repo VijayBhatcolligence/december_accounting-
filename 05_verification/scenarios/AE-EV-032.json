@@ -1,0 +1,78 @@
+{
+  "event": "AE-EV-032",
+  "name": "Annual maintenance of air-conditioners",
+  "date": "2026-11-05",
+  "voucher_type": "Journal",
+  "narration": "AE-EV-032 Annual maintenance of air-conditioners",
+  "balanced": true,
+  "totals": {
+    "debit": 29500.0,
+    "credit": 29500.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Repairs & Maintenance - Others",
+      "group": "Indirect Expenses",
+      "check": true
+    },
+    {
+      "name": "Input CGST",
+      "group": "Duties & Taxes",
+      "check": true
+    },
+    {
+      "name": "Input SGST",
+      "group": "Duties & Taxes",
+      "check": true
+    },
+    {
+      "name": "CoolAir Services (Creditor for Expenses)",
+      "group": "Sundry Creditors",
+      "check": true
+    },
+    {
+      "name": "TDS Payable - Contractors (old 194C)",
+      "group": "Duties & Taxes",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Repairs & Maintenance - Others",
+      "group": "Indirect Expenses",
+      "check": true,
+      "amount": 25000.0
+    },
+    {
+      "side": "Dr",
+      "ledger": "Input CGST",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 2250.0
+    },
+    {
+      "side": "Dr",
+      "ledger": "Input SGST",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 2250.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "CoolAir Services (Creditor for Expenses)",
+      "group": "Sundry Creditors",
+      "check": true,
+      "amount": 29000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "TDS Payable - Contractors (old 194C)",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 500.0
+    }
+  ],
+  "assumptions": []
+}

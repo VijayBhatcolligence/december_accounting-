@@ -1,0 +1,54 @@
+{
+  "event": "AE-EV-012",
+  "name": "Purchase of raw materials from another state (IGST)",
+  "date": "2026-11-05",
+  "voucher_type": "Journal",
+  "narration": "AE-EV-012 Purchase of raw materials from another state (IGST)",
+  "balanced": true,
+  "totals": {
+    "debit": 354000.0,
+    "credit": 354000.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Raw Material Purchase",
+      "group": "Stock-in-Hand",
+      "check": true
+    },
+    {
+      "name": "Input IGST",
+      "group": "Duties & Taxes",
+      "check": true
+    },
+    {
+      "name": "Deccan Polymers (Supplier)",
+      "group": "Sundry Creditors",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Raw Material Purchase",
+      "group": "Stock-in-Hand",
+      "check": true,
+      "amount": 300000.0
+    },
+    {
+      "side": "Dr",
+      "ledger": "Input IGST",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 54000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Deccan Polymers (Supplier)",
+      "group": "Sundry Creditors",
+      "check": true,
+      "amount": 354000.0
+    }
+  ],
+  "assumptions": []
+}

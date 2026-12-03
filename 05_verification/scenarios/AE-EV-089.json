@@ -1,0 +1,66 @@
+{
+  "event": "AE-EV-089",
+  "name": "Monthly amortisation of prepaid expenses",
+  "date": "2026-11-05",
+  "voucher_type": "Journal",
+  "narration": "AE-EV-089 Monthly amortisation of prepaid expenses",
+  "balanced": true,
+  "totals": {
+    "debit": 20000.0,
+    "credit": 20000.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Insurance",
+      "group": "Indirect Expenses",
+      "check": true
+    },
+    {
+      "name": "Software Subscription",
+      "group": "Indirect Expenses",
+      "check": true
+    },
+    {
+      "name": "Prepaid Expenses - Insurance",
+      "group": "Loans & Advances (Asset)",
+      "check": true
+    },
+    {
+      "name": "Prepaid Expenses - Software",
+      "group": "Loans & Advances (Asset)",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Insurance",
+      "group": "Indirect Expenses",
+      "check": true,
+      "amount": 10000.0
+    },
+    {
+      "side": "Dr",
+      "ledger": "Software Subscription",
+      "group": "Indirect Expenses",
+      "check": true,
+      "amount": 10000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Prepaid Expenses - Insurance",
+      "group": "Loans & Advances (Asset)",
+      "check": true,
+      "amount": 10000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Prepaid Expenses - Software",
+      "group": "Loans & Advances (Asset)",
+      "check": true,
+      "amount": 10000.0
+    }
+  ],
+  "assumptions": []
+}

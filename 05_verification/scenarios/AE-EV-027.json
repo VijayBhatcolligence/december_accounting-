@@ -1,0 +1,42 @@
+{
+  "event": "AE-EV-027",
+  "name": "Diesel for DG set purchased from fuel station",
+  "date": "2026-11-05",
+  "voucher_type": "Payment",
+  "narration": "AE-EV-027 Diesel for DG set purchased from fuel station",
+  "balanced": true,
+  "totals": {
+    "debit": 12000.0,
+    "credit": 12000.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Power & Fuel - Diesel",
+      "group": "Direct Expenses",
+      "check": true
+    },
+    {
+      "name": "HDFC Bank Current",
+      "group": "Bank Accounts",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Power & Fuel - Diesel",
+      "group": "Direct Expenses",
+      "check": true,
+      "amount": 12000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "HDFC Bank Current",
+      "group": "Bank Accounts",
+      "check": true,
+      "amount": 12000.0
+    }
+  ],
+  "assumptions": []
+}

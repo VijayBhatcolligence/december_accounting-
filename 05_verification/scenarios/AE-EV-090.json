@@ -1,0 +1,54 @@
+{
+  "event": "AE-EV-090",
+  "name": "Purchase of plant and machinery",
+  "date": "2026-11-05",
+  "voucher_type": "Journal",
+  "narration": "AE-EV-090 Purchase of plant and machinery",
+  "balanced": true,
+  "totals": {
+    "debit": 1416000.0,
+    "credit": 1416000.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Plant & Machinery",
+      "group": "Fixed Assets",
+      "check": true
+    },
+    {
+      "name": "Input IGST",
+      "group": "Duties & Taxes",
+      "check": true
+    },
+    {
+      "name": "Precision Tools (Capital Creditor)",
+      "group": "Sundry Creditors",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Plant & Machinery",
+      "group": "Fixed Assets",
+      "check": true,
+      "amount": 1200000.0
+    },
+    {
+      "side": "Dr",
+      "ledger": "Input IGST",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 216000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Precision Tools (Capital Creditor)",
+      "group": "Sundry Creditors",
+      "check": true,
+      "amount": 1416000.0
+    }
+  ],
+  "assumptions": []
+}

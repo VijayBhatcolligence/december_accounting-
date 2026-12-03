@@ -1,0 +1,80 @@
+{
+  "event": "AE-EV-016",
+  "name": "Freight inward through goods transport agency (GTA) under RCM",
+  "date": "2026-11-05",
+  "voucher_type": "Journal",
+  "narration": "AE-EV-016 Freight inward through goods transport agency (GTA) under RCM",
+  "balanced": true,
+  "totals": {
+    "debit": 21000.0,
+    "credit": 21000.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Freight Inward",
+      "group": "Direct Expenses",
+      "check": true
+    },
+    {
+      "name": "Input IGST - RCM",
+      "group": "Duties & Taxes",
+      "check": true
+    },
+    {
+      "name": "Sree Ganesh Transport (Supplier)",
+      "group": "Sundry Creditors",
+      "check": true
+    },
+    {
+      "name": "TDS Payable - Contractors (old 194C)",
+      "group": "Duties & Taxes",
+      "check": true
+    },
+    {
+      "name": "IGST Payable - RCM",
+      "group": "Duties & Taxes",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Freight Inward",
+      "group": "Direct Expenses",
+      "check": true,
+      "amount": 20000.0
+    },
+    {
+      "side": "Dr",
+      "ledger": "Input IGST - RCM",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 1000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Sree Ganesh Transport (Supplier)",
+      "group": "Sundry Creditors",
+      "check": true,
+      "amount": 19600.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "TDS Payable - Contractors (old 194C)",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 400.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "IGST Payable - RCM",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 1000.0
+    }
+  ],
+  "assumptions": [
+    "Transporter has not furnished the 10-vehicle declaration; aggregate payments exceed Rs 1 lakh"
+  ]
+}

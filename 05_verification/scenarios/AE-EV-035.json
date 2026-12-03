@@ -1,0 +1,66 @@
+{
+  "event": "AE-EV-035",
+  "name": "Printing and stationery purchase",
+  "date": "2026-11-05",
+  "voucher_type": "Journal",
+  "narration": "AE-EV-035 Printing and stationery purchase",
+  "balanced": true,
+  "totals": {
+    "debit": 7670.0,
+    "credit": 7670.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Printing & Stationery",
+      "group": "Indirect Expenses",
+      "check": true
+    },
+    {
+      "name": "Input CGST",
+      "group": "Duties & Taxes",
+      "check": true
+    },
+    {
+      "name": "Input SGST",
+      "group": "Duties & Taxes",
+      "check": true
+    },
+    {
+      "name": "Vijaya Stationers (Creditor for Expenses)",
+      "group": "Sundry Creditors",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Printing & Stationery",
+      "group": "Indirect Expenses",
+      "check": true,
+      "amount": 6500.0
+    },
+    {
+      "side": "Dr",
+      "ledger": "Input CGST",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 585.0
+    },
+    {
+      "side": "Dr",
+      "ledger": "Input SGST",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 585.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Vijaya Stationers (Creditor for Expenses)",
+      "group": "Sundry Creditors",
+      "check": true,
+      "amount": 7670.0
+    }
+  ],
+  "assumptions": []
+}

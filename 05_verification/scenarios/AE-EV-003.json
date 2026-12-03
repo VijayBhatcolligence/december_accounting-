@@ -1,0 +1,66 @@
+{
+  "event": "AE-EV-003",
+  "name": "Sale of services (annual maintenance contract billing)",
+  "date": "2026-11-05",
+  "voucher_type": "Journal",
+  "narration": "AE-EV-003 Sale of services (annual maintenance contract billing)",
+  "balanced": true,
+  "totals": {
+    "debit": 70800.0,
+    "credit": 70800.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Prestige Facilities (Customer)",
+      "group": "Sundry Debtors",
+      "check": true
+    },
+    {
+      "name": "Service Income - AMC",
+      "group": "Indirect Incomes",
+      "check": true
+    },
+    {
+      "name": "Output CGST",
+      "group": "Duties & Taxes",
+      "check": true
+    },
+    {
+      "name": "Output SGST",
+      "group": "Duties & Taxes",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Prestige Facilities (Customer)",
+      "group": "Sundry Debtors",
+      "check": true,
+      "amount": 70800.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Service Income - AMC",
+      "group": "Indirect Incomes",
+      "check": true,
+      "amount": 60000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Output CGST",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 5400.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Output SGST",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 5400.0
+    }
+  ],
+  "assumptions": []
+}

@@ -1,0 +1,68 @@
+{
+  "event": "AE-EV-143",
+  "name": "Stock count variance - evaporation (normal vs abnormal loss)",
+  "date": "2026-11-05",
+  "voucher_type": "Journal",
+  "narration": "AE-EV-143 Stock count variance - evaporation (normal vs abnormal loss)",
+  "balanced": true,
+  "totals": {
+    "debit": 21240.0,
+    "credit": 21240.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Abnormal Loss of Stock",
+      "group": "Stock-in-Hand",
+      "check": true
+    },
+    {
+      "name": "Inventory - Solvent",
+      "group": "Stock-in-Hand",
+      "check": true
+    },
+    {
+      "name": "Input CGST",
+      "group": "Duties & Taxes",
+      "check": true
+    },
+    {
+      "name": "Input SGST",
+      "group": "Duties & Taxes",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Abnormal Loss of Stock",
+      "group": "Stock-in-Hand",
+      "check": true,
+      "amount": 21240.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Inventory - Solvent",
+      "group": "Stock-in-Hand",
+      "check": true,
+      "amount": 18000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Input CGST",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 1620.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Input SGST",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 1620.0
+    }
+  ],
+  "assumptions": [
+    "Abnormal loss only; ITC reversal per s.17(5)(h) - confirm with Taxation"
+  ]
+}

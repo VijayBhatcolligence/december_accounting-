@@ -1,0 +1,44 @@
+{
+  "event": "AE-EV-069",
+  "name": "TDS deducted by customer recorded (26AS based)",
+  "date": "2026-11-05",
+  "voucher_type": "Journal",
+  "narration": "AE-EV-069 TDS deducted by customer recorded (26AS based)",
+  "balanced": true,
+  "totals": {
+    "debit": 1200.0,
+    "credit": 1200.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "TDS Receivable",
+      "group": "Duties & Taxes",
+      "check": true
+    },
+    {
+      "name": "Prestige Facilities (Customer)",
+      "group": "Sundry Debtors",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "TDS Receivable",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 1200.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Prestige Facilities (Customer)",
+      "group": "Sundry Debtors",
+      "check": true,
+      "amount": 1200.0
+    }
+  ],
+  "assumptions": [
+    "Cash portion of Rs 69,600 recorded as a bank receipt event"
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "event": "AE-EV-118",
+  "name": "Blocked ITC wrongly claimed - reversal",
+  "date": "2026-11-05",
+  "voucher_type": "Journal",
+  "narration": "AE-EV-118 Blocked ITC wrongly claimed - reversal",
+  "balanced": true,
+  "totals": {
+    "debit": 3600.0,
+    "credit": 3600.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Vehicle Repairs",
+      "group": "Fixed Assets",
+      "check": true
+    },
+    {
+      "name": "Input CGST",
+      "group": "Duties & Taxes",
+      "check": true
+    },
+    {
+      "name": "Input SGST",
+      "group": "Duties & Taxes",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Vehicle Repairs",
+      "group": "Fixed Assets",
+      "check": true,
+      "amount": 3600.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Input CGST",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 1800.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Input SGST",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 1800.0
+    }
+  ],
+  "assumptions": []
+}

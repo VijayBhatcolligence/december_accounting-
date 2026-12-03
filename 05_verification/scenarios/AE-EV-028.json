@@ -1,0 +1,78 @@
+{
+  "event": "AE-EV-028",
+  "name": "Office rent from registered landlord (GST + TDS)",
+  "date": "2026-11-05",
+  "voucher_type": "Journal",
+  "narration": "AE-EV-028 Office rent from registered landlord (GST + TDS)",
+  "balanced": true,
+  "totals": {
+    "debit": 88500.0,
+    "credit": 88500.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Rent",
+      "group": "Indirect Expenses",
+      "check": true
+    },
+    {
+      "name": "Input CGST",
+      "group": "Duties & Taxes",
+      "check": true
+    },
+    {
+      "name": "Input SGST",
+      "group": "Duties & Taxes",
+      "check": true
+    },
+    {
+      "name": "Sunrise Properties (Creditor for Expenses)",
+      "group": "Sundry Creditors",
+      "check": true
+    },
+    {
+      "name": "TDS Payable - Rent (old 194I)",
+      "group": "Duties & Taxes",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Rent",
+      "group": "Indirect Expenses",
+      "check": true,
+      "amount": 75000.0
+    },
+    {
+      "side": "Dr",
+      "ledger": "Input CGST",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 6750.0
+    },
+    {
+      "side": "Dr",
+      "ledger": "Input SGST",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 6750.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Sunrise Properties (Creditor for Expenses)",
+      "group": "Sundry Creditors",
+      "check": true,
+      "amount": 81000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "TDS Payable - Rent (old 194I)",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 7500.0
+    }
+  ],
+  "assumptions": []
+}

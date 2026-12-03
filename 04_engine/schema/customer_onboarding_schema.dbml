@@ -1,0 +1,1431 @@
+// Task T12 · Create a customer (Sales hands the form) + Task T24 · Sales voucher entry + Task S1 part 1 · Set up the books
+// + T25 · Sales credit note + T26 · Sales debit note — the database
+// · rev 19 (27-Nov-2026)
+//
+// REV 19 (27-Nov, Vijay, REC-D2: "only remove auto posting rule … accountant will type and enter … all mapping rule remove …
+//   nothing else removed: we need inventory and auto calculation"): each role app owns its accounting layer and proposes the
+//   complete entry; the AE records it like Tally: picks the ledger, types Dr / Cr, saves. Proposal: proposals/REC.md.
+//   REMOVED (rev 17, S1 part 2, withdrawn): 6 tables fin.line_role, fin.posting_rule, fin.posting_rule_case,
+//     fin.posting_rule_role, fin.account_determination, fin.account_determination_history (and their 17 Refs);
+//     7 columns on fin.journal_line (rule_code, rule_version, rule_case, line_role_code, account_determination_id,
+//     determined_ledger_code, override_reason) + 6 CHECKs + the index journal_line_determination_idx + 3 Refs;
+//     the same 7 on fin.sales_invoice_line + 7 CHECKs + 3 Refs;
+//     out.sql's hand-written rev 17 block (posting_rule_no_overlap, account_determination_no_overlap, specificity GENERATED,
+//     trigger account_determination_guard, fin.determine_ledger, fin.account_determination_gaps).
+//   KEPT (nothing else changes): T12, the books core, the journal (still balanced by Manoj's commit check), the sales document
+//     family (T24 / T25 / T26), inventory (inv.stock_lot, inv.stock_return), book settings, ledger_account, debtor_category.
+//   Done work checked again: T24, T25, T26 (t24_schema_test.sql: the entries the same, the ledgers typed).
+//   + P&C stubs aligned with P&C migrations 002–007, 27-Nov (REC §5, REC-D8 / D9: "take pull from P&C, update it accordingly"):
+//     no (workspace_id, id) key on pc.party_identifier / pc.party_standing (P&C has none) → fin.debtor_tax_registration and
+//     fin.debtor_account link by the single-column key (as fin.branch already did); pc.party_trade_name's key (workspace_id,
+//     party_id, trade_name_id) and the standing → trade-name link on those 3 columns; recorded_at / updated_at NOT NULL
+//     DEFAULT now() on the stubs; scope, activity_ref, decision_ref (jsonb); the full allowed values in the notes.
+//
+// REV 18 (25-Nov, Vijay: "a note is a handoff, like the invoice: Billing issues it, the AE books it"; one type column; a link
+//   to the invoice; ledgers assumed to exist (S2 will create them); no amount limit for now; stock back: BOTH ways, a setting;
+//   credit notes: return, discount with GST, AND the commercial one without GST): T25 + T26, the CA's E1–E4, scenario B4-06/07/08.
+//   ONE family, no new voucher tables (G42, as Oracle AR / SAP billing): fin.sales_invoice +6 columns: document_type (invoice
+//     | credit_note | debit_note), against_sales_invoice_id (the invoice a note corrects: GST s.34 names it), note_reason
+//     (return | scheme_discount | price_correction | goodwill · price_increase | additional_charge), scheme_reference (the
+//     pre-agreed scheme that lets a discount reduce GST, s.15(3)(b); C-19), stock_return_id (a return needs Stores' receipt
+//     first; C-17), return_stock_posting (stamped from the book's setting).
+//   +1 table inv.stock_return: Stores' Sales Return Receipt (D-05), a STUB like inv.stock_lot (the inventory module owns it).
+//   Stock back on a return (Dr Finished Goods · Cr COGS at the cost it LEFT at): a book setting return_stock_posting (a new
+//     setting is a row): stores_receipt (default: the CA's E1 "Stock back (GRN)" and the team lead's "an entry is posted by
+//     the document that causes it") or with_credit_note (in the note's own entry).
+//   journal_entry.voucher_type + 'stock_return' (Manoj's CHECK, as rev 2 added 'sales'; T1 and T24 checked again).
+//   Rules (data rows, no new tables): SALES_CREDIT_NOTE v1 (R1–R5), SALES_DEBIT_NOTE v1 (R1–R2), SALES_RETURN_RECEIPT v1 (R1);
+//     roles + sales_return, discount_allowed (rows of rev 17's tables: removed in rev 19); ledgers assumed: Sales Returns
+//     401090, Discount Allowed 506020 (proposed, G45).
+//   By hand (out.sql): triggers sales_note_against_invoice (a posted invoice, the same customer and GSTIN, not before it) and
+//     stock_return_not_more_than_sold (Part C: never more than left on that batch for that invoice).
+//
+// REV 17 — REMOVED IN REV 19 (kept as history; none of the objects below exists any more).
+// REV 17 (24-Nov, Vijay + the reviewer's note: "code decides what accounting entries are required; configuration decides which
+//   ledgers receive them; the journal stores the result and its traceability"): S1 PART 2, before T25 / T26.
+//   Until now the ledgers were in the app's code (catalogue.ts LEDGERS, engine.ts caseOf) and the journal could not say which
+//   rule made a line. As SAP (account keys + VKOA / OBYC), Odoo, ERPNext and D365 (posting profiles) do:
+//   CODE: one posting function per document type writes Dr / Cr lines by ROLE (revenue, output_cgst, cogs …), never a ledger code;
+//     versioned; the CA's answer keys are its tests. Registered here so the lines can name it:
+//     +3 tables: fin.posting_rule (code + version + dates), fin.posting_rule_case (R1 … R13), fin.posting_rule_role (its roles).
+//   CONFIGURATION: +1 catalogue fin.line_role (the fixed list of roles shared by code and mapping: each says which kind and type
+//     of ledger it may take) and +2 tables fin.account_determination (book + document type + role + conditions → ledger, dated,
+//     maker + checker; the most specific row wins, none or a tie → the exception queue) and its history.
+//   JOURNAL: +7 columns on fin.journal_line (Manoj's: nullable, to agree, G41) and the same 7 on fin.sales_invoice_line (the
+//     proposal): rule_code, rule_version, rule_case, line_role_code, account_determination_id, determined_ledger_code,
+//     override_reason. The FKs prove the role is one its rule writes, the case is one its rule has, and the determined ledger
+//     is the mapping row's own; a different posted ledger needs a reason.
+//   The customer's ledger stays on debtor_account (from its category), as SAP takes it from the customer master.
+//   By hand (out.sql): specificity GENERATED; 2 EXCLUDE (one rule version in force per day; no overlapping approved mapping rows);
+//   trigger account_determination_guard; functions fin.determine_ledger (the look-up) and fin.account_determination_gaps (the
+//   completeness check). Not changed: the app (its ledgers move into the seed rows only when Vijay asks: G43), every T12 table.
+//
+// REV 16 (23-Nov, Vijay: "setup is big: build only what the next task needs, add parts later"): S1 PART 1, the part T24 needs.
+//   T24's cost rule asks two company choices: perpetual or periodic (is the cost posted with the sale?) and FIFO or weighted
+//   average (which cost?). They need a home that will not move when a second book comes (G1), so the SHAPE is built now:
+//   +3 tables: fin.book (a stub: one primary book per company; columns added by the tasks that need them), fin.setting_definition
+//   (the catalogue: a new setting is a ROW, not a column), fin.book_setting (each book's value, dated from / until, approved).
+//   Seeded: 2 settings, inventory_mode (perpetual | periodic) and costing_method (fifo | weighted_average). Their VALUES for
+//   Aikyat are the CA's (G3); the test uses perpetual + FIFO (the app's demo).
+//   +1 column on fin.sales_invoice: inventory_mode, stamped as used (as costing_method): periodic → no cost lines (T11 posts the
+//   month's cost) and no costing_method. By hand (out.sql): value in the allowed list (trigger), no overlapping dates (EXCLUDE).
+//   Not changed: the journal (journal_entry.book_id waits for a second book: to agree with Manoj, G39), every T12 table.
+//
+// REV 15 (20-Nov, Vijay: "the actual cost of goods comes from inventory"): the sale also posts its COST, in the SAME voucher and
+//   the same journal entry (one entry per invoice: his journal_entry_one_forward_entry_per_document). The invoice gives the item
+//   and quantity; inventory gives the cost; the company's method decides which cost: FIFO (the oldest lot first, each at its own
+//   cost) or weighted average (value ÷ quantity). LIFO is not allowed (Ind AS 2 / AS 2). Entry (rule R13, in code):
+//   Dr 501040 Cost of Goods Sold (proposed: the CA's key says "COGS"; his chart has no such ledger, G18) · Cr 106020 Finished Goods,
+//   one line per lot (FIFO) or per item (weighted average). +1 table, inv.stock_lot (a ROUGH STUB of inventory, not accounting:
+//   the inventory module owns it, T8 / S4, G3); +3 columns on fin.sales_invoice_line (inventory_item_code: his purchase line has it
+//   too, so that twin difference is gone; quantity; stock_lot_id); +1 on fin.sales_invoice (costing_method). The journal: unchanged.
+//   This replaces rev 4–14's "the cost is posted by Stores' delivery challan (G30)": the CA's specimens are invoice-only.
+//
+// REV 14 (18-Nov, Vijay: "follow Manoj's model"): T24 is the TWIN of Manoj's purchase voucher, as he built it. His purchase side
+//   adds 3 tables (fin.purchase_invoice, _line, _history) and posts into the 2 shared journal tables (fin.journal_entry,
+//   fin.journal_line). Ours: fin.sales_invoice (26), fin.sales_invoice_line (8), fin.sales_invoice_history (10), into the same
+//   journal. Rev 13's fin.voucher, voucher_gst, voucher_line, voucher_history and posting_rule are REMOVED: no GST columns (GST =
+//   lines on the output GST ledgers), no rule table (the rules run in code, as his). G38 closed: we follow his design.
+//   NOTE THE NAME: fin.sales_invoice here is the VOUCHER (26 columns, as his purchase_invoice is his), not the 62-column
+//   invoice of revs 5–11 (Billing's, removed in rev 12). No item, HSN, IRN or e-way bill column comes back.
+//
+// REV 13 (18-Nov, Vijay): ONE voucher design for every voucher type. T24's fin.sales_voucher / _line / _history become
+//   fin.voucher / fin.voucher_line / fin.voucher_history with voucher_type = 'sales'; the invoice's GST amounts move to
+//   fin.voucher_gst (shared by sales, purchase, credit and debit notes). Added: source_event_id (never booked twice) and
+//   due_date (what a receivable needs for ageing). Receipt, payment, journal … will add no table. To agree with Manoj: G38.
+//
+// REV 12 (18-Nov, Vijay): the Accounts Executive does NOT raise the sales invoice. Billing raises it (number, IRN, lines, GST)
+//   and hands it over; the AE books its ACCOUNTING ENTRY: ledgers suggested by the posting rule, the AE may pick others; Dr = Cr;
+//   the GST lines = the invoice's GST; Submit → the Accounts Manager approves → the entry posts. So T24 keeps only the voucher:
+//   fin.sales_voucher (25 columns, all on the AE's screen), fin.sales_voucher_line (the entry), fin.sales_voucher_history,
+//   fin.posting_rule. REMOVED (they are Billing's): fin.sales_invoice, fin.sales_invoice_line, fin.e_invoice, fin.e_way_bill,
+//   fin.document_series, fin.export_lut; fin.sales_invoice_entry_line / _history become fin.sales_voucher_line / _history.
+//   Also no longer needed: the 2 keys T24 had added on fin.debtor_location (the invoice's bill-to / ship-to links).
+//   The rev 5–11 notes below describe the earlier invoice design; they are kept as history.
+//
+// HOW TO READ THE DIAGRAM (dbdiagram.io): four coloured groups.
+//   1 P&C · Business Core (teal): WHO the party is. Another team's tables; we read them, never change them.
+//   2 T12 · Create a customer (indigo): the customer's account with us, and the request that opened it.
+//   3 Books core · Manoj, built (amber): branches, years, numbering, the journal. Shared by purchase and sales.
+//   4 T24 Sales voucher (green): the twin of Manoj's purchase voucher. The voucher, its lines, its history.
+//
+// REV 10 (18-Nov, Vijay: "the sales invoice does not contain this many fields"): fin.sales_invoice now holds what the screen
+//   shows or the system must keep; 5 columns that only repeated or held a constant are removed: posting_date (= invoice_date;
+//   the journal entry keeps its own), reverse_charge (always No for our sales: printed as a word), narration (written into
+//   fin.journal_entry.narration), cess_amount (nil, on no CA invoice), tcs_amount (the rate waits for the CA, G18: added when
+//   confirmed); and fin.sales_invoice_line.cess_amount. 62 columns remain, each in one of 5 groups (see the table's note).
+//   Rev 11 (Vijay: "where do we enter all these in the UI?"): every invoice column is mapped to its place on the screen (the
+//   table's note, and the walkthrough's full table). 57 of 62 are typed or shown; 5 are the system columns every table has.
+//   fin.sales_invoice_line.concession_notification is removed: the screen has no field for it (22 line columns).
+//
+// REV 8 (18-Nov, Vijay: "why are the challan tables still there?"): the invoice is independent (rev 7), so the challan stubs have
+//   no use in T24 and are REMOVED (CLAUDE.md: a stub is the smallest table the CURRENT task needs). Gone: sales.delivery_challan,
+//   sales.delivery_challan_line (the sales schema), their 10 refs; fin.sales_invoice.delivery_challan_id, entry_mode,
+//   challan_sent_back (+ 3 CHECKs, 1 index); fin.sales_invoice_line.delivery_challan_line_id, rate_from_order, batch_no,
+//   batch_expiry_date (+ 2 CHECKs, 1 index); fin.e_way_bill.delivery_challan_id. The Stores task G30 designs its own challan and,
+//   if an invoice must ever name a challan, adds that link then. T12 untouched.
+//
+// REV 9 (18-Nov, Vijay: "why 20+ columns?"): 5 columns nothing fills and nothing reads are removed: fin.sales_invoice
+//   customer_po_no, customer_po_date (no PO on the CA's invoices; a buyer's order number goes in order_ref; G35 asks the CA),
+//   e_commerce_gstin (the marketplace sale is G32); fin.e_way_bill transporter_name, transport_doc_no (the CA's invoices print the
+//   mode and the vehicle only). Every remaining column has a source (typed, worked out, copied at Issue, or the approval trail)
+//   and a reader; the walkthrough lists each with B4-01's value.
+//
+// REV 7 (18-Nov, T24 rev 5, Vijay): the sales invoice is INDEPENDENT, typed as the CA's 43 specimen invoices show it
+//   (docs/sales/shared_doc_reference/Specimen_Sales_Invoices_All_43.pdf): no delivery challan, no sales order, no customer PO
+//   on any of them (rev 9 removed the PO and e-commerce columns, rev 8 the challan ones).
+//   +3 columns on fin.sales_invoice, homes for fields the CA's invoices print and the AE now types (release check 1):
+//     transport_vehicle_no, transport_distance_km ("Transport: Road · KA-02-AB-1234"; the e-way bill's distance)
+//     payment_reference ("Payment: UPI · Ref …", a sale paid at once, the CA's A3)
+//   +2 CHECKs: sales_invoice_transport_distance_positive, sales_invoice_paid_now_has_reference. No table, key or ref changed.
+//   Ledger choice is manual for now (Vijay, 18-Nov): the engine suggests, the AE may pick another ledger from a searchable list.
+//   sales_invoice_entry_line.origin gains 'picked' (another ledger, the rule's amount): its reason is optional; 'changed' (an amount)
+//   and 'added' still need one. The AM still sees every difference from the rule.
+//   Every ledger is a suggestion (Vijay, 18-Nov), the customer and GST lines too: they may be 'picked' (their AMOUNT stays
+//   the rule's = the invoice's). A picked customer line keeps debtor_account_id and carries the picked receivable ledger in
+//   ledger_account_code. TO AGREE with Manoj (G36): his journal's commit check ACCOUNT_NOT_ON_ITS_LEDGER posts a customer
+//   line only to its account's own ledger_account_code.
+//
+// REV 6 (16-Nov, T24 rev 3): the CA's 43 specimen sales invoices and their expected postings
+//   (docs/sales/shared_doc_reference/expected_postings.json) read against T24. Two faults of ours corrected:
+//   F1 an export / SEZ supply WITH IGST: the buyer owes the value only; the IGST is ours, claimed back (Dr IGST Refund Receivable).
+//      New: igst_refund_amount, payable_amount (+ CHECKs). The customer line posts payable_amount.
+//   F2 goods delivered to a THIRD PARTY on the buyer's direction: place of supply = the buyer's (bill-to) state (IGST s.10(1)(b)).
+//      New: ship_to_third_party, place_of_supply_basis (+ CHECKs).
+//   Added (the CA's cases): document_type (tax invoice · bill of supply · export invoice, each its own series); line taxability
+//   (nil-rated, exempt, non-GST) and line kinds charge (freight, A8) and reimbursement (pure agent, B5); B2C (B2CS / B2CL) and
+//   settlement (cash, UPI / card: no debtor needed for a B2C sale paid at once, A3); service period (deferred revenue, B6);
+//   incoterm, the buyer's order reference, the advance adjusted (D7-b, posted by T13). Rule cases R8–R12.
+//   e-invoicing (an IRN) applies to B2B, export and SEZ only: a Bill of Supply or a B2C sale posts without one.
+// For dbdiagram.io: paste this whole file into the left editor. The T24 tables are at the end (REV 5 ADD-ON).
+//
+// REV 5 (16-Nov, Vijay): T24 Sales voucher entry added, built the way Manoj built the purchase voucher (engine repo
+//   aikyat-business-engine-poc, branch manoj/vendor-backend-model, commit 923409b, migrations 0004–0006). 40 tables in all.
+//   SYNC with what Manoj BUILT since our rev 4 (the customer side T24 reads; each change is his decision, followed):
+//   S1 13-Nov "no control ledger" (docs/vendor-backend/ledger_and_subledger.md, migration 0005): fin.ledger_account loses
+//      is_control and gains account_type (payable | receivable | stock | input_* | tds_payable; T24 adds output_*, tcs_payable,
+//      round_off), since, until; fin.debtor_account.control_ledger_code is renamed ledger_account_code.
+//   S2 identity keys his foreign keys use: fin.debtor_account (workspace_id, debtor_account_id), as built; T24 adds two on
+//      fin.debtor_location (his table has none: hand-over item 3).
+//   S3 clocks recorded_at / updated_at on fin.debtor_account, as built.
+//   Not changed here (still "to agree", T12's open gaps): approvals in three parts vs the Accounts Manager alone (G9),
+//   fin.outbox (G14), posting_blocked / sales_blocked and gst_state_code.legacy, a GSTIN with no address, names (G13).
+//
+// REV 4 (6-Nov, Vijay): our own faults found against Manoj's merged vendor + customer ER, corrected here:
+//   F1 shipping address was typed but never stored → full address on the request; at approval a pc.business_location
+//      "Ship-to" + fin.debtor_location (usage ship_to). fin.debtor_billing_location is renamed fin.debtor_location (usage bill_to | ship_to).
+//   F2 four *_contact_id columns had no link to pc.contact → every *_contact_id is now a foreign key (workspace_id, contact_id).
+//   F3 the app's Submit checks were not written in the schema → listed on fin.customer_request (CHECKS AT SUBMIT).
+//   F4 B1 rows: the status and the default were not said → status from the GST portal check; the default is billing_gstin.
+//   F5 one contact only (the vendor side has a list) → contacts jsonb list, the CA form's contact is the first entry.
+//   NEW customer bank account (Vijay, 6-Nov; NOT on the CA form; optional) → Manoj's fin.party_bank_account, shared:
+//      one row per party, so a customer who is also our vendor keeps one row. debtor_account.refund_bank_account_id.
+//
+// SOURCES (who wins, in order)
+//   Fields   the CA's Customer Master onboarding form (Swasthik, 1. Customer_Master_Onboarding_Form_1.xls: A–F, B1)
+//            as built in the app (app/sales, src/onboarding/rules.ts), plus two inputs not on the form:
+//            shipping city / state / PIN (the law: IGST Act s.10(1)(a) place of supply; CGST Rule 46 delivery address;
+//            the e-way bill's ship-to PIN) and the optional bank details (Vijay, 6-Nov)
+//   Model    Manoj's vendor model (Vendor Creation Walkthrough_manoj_schema.html): same entities, names and flow,
+//            customer side. VendorRequest → CustomerRequest · CreditorAccount → DebtorAccount · Party (P&C)
+//   Ledgers  the CA's chart of accounts (Swasthik, 1. Global_Chart_of_Accounts_Updated_1.xls): debtor ledgers
+//            107010–107130 (Indian GAAP) / 110010–110130 (Ind AS); customers numbered separately (C000001 …)
+//   Party    Business Core, Parties and Contacts (schema pc, migrations 002–007): followed, never changed
+//
+// THE FLOW (Manoj's, one transaction)
+//   Teja (AE) types the paper form → submits → three checkers approve their part (the app's routing):
+//   Rajan (account), Farid (credit limit), Venkat (GST / TCS). On the LAST approval, ONE transaction:
+//   P&C RegisterCustomer (party, identifiers, locations, standing, contact) + OpenDebtorAccount + finish the request.
+//   If anything fails, nothing is saved and the request stays submitted. Nothing posts to the books.
+//
+// NAMING RULES (AI-friendly: a name says what the row is, without reading the code)
+//   1. Tables are singular business nouns, owner-prefixed by schema: fin.debtor_account, pc.party.
+//      Customer-side words mirror the vendor side exactly: vendor_request ↔ customer_request, creditor_* ↔ debtor_*.
+//   2. A primary key is <table>_id (request_id, history_id inside history tables). A pointer keeps the target's name:
+//      party_id, debtor_account_id. Its role is a prefix: opened_from_request_id, approved_by_contact_id.
+//   3. Reference data is keyed by a readable *_code (debtor_category_code, account_code), never a number.
+//   4. Booleans read as a yes/no question: gst_registered, export_customer, posting_blocked, is_default, is_primary.
+//   5. Amounts end in _amount, dates in _from / _until / _date, instants in _at; people are *_contact_id: always a
+//      foreign key (workspace_id, *_contact_id) → pc.contact (workspace_id, contact_id), and the contact is a person.
+//   6. Every row has workspace_id (row-level security); every change writes a *_history row with row_snapshot.
+//   7. One fact, one place: a value worked out from another (tax type, header) is not stored; the category holds
+//      the CA's ledger, GST and TCS words; the account copies only what it must keep if the category later changes.
+//
+// Lines: black = foreign key inside one owner · grey = a foreign key into P&C (same database), declared with workspace_id
+// as Manoj's merged ER does: (workspace_id, x_id) → pc.<table> (workspace_id, x_id). (rev 3 said "a plain value": changed in rev 4.)
+// Except (rev 19, P&C pull): pc.party_identifier and pc.party_standing have no (workspace_id, id) key in P&C, so the links to
+// them are single-column, to their primary key.
+// Example ids in notes (OP-1, P-1, DA-1 …) are the walkthrough's labels; real ids are uuids.
+
+// =====================================================================
+// pc · Parties and Contacts (Business Core's tables, NOT ours: the 11 this task reads or writes)
+// =====================================================================
+
+Table pc.operated_party [headercolor: #0F766E] {
+  operated_party_id uuid [pk, note: 'OP-1: our company, the one this workspace runs']
+  workspace_id text [not null]
+  party_id uuid [not null, note: 'P-OUR = Aikyat Technologies']
+  since date
+  until date
+  recorded_at timestamptz [not null, default: `now()`, note: 'P&C: when Aikyat first recorded the row (never changed)']
+  updated_at timestamptz [not null, default: `now()`, note: 'P&C: touched on every change']
+  Indexes {
+    (workspace_id, operated_party_id) [unique, note: 'the P&C key: the target of every Finance foreign key']
+  }
+  Note: 'P&C says which party is our company. THE company key in Finance (as on the vendor side): no legal_entity_id, no separate book key.'
+}
+
+Table pc.private_anchor [headercolor: #0F766E] {
+  anchor_id uuid [pk]
+  workspace_id text [not null]
+  anchor_kind text [not null, note: 'person | organization | system | destination (P&C: private_anchor_kind_valid)']
+  created_at timestamptz [not null]
+  Note: 'A hidden identity row behind every party and contact; its id becomes party_id / contact_id. Finance never reads it.'
+}
+
+Table pc.party [headercolor: #0F766E] {
+  party_id uuid [pk, note: 'same value as its private_anchor']
+  workspace_id text [not null]
+  party_kind text [not null, note: 'person | organization']
+  legal_name text
+  legal_form_code text [note: 'pc.legal_form: IN_PVT_LTD … (only IN_PVT_LTD is seeded today)']
+  recorded_at timestamptz [not null, default: `now()`, note: 'P&C: when Aikyat first recorded the row (never changed)']
+  updated_at timestamptz [not null, default: `now()`, note: 'P&C: touched on every change']
+  Indexes {
+    (workspace_id, party_id) [unique, note: 'the P&C key: the target of every Finance foreign key']
+  }
+  Note: 'Who the customer is, as a legal person.'
+}
+
+Table pc.party_trade_name [headercolor: #0F766E] {
+  trade_name_id uuid [pk]
+  workspace_id text [not null]
+  party_id uuid [not null]
+  name text [not null, note: 'the form\'s Customer Name']
+  since date
+  until date
+  recorded_at timestamptz [not null, default: `now()`, note: 'P&C: when Aikyat first recorded the row (never changed)']
+  updated_at timestamptz [not null, default: `now()`, note: 'P&C: touched on every change']
+  Indexes {
+    (workspace_id, party_id, trade_name_id) [unique, note: 'P&C\'s party_trade_name_workspace_party_identity_key: the target of the standing\'s trade-name link (the name belongs to the same party)']
+  }
+}
+
+Table pc.party_identifier [headercolor: #0F766E] {
+  party_identifier_id uuid [pk]
+  workspace_id text [not null]
+  party_id uuid [not null]
+  scheme_code text [not null, note: 'IN_PAN | IN_GST']
+  jurisdiction_scope_code text [not null, note: 'IN for PAN; the GST state for a GSTIN, e.g. IN-TN']
+  value text
+  standing_code text [note: 'GST: active | suspended | cancelled | none_held']
+  since date
+  until date
+  recorded_at timestamptz [not null, default: `now()`, note: 'P&C: when Aikyat first recorded the row (never changed)']
+  updated_at timestamptz [not null, default: `now()`, note: 'P&C: touched on every change']
+  Note: 'PAN and EVERY GSTIN (main + B1) of the customer. Not unique by design: a match never merges by itself. No location column.'
+}
+
+Table pc.business_location [headercolor: #0F766E] {
+  business_location_id uuid [pk]
+  workspace_id text [not null]
+  party_id uuid [not null]
+  display_name text [not null, note: 'Registered office · Chennai branch · Ship-to']
+  address_lines "text[]"
+  locality text [note: 'city']
+  administrative_area_code text [note: 'IN-KA']
+  postal_code text
+  country_code text
+  since date
+  until date [note: 'a closed place gets an until; never deleted']
+  recorded_at timestamptz [not null, default: `now()`, note: 'P&C: when Aikyat first recorded the row (never changed)']
+  updated_at timestamptz [not null, default: `now()`, note: 'P&C: touched on every change']
+  Indexes {
+    (workspace_id, business_location_id) [unique, note: 'the P&C key: the target of every Finance foreign key']
+  }
+  Note: 'A physical place of the customer: the registered address, each B1 branch address, a shipping address. Carries no GSTIN.'
+}
+
+Table pc.party_standing [headercolor: #0F766E] {
+  party_standing_id uuid [pk]
+  workspace_id text [not null]
+  party_id uuid [not null]
+  operated_party_id uuid [not null]
+  standing_type_code text [not null, note: 'customer (to be seeded in P&C: no standing types are seeded yet)']
+  trade_name_id uuid
+  since date
+  until date
+  recorded_at timestamptz [not null, default: `now()`, note: 'P&C: when Aikyat first recorded the row (never changed)']
+  updated_at timestamptz [not null, default: `now()`, note: 'P&C: touched on every change']
+  Note: 'P-1 is a customer OF our company OP-1. A party already our vendor gets a second standing, never a second party.'
+}
+
+Table pc.contact [headercolor: #0F766E] {
+  contact_id uuid [pk, note: 'same value as its private_anchor']
+  workspace_id text [not null]
+  contact_kind text [not null, note: 'person | system | destination (P&C: contact_kind_valid): every Finance *_contact_id must be a person (checked by the action; a foreign key cannot)']
+  display_name text [not null]
+  accountable_party_id uuid
+  destination_role text
+  recorded_at timestamptz [not null, default: `now()`, note: 'P&C: when Aikyat first recorded the row (never changed)']
+  updated_at timestamptz [not null, default: `now()`, note: 'P&C: touched on every change']
+  Indexes {
+    (workspace_id, contact_id) [unique, note: 'the P&C key: the target of every Finance foreign key']
+  }
+  Note: 'The customer\'s contact person, and our own staff (Teja, Rajan, Farid, Venkat, Arun): every *_contact_id in Finance points here.'
+}
+
+Table pc.contact_party_association [headercolor: #0F766E] {
+  association_id uuid [pk]
+  workspace_id text [not null]
+  contact_id uuid [not null]
+  party_id uuid [not null]
+  capacity_code text [not null, note: 'customer_contact (to be seeded)']
+  scope jsonb [note: 'P&C: what the association covers, a non-empty object, or none']
+  since date
+  until date
+  recorded_at timestamptz [not null, default: `now()`, note: 'P&C: when Aikyat first recorded the row (never changed)']
+  updated_at timestamptz [not null, default: `now()`, note: 'P&C: touched on every change']
+}
+
+Table pc.contact_point [headercolor: #0F766E] {
+  contact_point_id uuid [pk]
+  workspace_id text [not null]
+  contact_id uuid [not null]
+  channel_kind text [not null, note: 'email | phone | url | postal (P&C: contact_point_channel_kind_valid; postal = a business_location, no route_value)']
+  route_value text
+  business_location_id uuid
+  since date
+  until date
+  recorded_at timestamptz [not null, default: `now()`, note: 'P&C: when Aikyat first recorded the row (never changed)']
+  updated_at timestamptz [not null, default: `now()`, note: 'P&C: touched on every change']
+}
+
+Table pc.record_history [headercolor: #0F766E] {
+  history_id uuid [pk]
+  workspace_id text [not null]
+  record_type text [not null]
+  record_id text [not null]
+  version_number integer [not null]
+  operation text [not null]
+  row_snapshot jsonb [not null]
+  performer_contact_id uuid
+  recorded_at timestamptz [not null, default: `now()`]
+  activity_ref jsonb [note: 'P&C: the activity that wrote it, a non-empty object, or none']
+  decision_ref jsonb [note: 'P&C: the decision behind it, a non-empty object, or none']
+  Note: 'P&C\'s own history: one row per P&C record written.'
+}
+
+Ref: pc.operated_party.party_id > pc.party.party_id
+Ref: pc.party.party_id > pc.private_anchor.anchor_id  // rev 5: was "-" (one-to-one), which exported the key on private_anchor → party AND contact: no row could satisfy both. P&C: party_id IS its anchor_id
+Ref: pc.contact.contact_id > pc.private_anchor.anchor_id  // rev 5: as above
+Ref: pc.party_trade_name.party_id > pc.party.party_id
+Ref: pc.party_identifier.party_id > pc.party.party_id
+Ref: pc.business_location.party_id > pc.party.party_id
+Ref: pc.party_standing.party_id > pc.party.party_id
+Ref: pc.party_standing.operated_party_id > pc.operated_party.operated_party_id
+Ref: pc.party_standing.(workspace_id, party_id, trade_name_id) > pc.party_trade_name.(workspace_id, party_id, trade_name_id)  // rev 19 (P&C pull): P&C's party_standing_trade_name_belongs_to_party
+Ref: pc.contact_party_association.contact_id > pc.contact.contact_id
+Ref: pc.contact_party_association.party_id > pc.party.party_id
+Ref: pc.contact_point.contact_id > pc.contact.contact_id
+Ref: pc.contact_point.business_location_id > pc.business_location.business_location_id
+Ref: pc.record_history.performer_contact_id > pc.contact.contact_id
+Ref: pc.contact.accountable_party_id > pc.party.party_id
+
+// =====================================================================
+// fin · Finance: reference data (set up before this task; read only here)
+// =====================================================================
+
+Table fin.ledger_account [headercolor: #4F46E5] {
+  account_code text [pk, note: 'the CA\'s 6-digit code: [group 1][sub-group 2][ledger 3], e.g. 107010']
+  display_name text [not null, note: 'Trade Receivables – Domestic']
+  kind text [not null, note: 'asset | liability | equity | income | expense']
+  parent_account_code text [note: 'the group above it']
+  is_group boolean [not null, default: false]
+  account_type text [note: 'rev 5 (Manoj 13-Nov, built; replaces is_control): payable | receivable (each line names a vendor / customer) | stock | input_cgst | input_sgst | input_igst | tds_payable | T24: output_cgst | output_sgst | output_igst | tcs_payable | round_off. NULL on a group']
+  since date
+  until date
+  checks {
+    `account_type IN ('payable', 'receivable', 'stock', 'input_cgst', 'input_sgst', 'input_igst', 'tds_payable', 'output_cgst', 'output_sgst', 'output_igst', 'tcs_payable', 'round_off')` [name: 'ledger_account_account_type_valid']
+    `NOT (is_group AND account_type IS NOT NULL)` [name: 'ledger_account_group_has_no_type']
+    `kind IN ('asset', 'liability', 'equity', 'income', 'expense')` [name: 'ledger_account_kind_valid']
+    `parent_account_code <> account_code` [name: 'ledger_account_not_its_own_parent']
+  }
+  Note: '''The chart of accounts: groups and ledgers in one table. SHARED with the vendor side (Manoj\'s table, same columns).
+Rev 5: no "control ledger" (Manoj, 13-Nov): a ledger whose account_type is receivable takes only lines that name a customer account.
+Seed (task S2, Chart of accounts): the CA\'s chart. Debtor control ledgers 107010–107130 (Indian GAAP) or 110010–110130 (Ind AS):
+the framework decides the code (gap G4). Employee advances: 105030 (not a trade receivable).'''
+}
+
+Table fin.debtor_category [headercolor: #4F46E5] {
+  debtor_category_code text [pk, note: 'DOMESTIC_B2B_REGULAR …']
+  display_name text [not null, note: 'Domestic B2B Trade Debtor – Regular']
+  ledger_account_code text [not null, note: 'the control ledger the category names: nobody picks a ledger on the form']
+  customer_type_code text [note: 'b2b | b2c | b2g: what the category implies (a warning if the form differs)']
+  international boolean [not null, default: false, note: 'an export category: Export customer must be Yes']
+  related_party boolean [not null, default: false, note: 'Ind AS 24 disclosure + elimination']
+  gst_treatment_note text [note: 'the CA\'s words, e.g. Zero-rated (with LUT/Bond, or with IGST + refund)']
+  tcs_section_code text [note: '394(1) | 394 | SEC52_CGST | NULL = not applicable']
+  tcs_rate_note text
+  credit_period_note text [note: 'the CA\'s words: 30 Days · As per contract / Advance']
+  default_credit_days integer [note: 'only when the CA gives one number (30, 45)']
+  notes text
+  sort_order integer [not null]
+  Note: '''The CA\'s Debtor Category Master: 16 rows, the twin of fin.creditor_category (20 rows).
+It drives the form\'s "System suggestions". The invoice task reads gst_treatment / tcs from here (as the vendor bill reads creditor_category).
+Seed, category → ledger (Indian GAAP · Ind AS):
+DOMESTIC_B2B_REGULAR 107010 · 110010 | DOMESTIC_B2C_RETAIL 107020 · 110020 | DOMESTIC_B2G 107030 · 110030 | EXPORT_GOODS 107040 · 110040
+EXPORT_SERVICES 107040 · 110040 | SEZ_UNIT 107050 · 110050 | DEEMED_EXPORT 107060 · 110060 | ECOMMERCE_MARKETPLACE 107070 · 110070
+RELATED_PARTY_DOMESTIC 107080 · 110080 | RELATED_PARTY_OVERSEAS 107090 · 110090 | DEALER_DISTRIBUTOR 107100 · 110100
+SCRAP_SPECIFIED_GOODS 107110 · 110110 | LUXURY_GOODS 107120 · 110120 | TOUR_PACKAGE 107130 · 110130
+COMPOSITION_SCHEME 107010 · 110010 (Trade Receivables – Domestic) | EMPLOYEE_ADVANCES 105030 (Employee Advances Receivable)'''
+}
+
+Table fin.gst_state_code [headercolor: #4F46E5] {
+  gst_code text [pk, note: '29']
+  iso_3166_2 text [note: 'IN-KA; NULL for 96 Other Countries, 97 Other Territory, 99 Centre Jurisdiction (rev 5: nullable, as built)']
+  display_name text [not null]
+  legacy boolean [not null, default: false]
+  Note: 'Turns the first two digits of a GSTIN into a state. SHARED with the vendor side (41 rows). Our GST home state (Karnataka, 29) is a company setting.'
+}
+
+Ref: fin.ledger_account.parent_account_code > fin.ledger_account.account_code
+Ref: fin.debtor_category.ledger_account_code > fin.ledger_account.account_code
+
+// =====================================================================
+// fin · CustomerRequest: what Teja typed, and who approved which part
+// =====================================================================
+
+Table fin.customer_request [headercolor: #4F46E5] {
+  request_id uuid [pk, note: 'R-101']
+  workspace_id text [not null]
+  operated_party_id uuid [not null, note: 'our company OP-1']
+  request_kind text [not null, default: 'create']
+  stage text [not null, default: 'draft', note: 'draft | submitted | active | returned | rejected']
+  version_number integer [not null, default: 1]
+  paper_form_number text [not null, note: 'CRF-0021: the paper Sales handed over']
+  handed_over_by_contact_id uuid [not null, note: 'Arun (Sales Executive)']
+
+  // A. Basic details
+  customer_name text [note: 'Customer Name → pc.party_trade_name']
+  legal_name text [note: '→ pc.party']
+  constitution_code text [note: 'individual | proprietorship | partnership | llp | company | huf | trust_society | government | foreign_entity | other → party_kind + legal_form_code']
+  customer_type_code text [note: 'the form\'s Customer Category: b2b | b2c | b2g']
+  debtor_category_code text [note: 'drives the suggestions; gives the ledger']
+  pan text [note: '→ pc.party_identifier IN_PAN']
+  resident_status text [note: 'resident | non_resident']
+  account_name text [note: 'NULL = customer_name; unique in the books']
+
+  // B. GST & tax compliance (+ B1)
+  gst_registered boolean
+  gstin text [note: 'the main GSTIN → pc.party_identifier IN_GST']
+  gst_registration_type text [note: 'regular | composition | sez | government | unregistered | other']
+  gst_registration_count integer [note: 'how many in additional_gst_registrations']
+  additional_gst_registrations jsonb [not null, default: '[]', note: '''B1, up to 15: [{gstin, registration_type, address_lines, locality, postal_code, remarks}].
+The state is not typed: it comes from the GSTIN's first two digits (fin.gst_state_code). The status (active | suspended | cancelled)
+is not typed either: the GST portal check gives it, and it lands in pc.party_identifier.standing_code (a cancelled GSTIN stops Submit).
+Which GSTIN is the default is billing_gstin, not a flag in the list. At approval each entry → pc.party_identifier + fin.debtor_tax_registration,
+and, when it has an address, pc.business_location + fin.debtor_location (bill_to).''']
+  billing_gstin text [note: 'Default / Billing GSTIN; NULL = the main one → debtor_tax_registration.is_default']
+  export_customer boolean
+  sez_customer boolean
+  e_invoice_applicable text [note: 'yes | no | not_applicable']
+  tcs_applicability_confirmed text [note: 'yes | no | not_applicable']
+
+  // C. Address & contact
+  address_lines "text[]" [note: '→ pc.business_location (Registered office)']
+  locality text
+  administrative_area_code text [note: 'IN-KA']
+  postal_code text
+  country_code text
+  shipping_address_lines "text[]" [note: 'the CA form\'s Shipping Address (if different) → pc.business_location "Ship-to" + fin.debtor_location (ship_to)']
+  shipping_locality text [note: 'rev 4, not on the CA form: needed with the lines']
+  shipping_administrative_area_code text [note: 'rev 4: the ship-to state decides the place of supply for goods (IGST Act s.10(1)(a))']
+  shipping_postal_code text [note: 'rev 4: the e-way bill needs the ship-to PIN']
+  shipping_country_code text [note: 'rev 4; default IN']
+  contacts jsonb [not null, default: '[]', note: '''rev 4, as vendor_request: [{name, phones[], emails[]}]. Entry 1 is the CA form\'s Contact Person,
+Mobile Number and Email ID; more can be added. At approval each entry → pc.contact + pc.contact_party_association (customer_contact),
+and each phone / email → pc.contact_point. A blank name: the customer name is used (placeholder rule, to confirm with P&C).''']
+
+  // Bank details: optional, NOT on the CA form (Vijay, 6-Nov). Same column names as vendor_request.
+  bank_beneficiary text [note: 'account holder name → fin.party_bank_account']
+  bank_name text
+  bank_branch text
+  bank_account_no text
+  bank_ifsc text
+  bank_proof_attached boolean [note: 'cancelled cheque / bank letter']
+
+  // D. Credit & collection terms, and the billing instructions (task card T12)
+  credit_or_cash text [note: 'credit | cash']
+  credit_limit_amount "numeric(18,2)" [note: '→ fin.debtor_credit_limit']
+  payment_terms_code text [note: 'immediate | net_15 | net_30 | net_45 | net_60 | net_90 | other']
+  credit_days integer
+  security_deposit_amount "numeric(18,2)"
+  collection_owner_contact_id uuid
+  currency_code text [default: 'INR']
+  bill_wise_tracking boolean [default: true]
+  po_reference_rule text [note: 'every_invoice | none']
+  invoice_delivery_channel text [note: 'email | portal | with_goods | courier']
+  invoice_format_note text
+
+  // E. Export / cross-border receipts (only if export_customer)
+  ad_bank_name text
+  export_category_code text [note: 'goods | services | goods_services']
+  lut_number text
+  lut_valid_until date
+  realisation_mode_code text [note: 'advance | brc_firc | lc | other']
+  firc_brc_tracking boolean
+  edpms_softex_reference text
+
+  // F. Documents & remarks
+  gst_certificate_attached boolean
+  pan_copy_attached boolean
+  msme_certificate_attached boolean
+  remarks text
+
+  // Lifecycle: written only by the actions
+  created_by_contact_id uuid [not null, note: 'Teja']
+  submitted_by_contact_id uuid
+  submitted_at timestamptz
+  submission_number integer [not null, default: 0, note: '+1 at each submit; approvals belong to one submission']
+  accepted_warnings "text[]" [note: 'warnings Teja accepted at submit']
+  return_reason text [note: 'stage = returned: the paper went back to Sales']
+  party_id uuid [note: 'set when Teja uses a party P&C already holds, else at activation']
+  debtor_account_id uuid [note: 'set at activation: a plain pointer (a second foreign key would make a circle)']
+  activated_at timestamptz
+  recorded_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  Indexes {
+    (workspace_id, operated_party_id, stage) [name: 'customer_request_queue_ix', note: 'Needs me · With checkers · Done']
+  }
+  Note: '''One customer form, as typed: the twin of fin.vendor_request. It keeps what was typed even after approval.
+Typed fields are nullable: a draft may be half filled; the checks run at Submit (the form\'s mandatory rules).
+CHECKS AT SUBMIT (rev 4: written here; the app runs them, src/onboarding/rules.ts). STOP = cannot submit · WARN = accept with a reason.
+  Fill   every mandatory field of the CA form (red), each conditional one when its condition holds (amber)            STOP
+  PAN    AAAAA0000A · GSTIN 15 characters, its PAN part = the PAN, a known state code · same for every B1 GSTIN        STOP
+  GST    gst_registered = false ⇒ gstin, gst_registration_type, gst_registration_count NULL and B1 empty                 STOP
+  B1     at most 15 · no GSTIN listed twice · billing GSTIN needed when more than one · the billing GSTIN has an address   STOP
+  Portal each GSTIN checked on the GST portal: cancelled STOP · suspended WARN · name differs WARN (gap G10: deferred)
+  State  the main GSTIN's state = the registered address state                                                         STOP
+  Place  PIN 6 digits (registered, B1, ship-to) · a shipping address needs its city, state and PIN                      STOP
+  People mobile 10 digits · email valid · at least one mobile and one email · each extra contact has a name             STOP
+  Export export category ⇔ export_customer · section E only when export_customer · no LUT → IGST paid route             STOP / WARN
+  Match  customer category vs the category's · SEZ / composition type vs the category · TCS not confirmed               WARN
+  Credit credit ⇒ credit_limit_amount and credit_days set · amounts >= 0 · credit_days vs payment terms (WARN)        STOP / WARN
+  Bank   all or nothing: account no, IFSC and beneficiary together · IFSC ^[A-Z]{4}0[A-Z0-9]{6}$ (STOP) ·
+         the account held by another party (WARN, BANK_ACCOUNT_IN_USE) · the same party already holds it: reused, no new row
+  Once   the PAN / GSTIN already has an open customer account in this company: STOP (ALREADY_OUR_CUSTOMER); a known party: reuse it
+  Name   account_name unique in the books                                                                              STOP
+  Maker  decider <> submitted_by_contact_id                                                                            STOP
+Not stored (worked out each time): tax type (GSTIN state vs our home state), the header above the ledger, the
+GST / TCS words (from the category). CHECKs: stage list; returned ⇒ return_reason; active ⇒ party_id and debtor_account_id.'''
+}
+
+Table fin.customer_request_approval [headercolor: #4F46E5] {
+  approval_id uuid [pk, note: 'AP-1 …']
+  workspace_id text [not null]
+  request_id uuid [not null]
+  submission_number integer [not null]
+  approval_part_code text [not null, note: 'account | credit_limit | tax']
+  approver_role_code text [not null, note: 'accounts_manager | credit_controller | compliance_officer']
+  approver_contact_id uuid [note: 'who decided (Rajan · Farid · Venkat)']
+  outcome text [not null, default: 'pending', note: 'pending | approved | sent_back | rejected']
+  decided_at timestamptz
+  reason text [note: 'needed for sent_back and rejected']
+  approved_values jsonb [note: 'the fields of this part as approved: an unchanged part stays approved on resubmit']
+
+  Indexes {
+    (request_id, submission_number, approval_part_code) [unique]
+  }
+  Note: '''The app routes one submit to three checkers, each their part (task card T12: the Credit Controller checks the limit).
+Vendor side has one decision column set (decided_by, decision); the customer has three parts, so a child table.
+Rule: approver_contact_id <> customer_request.submitted_by_contact_id. The LAST approval runs the one transaction.'''
+}
+
+Table fin.customer_request_history [headercolor: #4F46E5] {
+  history_id uuid [pk, note: 'RH-1 …']
+  workspace_id text [not null]
+  request_id uuid [not null]
+  version_number integer [not null]
+  operation text [not null, note: 'create | save | submit | send_back | return_form | reject | activate']
+  performer_contact_id uuid
+  reason text
+  row_snapshot jsonb [not null, note: 'the full request row at this version']
+  recorded_at timestamptz [not null, default: `now()`]
+  Note: 'One row per version of the request (as fin.vendor_request_history).'
+}
+
+Ref: fin.customer_request.debtor_category_code > fin.debtor_category.debtor_category_code
+Ref: fin.customer_request_approval.request_id > fin.customer_request.request_id
+Ref: fin.customer_request_history.request_id > fin.customer_request.request_id
+Ref: fin.customer_request.(workspace_id, operated_party_id) > pc.operated_party.(workspace_id, operated_party_id) [color: #9ca3af]
+Ref: fin.customer_request.(workspace_id, party_id) > pc.party.(workspace_id, party_id) [color: #9ca3af]
+Ref: fin.customer_request.(workspace_id, handed_over_by_contact_id) > pc.contact.(workspace_id, contact_id) [color: #9ca3af]
+Ref: fin.customer_request.(workspace_id, created_by_contact_id) > pc.contact.(workspace_id, contact_id) [color: #9ca3af]  // rev 4 (F2)
+Ref: fin.customer_request.(workspace_id, submitted_by_contact_id) > pc.contact.(workspace_id, contact_id) [color: #9ca3af]  // rev 4 (F2)
+Ref: fin.customer_request.(workspace_id, collection_owner_contact_id) > pc.contact.(workspace_id, contact_id) [color: #9ca3af]  // rev 4 (F2)
+Ref: fin.customer_request_approval.(workspace_id, approver_contact_id) > pc.contact.(workspace_id, contact_id) [color: #9ca3af]
+Ref: fin.customer_request_history.(workspace_id, performer_contact_id) > pc.contact.(workspace_id, contact_id) [color: #9ca3af]  // rev 4 (F2)
+
+// =====================================================================
+// fin · DebtorAccount: the customer's AR sub-ledger account in our books
+// =====================================================================
+
+Table fin.debtor_account [headercolor: #4F46E5] {
+  debtor_account_id uuid [pk, note: 'DA-1']
+  workspace_id text [not null]
+  operated_party_id uuid [not null, note: 'our company OP-1']
+  party_id uuid [not null, note: 'the customer P-1']
+  party_standing_id uuid [note: 'its customer standing PS-1']
+  opened_from_request_id uuid [not null]
+  customer_code text [not null, note: 'C000001: the CA\'s own series, never built from the ledger code']
+  account_name text [not null]
+  debtor_category_code text [not null]
+  ledger_account_code text [not null, note: 'rev 5 (was control_ledger_code; Manoj 13-Nov, built): the receivable ledger this customer posts to, copied from the category at opening; a later change is dated in the history (gap G6)']
+  customer_type_code text [not null, note: 'b2b | b2c | b2g']
+  resident_status text [not null]
+  export_customer boolean [not null, default: false]
+  sez_customer boolean [not null, default: false]
+  e_invoice_applicable text [not null]
+  tcs_applicability_confirmed text [not null]
+  credit_or_cash text [not null]
+  payment_terms_code text [not null]
+  credit_days integer [note: 'NULL for a cash customer']
+  security_deposit_amount "numeric(18,2)"
+  collection_owner_contact_id uuid
+  currency_code text [not null, default: 'INR']
+  bill_wise_tracking boolean [not null, default: true]
+  po_reference_rule text [not null]
+  invoice_delivery_channel text [not null]
+  invoice_format_note text
+  ad_bank_name text
+  export_category_code text
+  lut_number text
+  lut_valid_until date
+  realisation_mode_code text
+  firc_brc_tracking boolean
+  edpms_softex_reference text
+  posting_blocked boolean [not null, default: false]
+  sales_blocked boolean [not null, default: false, note: 'no new orders or invoices (a credit hold is the Credit Controller\'s task)']
+  refund_bank_account_id uuid [note: 'rev 4, optional: fin.party_bank_account of the SAME party, for refunds (excess payment, security deposit, credit note). Unverified until the first refund (the refund task verifies it)']
+  remarks text
+  version_number integer [not null, default: 1]
+  opened_at timestamptz [not null]
+  closed_at timestamptz [note: 'NULL = open']
+  recorded_at timestamptz [not null, default: `now()`, note: 'rev 5: as built']
+  updated_at timestamptz [not null, default: `now()`, note: 'rev 5: as built']
+
+  Indexes {
+    (workspace_id, debtor_account_id) [unique, name: 'debtor_account_workspace_identity_key', note: 'rev 5: the key every (workspace_id, debtor_account_id) foreign key points at (as built)']
+    (workspace_id, operated_party_id, party_id) [unique, name: 'one_debtor_account_per_party', note: 'one customer account per party per company, however many GSTINs']
+    (workspace_id, operated_party_id, customer_code) [unique]
+    (workspace_id, operated_party_id, account_name) [unique]
+  }
+  Note: '''The twin of fin.creditor_account. Finance keeps the id and the money facts; the identity stays in P&C.
+No balance column and no journal row: the balance is zero until the first invoice (T24), whose customer line posts to
+ledger_account_code and names debtor_account_id (fin.journal_line). What it owes = Σ(debit − credit) of those lines.'''
+}
+
+Table fin.debtor_tax_registration [headercolor: #4F46E5] {
+  debtor_tax_registration_id uuid [pk, note: 'TR-1 …']
+  workspace_id text [not null]
+  debtor_account_id uuid [not null]
+  party_identifier_id uuid [not null, note: 'the GSTIN row in P&C (IN_GST)']
+  registration_type text [not null, note: 'regular | composition | sez | government | other']
+  is_default boolean [not null, default: false, note: 'the form\'s Default / Billing GSTIN']
+  remarks text
+  since date
+  until date
+
+  Indexes {
+    (debtor_account_id, party_identifier_id) [unique]
+    (debtor_account_id) [unique, name: 'one_default_registration', note: 'WHERE is_default AND until IS NULL']
+  }
+  Note: 'How the account treats each GSTIN (twin of fin.creditor_tax_registration). The number stays in P&C; Finance keeps the type and the default.'
+}
+
+Table fin.debtor_location [headercolor: #4F46E5] {
+  debtor_location_id uuid [pk, note: 'DL-1 … (rev 3: debtor_billing_location; the app calls a bill-to place a branch)']
+  workspace_id text [not null]
+  debtor_account_id uuid [not null]
+  business_location_id uuid [not null, note: 'the customer place in P&C']
+  usage text [not null, note: 'rev 4: bill_to | ship_to']
+  debtor_tax_registration_id uuid [note: 'bill_to: the GSTIN it is billed under (NULL = billed as unregistered) · ship_to: NULL']
+  is_primary boolean [not null, default: false, note: 'bill_to: the main place of that registration · ship_to: the default delivery place']
+  since date [not null]
+  until date [note: 'deactivated: no new invoices or deliveries to it']
+  remarks text
+
+  Indexes {
+    (debtor_account_id, business_location_id, usage) [unique, name: 'one_open_location_per_usage', note: 'WHERE until IS NULL: one place can be both bill-to and ship-to (two rows)']
+    (debtor_tax_registration_id) [unique, name: 'one_primary_per_registration', note: 'WHERE usage = \'bill_to\' AND is_primary AND until IS NULL']
+    (debtor_account_id) [unique, name: 'one_default_ship_to', note: 'WHERE usage = \'ship_to\' AND is_primary AND until IS NULL']
+  }
+  Note: '''EXTRA to the vendor model: the customer places we use, and how. We bill customers and ship to them; vendors bill us.
+bill_to: which place we bill under which GSTIN. P&C links a GSTIN to a party, not to a place; its model leaves
+"registration, or accounting branch" to the domain. One GSTIN can serve several places; a place has one GSTIN at a time.
+Invoice default = the default registration → its primary bill_to place. A B1 GSTIN with no address has a registration row
+and no place yet (added later).
+ship_to (rev 4): where goods go. Written at approval from the shipping address, only if the form gives one. No ship_to row =
+goods go to the default bill_to place. The ship-to state decides the place of supply for goods (IGST Act s.10(1)(a)); the
+invoice prints it as the delivery address (CGST Rule 46); the e-way bill takes its PIN.
+CHECKS: usage IN (bill_to, ship_to) · ship_to ⇒ debtor_tax_registration_id IS NULL · since < until.
+If P&C adopts registration_place (Branch Design, gap G8), the bill_to GSTIN link becomes a P&C read.'''
+}
+
+Table fin.debtor_credit_limit [headercolor: #4F46E5] {
+  debtor_credit_limit_id uuid [pk, note: 'CL-1']
+  workspace_id text [not null]
+  debtor_account_id uuid [not null]
+  credit_limit_amount "numeric(18,2)" [not null]
+  currency_code text [not null, default: 'INR']
+  effective_from date [not null]
+  effective_until date [note: 'NULL = the current limit']
+  approved_by_contact_id uuid [not null, note: 'the Credit Controller (Farid)']
+  source_request_id uuid [note: 'the request that set it']
+  reason text
+
+  Indexes {
+    (debtor_account_id) [unique, name: 'one_current_limit', note: 'WHERE effective_until IS NULL']
+  }
+  Note: 'EXTRA to the vendor model: a dated credit limit, never overwritten. T12\'s other trigger (a new limit from the Credit Controller) adds a row and closes the old one.'
+}
+
+Table fin.party_bank_account [headercolor: #4F46E5] {
+  party_bank_account_id uuid [pk, note: 'BA-1']
+  workspace_id text [not null]
+  party_id uuid [not null, note: 'the party the account belongs to (customer, vendor, or both)']
+  account_no text [not null]
+  ifsc text [not null, note: '^[A-Z]{4}0[A-Z0-9]{6}$; SWIFT / IBAN for a foreign bank: Q15 in Manoj ER']
+  beneficiary_name text [not null]
+  bank_name text [not null]
+  branch text
+  proof_attached boolean [not null, default: false]
+  verified_at timestamptz [note: 'NULL until verified (penny-drop)']
+  verification_ref text
+  since date
+  until date
+  recorded_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  Indexes {
+    (workspace_id, party_id, party_bank_account_id) [unique, note: 'lets an account point only at a bank account of its own party']
+    (workspace_id, party_id, ifsc, account_no) [unique, name: 'one_open_bank_row_per_party', note: 'WHERE until IS NULL']
+    (workspace_id, ifsc, account_no) [name: 'bank_account_in_use_ix', note: 'the BANK_ACCOUNT_IN_USE check: the same account on another party']
+  }
+  Note: '''rev 4. SHARED with the vendor side: Manoj's table, same columns. It belongs to the PARTY, so a customer who is also our vendor
+keeps one row, and both accounts can point at it. Optional for a customer (not on the CA form; Vijay, 6-Nov): for refunds of
+an excess payment, a security deposit or a credit note, and to recognise the customer's receipts in the bank statement.
+Written by OpenDebtorAccount only when the form gives the bank details (reused when the same party already holds it).
+A customer needs no penny-drop at onboarding: the account is verified before the first refund is paid (the refund task).
+Owner to review with Manoj (his Q1: P&C keeps bank accounts out of its model on purpose).'''
+}
+
+Table fin.debtor_account_history [headercolor: #4F46E5] {
+  history_id uuid [pk, note: 'AH-1']
+  workspace_id text [not null]
+  debtor_account_id uuid [not null]
+  version_number integer [not null]
+  operation text [not null, note: 'open | change | add_location | end_location | set_default_registration | change_ledger | change_credit_limit | change_refund_bank | block | close']
+  performer_contact_id uuid
+  reason text
+  row_snapshot jsonb [not null]
+  recorded_at timestamptz [not null, default: `now()`]
+  Note: 'One row per version of the account (as fin.creditor_account_history).'
+}
+
+Ref: fin.debtor_account.opened_from_request_id > fin.customer_request.request_id
+Ref: fin.debtor_account.debtor_category_code > fin.debtor_category.debtor_category_code
+Ref: fin.debtor_account.ledger_account_code > fin.ledger_account.account_code
+Ref: fin.debtor_tax_registration.debtor_account_id > fin.debtor_account.debtor_account_id
+Ref: fin.debtor_location.debtor_account_id > fin.debtor_account.debtor_account_id
+Ref: fin.debtor_location.debtor_tax_registration_id > fin.debtor_tax_registration.debtor_tax_registration_id
+Ref: fin.debtor_credit_limit.debtor_account_id > fin.debtor_account.debtor_account_id
+Ref: fin.debtor_credit_limit.source_request_id > fin.customer_request.request_id
+Ref: fin.debtor_account_history.debtor_account_id > fin.debtor_account.debtor_account_id
+Ref: fin.debtor_account.(workspace_id, party_id) > pc.party.(workspace_id, party_id) [color: #9ca3af]
+Ref: fin.debtor_account.(workspace_id, operated_party_id) > pc.operated_party.(workspace_id, operated_party_id) [color: #9ca3af]
+Ref: fin.debtor_account.party_standing_id > pc.party_standing.party_standing_id [color: #9ca3af]  // rev 19 (P&C pull): P&C has no (workspace_id, party_standing_id) key
+Ref: fin.debtor_account.(workspace_id, collection_owner_contact_id) > pc.contact.(workspace_id, contact_id) [color: #9ca3af]
+Ref: fin.debtor_tax_registration.party_identifier_id > pc.party_identifier.party_identifier_id [color: #9ca3af]  // rev 19 (P&C pull): as fin.branch; P&C has no (workspace_id, party_identifier_id) key
+Ref: fin.debtor_location.(workspace_id, business_location_id) > pc.business_location.(workspace_id, business_location_id) [color: #9ca3af]
+Ref: fin.debtor_credit_limit.(workspace_id, approved_by_contact_id) > pc.contact.(workspace_id, contact_id) [color: #9ca3af]
+Ref: fin.debtor_account_history.(workspace_id, performer_contact_id) > pc.contact.(workspace_id, contact_id) [color: #9ca3af]  // rev 4 (F2)
+Ref: fin.party_bank_account.(workspace_id, party_id) > pc.party.(workspace_id, party_id) [color: #9ca3af]  // rev 4: bank
+Ref: fin.debtor_account.(workspace_id, party_id, refund_bank_account_id) > fin.party_bank_account.(workspace_id, party_id, party_bank_account_id)  // rev 4: only a bank account of the same party
+
+// =====================================================================
+// fin · the link to the accounting engine
+// =====================================================================
+
+Table fin.outbox [headercolor: #4F46E5] {
+  event_id uuid [pk, note: 'EV-1: the idempotency key']
+  workspace_id text [not null]
+  event_type text [not null, note: 'DebtorAccountOpened · DebtorBillingLocationAdded · DebtorCreditLimitChanged …']
+  event_version integer [not null, default: 1]
+  aggregate_type text [not null, note: 'debtor_account']
+  aggregate_id uuid [not null]
+  payload jsonb [not null]
+  occurred_at timestamptz [not null]
+  published_at timestamptz [note: 'NULL = not yet sent']
+  Note: '''EXTRA, kept: the event is the only link from a slice to the accounting engine (our engine model).
+The engine logs DebtorAccountOpened as seen and posts nothing (a master, not a transaction). Written in the same transaction.'''
+}
+
+// =====================================================================
+// Decisions in this revision, and what stays open
+// =====================================================================
+// 1. Company key = pc.operated_party.operated_party_id (as the vendor side). rev 2's fin.book (book_party_id) is removed:
+//    more books per company is task S1 (gap G1). The team's idea holds: P&C's id, no legal_entity_id.
+// 2. One transaction on the last approval (Manoj's flow): no reactions, no hold stage, no handled_event / action_receipt.
+// 3. Three approval parts (the app): fin.customer_request_approval. Closes gap G9 by design, to confirm with the role owner.
+// 4. The category decides ledger, GST and TCS (as the vendor side). The app's "Edit" on those suggestion rows has no column:
+//    if the CA wants per-customer overrides, add them on fin.debtor_account. Open with the CA.
+// 5. A control account per category (gap G6) is now the category's ledger_account_code; moving an account is a dated
+//    history row (change_control_ledger) plus a transfer entry by the engine.
+// 6. P&C must seed: standing type customer, capacity customer_contact, legal forms beyond IN_PVT_LTD
+//    (partnership, LLP, HUF, trust / society, government, foreign), and confirm the party_relationship type for customer groups (gap G5).
+// 7. The app shows the LUT as one field (here lut_number + lut_valid_until) and the collection owner as text (here a contact).
+//
+// Rev 4 (6-Nov): our faults corrected (F1–F5) and the bank account added: see the header.
+// To agree with Manoj (decisions, not faults; nothing here changed until agreed):
+// 8.  Approval: three parts (here, as the app and the T12 card) or the Accounts Manager alone (his merged ER, 5-Nov). Gap G9.
+// 9.  fin.outbox: kept here (our engine model: the event is the only link); removed in his merged ER. Ask the team lead.
+// 10. posting_blocked / sales_blocked on debtor_account and legacy on gst_state_code: kept here; removed in his merged ER.
+// 11. A GSTIN with no address: here no location row until the address comes; his vendor side writes one. One rule for both.
+// 12. Names: created_by_contact_id / constitution_code (here) vs created_by / legal_form_code (vendor). One convention.
+// 13. Paper form fields (paper_form_number, handed_over_by_contact_id): here only; his vendor_request has none.
+// 14. P&C must also seed IN_UDYAM; the contact display name when the form gives no contact person (placeholder: the customer name).
+
+// #####################################################################################################################
+// REV 5 ADD-ON · T24 Sales voucher entry (raise a sales invoice) · T24 rev 2 · 16-Nov-2026 (Vijay)
+// The twin of Manoj's purchase voucher (T1), as BUILT in the engine repo (aikyat-business-engine-poc, branch
+// manoj/vendor-backend-model, commit 923409b, migrations 0004–0006). Same stages, names, history, gates and posting
+// (PostJournalEntry); sales-only parts are marked EXTRA with the reason. The app (app/sales, T24) is the field source.
+// #####################################################################################################################
+
+// =====================================================================
+// fin · the books core: Manoj's tables AS BUILT (migration 0005, 13-Nov). NOT ours: copied so the sales voucher's
+// links are drawn and checked. Changed only where a column or check says "T24 rev 2" (additive).
+// =====================================================================
+
+Table fin.branch [headercolor: #B45309] {
+  branch_id uuid [pk, default: `gen_random_uuid()`, note: 'seeded: KA-01 6b1d0a52-0001-4f0e-8a51-5c0b7a000001 · TN-01 6b1d0a52-0002-4f0e-8a51-5c0b7a000002']
+  workspace_id text [not null]
+  operated_party_id uuid [not null]
+  branch_code text [not null, note: 'KA-01 · TN-01']
+  display_name text [not null, note: 'Bengaluru plant and HQ · Hosur unit']
+  business_location_id uuid [not null, note: 'our place in P&C']
+  gst_identifier_id uuid [not null, note: 'our GSTIN in P&C (IN_GST): 29AAECA0000A1ZQ · 33AAECA0000A1Z1']
+  since date
+  until date
+  checks {
+    `btrim(branch_code) <> ''` [name: 'branch_code_not_blank']
+    `since < until` [name: 'branch_period_is_ordered']
+  }
+  Indexes {
+    (workspace_id, branch_id) [unique, name: 'branch_workspace_identity_key']
+    (workspace_id, operated_party_id, branch_code) [unique, name: 'branch_code_per_company']
+  }
+  Note: '''Manoj's (0005). Our own branches: the stub of task S3 (gap G7). Every journal line carries one.
+T24: the voucher carries the branch (our GSTIN) that issued the invoice; its journal lines carry it too.'''
+}
+
+Table fin.fiscal_year [headercolor: #B45309] {
+  fiscal_year_id uuid [pk, default: `gen_random_uuid()`]
+  workspace_id text [not null]
+  operated_party_id uuid [not null]
+  label text [not null, note: 'FY 2026-27']
+  start_date date [not null]
+  end_date date [not null]
+  is_closed boolean [not null, default: false]
+  closed_by_contact_id uuid
+  closed_at timestamptz
+  checks {
+    `is_closed = (closed_at IS NOT NULL)` [name: 'fiscal_year_closed_has_a_time']
+    `start_date < end_date` [name: 'fiscal_year_period_is_ordered']
+  }
+  Indexes {
+    (workspace_id, fiscal_year_id) [unique, name: 'fiscal_year_workspace_identity_key']
+    (workspace_id, operated_party_id, start_date) [unique, name: 'fiscal_year_start_per_company']
+  }
+  Note: '''Manoj's (0005). Period control at year level (FINANCIAL_YEAR_CLOSED). Seeded FY 2025-26 to FY 2027-28, none closed.
+Also in the migration: EXCLUDE no overlap (btree_gist). Month-level soft / hard close (the app's K7, K8) is not here: gap G27.'''
+}
+
+Table fin.document_sequence [headercolor: #B45309] {
+  workspace_id text [not null]
+  operated_party_id uuid [not null]
+  document_type text [not null, note: 'purchase_invoice (PV-0001) · T24: sales_invoice (SV-0001); one row per voucher type']
+  last_number integer [not null]
+  checks {
+    `last_number >= 0` [name: 'document_sequence_not_negative']
+  }
+  Indexes {
+    (workspace_id, operated_party_id, document_type) [pk]
+  }
+  Note: '''Manoj's (0005). The INTERNAL reference, company-wide (INSERT … ON CONFLICT DO UPDATE … RETURNING: the row lock serialises two savers).
+T24 uses it for sales_invoice.internal_ref_no (SV-nnnn). The GST invoice number is Billing's.'''
+}
+
+Table fin.journal_entry [headercolor: #B45309] {
+  journal_entry_id uuid [pk, default: `gen_random_uuid()`, note: 'JE-…']
+  workspace_id text [not null]
+  operated_party_id uuid [not null]
+  fiscal_year_id uuid [not null]
+  branch_id uuid [not null, note: 'T24: the branch (GSTIN) that issued the invoice']
+  posting_date date [not null, note: 'T24: = the invoice date']
+  voucher_type text [not null, note: 'purchase | opening | T24 rev 2: sales']
+  source_document_id uuid [note: 'T24: fin.sales_invoice.sales_invoice_id (his: fin.purchase_invoice). No FK: it points at the voucher of its voucher_type (as built)']
+  source_ref_no text [note: 'the voucher number: PV-0001 (his) · SV-0012 (T24), as his post_purchase_invoice writes internal_ref_no']
+  reverses_journal_entry_id uuid [note: 'a reversal (the exact mirror)']
+  narration text
+  posted_by_contact_id uuid [note: 'T24: the Accounts Manager who approved']
+  posted_at timestamptz [not null, default: `now()`]
+  checks {
+    `voucher_type IN ('purchase', 'opening', 'sales', 'stock_return')` [name: 'journal_entry_voucher_type_valid']
+    `reverses_journal_entry_id <> journal_entry_id` [name: 'journal_entry_does_not_reverse_itself']
+  }
+  Indexes {
+    (workspace_id, journal_entry_id) [unique, name: 'journal_entry_workspace_identity_key']
+    (workspace_id, reverses_journal_entry_id) [unique, name: 'journal_entry_reversed_once']
+    (workspace_id, voucher_type, source_document_id) [unique, name: 'journal_entry_one_forward_entry_per_document', note: 'WHERE reverses_journal_entry_id IS NULL AND source_document_id IS NOT NULL: an invoice never posts twice']
+    (workspace_id, operated_party_id, posting_date) [name: 'journal_entry_posting_date_idx']
+  }
+  Note: '''Manoj's (0005), written once (append-only trigger). T24 rev 2 changes ONE thing: voucher_type also allows 'sales'
+(credit and debit notes post as 'sales' too: their own document, so one forward entry each). Rev 18 adds 'stock_return': the
+Stock back entry of Stores' return receipt (source_document_id = inv.stock_return), when the book's setting says so
+(the CHECK is dropped and re-added; his rows are untouched; T1 is checked again).
+At commit, fin.check_journal_entry refuses an entry that breaks any of 8 rules (HINT = the code): ENTRY_NOT_BALANCED ·
+ENTRY_ACROSS_COMPANIES · ENTRY_OUTSIDE_ITS_YEAR · FINANCIAL_YEAR_CLOSED · POSTED_TO_A_GROUP · SUBLEDGER_MISMATCH ·
+ACCOUNT_NOT_ON_ITS_LEDGER · REVERSAL_NOT_A_MIRROR. The sales voucher posts through the same journal.PostJournalEntry.'''
+}
+
+Table fin.journal_line [headercolor: #B45309] {
+  journal_line_id uuid [pk, default: `gen_random_uuid()`]
+  workspace_id text [not null]
+  journal_entry_id uuid [not null]
+  line_no integer [not null]
+  ledger_account_code text [not null, note: 'always a ledger; the customer line: the account\'s own receivable ledger (107100 …)']
+  creditor_account_id uuid [note: 'set on a vendor\'s line']
+  debtor_account_id uuid [note: 'set on a customer\'s line (T24): the subledger is these lines grouped by account']
+  branch_id uuid [not null]
+  debit "numeric(18,2)" [not null, default: 0]
+  credit "numeric(18,2)" [not null, default: 0]
+  checks {
+    `(debit > 0) <> (credit > 0)` [name: 'journal_line_debit_or_credit']
+    `debit >= 0 AND credit >= 0` [name: 'journal_line_not_negative']
+    `creditor_account_id IS NULL OR debtor_account_id IS NULL` [name: 'journal_line_vendor_or_customer']
+  }
+  Indexes {
+    (workspace_id, journal_entry_id, line_no) [unique, name: 'journal_line_no_key']
+    (workspace_id, debtor_account_id) [name: 'journal_line_debtor_idx']
+    (workspace_id, creditor_account_id) [name: 'journal_line_creditor_idx']
+    (workspace_id, ledger_account_code) [name: 'journal_line_ledger_idx']
+    (workspace_id, branch_id, ledger_account_code) [name: 'journal_line_branch_ledger_idx']
+  }
+  Note: '''Manoj's (0005), as built. Rev 17's 7 trace columns (rule, version, case, role, mapping row, determined ledger,
+override reason) are removed in rev 19: the AE picks the ledger and types Dr / Cr. One line per fin.sales_invoice_line at Post. What a customer owes =
+Σ(debit − credit) of its lines (journal.debtor_balance, the twin of creditor_balance); it always adds up to the receivable ledgers.'''
+}
+
+Ref: fin.branch.(workspace_id, operated_party_id) > pc.operated_party.(workspace_id, operated_party_id) [color: #9ca3af]
+Ref: fin.branch.(workspace_id, business_location_id) > pc.business_location.(workspace_id, business_location_id) [color: #9ca3af]
+Ref: fin.branch.gst_identifier_id > pc.party_identifier.party_identifier_id [color: #9ca3af]
+Ref: fin.fiscal_year.(workspace_id, operated_party_id) > pc.operated_party.(workspace_id, operated_party_id) [color: #9ca3af]
+Ref: fin.fiscal_year.(workspace_id, closed_by_contact_id) > pc.contact.(workspace_id, contact_id) [color: #9ca3af]
+Ref: fin.document_sequence.(workspace_id, operated_party_id) > pc.operated_party.(workspace_id, operated_party_id) [color: #9ca3af]
+Ref: fin.journal_entry.(workspace_id, operated_party_id) > pc.operated_party.(workspace_id, operated_party_id) [color: #9ca3af]
+Ref: fin.journal_entry.(workspace_id, fiscal_year_id) > fin.fiscal_year.(workspace_id, fiscal_year_id)
+Ref: fin.journal_entry.(workspace_id, branch_id) > fin.branch.(workspace_id, branch_id)
+Ref: fin.journal_entry.(workspace_id, reverses_journal_entry_id) > fin.journal_entry.(workspace_id, journal_entry_id)
+Ref: fin.journal_entry.(workspace_id, posted_by_contact_id) > pc.contact.(workspace_id, contact_id) [color: #9ca3af]
+Ref: fin.journal_line.(workspace_id, journal_entry_id) > fin.journal_entry.(workspace_id, journal_entry_id)
+Ref: fin.journal_line.ledger_account_code > fin.ledger_account.account_code
+Ref: fin.journal_line.(workspace_id, debtor_account_id) > fin.debtor_account.(workspace_id, debtor_account_id)
+Ref: fin.journal_line.(workspace_id, branch_id) > fin.branch.(workspace_id, branch_id)
+// (journal_line.creditor_account_id → fin.creditor_account: Manoj's vendor table, not drawn in this customer-side file.)
+
+// =====================================================================
+// fin · T24 SALES VOUCHER (rev 14): the TWIN of Manoj's purchase voucher, as built (migration 0005).
+//   fin.purchase_invoice          ↔ fin.sales_invoice          the voucher (one per invoice booked)
+//   fin.purchase_invoice_line     ↔ fin.sales_invoice_line     the Dr / Cr lines the AE sends
+//   fin.purchase_invoice_history  ↔ fin.sales_invoice_history  one row per version (append-only)
+// Approve posts through the SHARED books: journal.post_journal_entry → fin.journal_entry + fin.journal_line.
+// As his: no GST columns (GST = lines on the output GST ledgers, found by account_type), no rule table (the rules
+// R1–R12 fill the form in code and are never stored), no balances (what a customer owes = its journal lines).
+// The backend record is "sales_invoice" as his is "purchase_invoice"; the screen and the task keep "Sales Voucher" (SV-0012).
+// It is NOT Billing's invoice: no items, HSN, IRN or e-way bill here; only what the accounting entry needs.
+// =====================================================================
+
+Table fin.sales_invoice [headercolor: #15803D] {
+  sales_invoice_id uuid [pk, default: `gen_random_uuid()`]
+  workspace_id text [not null]
+  operated_party_id uuid [not null, note: 'our company']
+  branch_id uuid [not null, note: 'our branch (GSTIN) that issued the invoice: KA-01. Its journal lines carry it']
+  debtor_account_id uuid [note: 'the customer (T12). NULL only for a B2C sale paid at once (cash / UPI, the CA\'s A3): there is no customer line']
+  internal_ref_no text [not null, note: 'SV-0012: fin.document_sequence \'sales_invoice\' (his PV-0001). An amendment: SV-0012-1']
+  amends_sales_invoice_id uuid [note: 'the posted voucher this one corrects (his amends_purchase_invoice_id)']
+  original_sales_invoice_id uuid [not null, note: 'the first voucher of the chain (itself when revision 0)']
+  revision_no integer [not null, default: 0, note: '0 = the first; 1, 2 … = amendments']
+  posting_date date [not null, note: 'the date the entry posts on (normally the invoice date)']
+  invoice_no text [not null, note: 'Billing\'s invoice number KA/INV/2627/0143 (his supplier_invoice_no)']
+  invoice_key text [not null, note: 'GENERATED: upper(invoice_no) without spaces (his supplier_invoice_key): the never-twice key']
+  invoice_date date [not null, note: '07-Oct-2026']
+  due_date date [not null, note: 'invoice date + the customer\'s credit days (30): 06-Nov-2026. Paid at once: the invoice date']
+  invoice_financial_year integer [not null, note: 'GENERATED: the April year of invoice_date (2026)']
+  narration text [note: 'Being goods sold to Sri Lakshmi Distributors: copied to the journal entry']
+  document_type text [not null, default: 'invoice', note: 'rev 18 (T25, T26): invoice | credit_note | debit_note. ONE family: a note is a sales document, booked the same way (G42)']
+  against_sales_invoice_id uuid [note: 'rev 18: the invoice a note corrects (GST s.34: the note names it): KA/INV/2627/0143. NULL on an invoice. Trigger: a posted invoice of the same customer and GSTIN']
+  note_reason text [note: 'rev 18: credit note: return | scheme_discount (agreed before supply: GST reduced) | price_correction | goodwill (no scheme: no GST, s.15(3)) · debit note: price_increase | additional_charge (late freight)']
+  scheme_reference text [note: 'rev 18: SCH-26-Q2: the pre-agreed scheme that lets a discount reduce GST (s.15(3)(b)); only and always on a scheme_discount (C-19)']
+  stock_return_id uuid [note: 'rev 18: a return note names Stores\' return receipt (D-05): no receipt, no return note (C-17, "waiting for return receipt")']
+  return_stock_posting text [note: 'rev 18: stores_receipt | with_credit_note: the book\'s setting on the note date, stamped as used (who posts the stock back). Only on a return']
+  inventory_mode text [note: 'rev 16: perpetual | periodic, the book\'s setting in force on the invoice date (fin.book_setting), stamped as used. Periodic: no cost lines (T11 posts the month\'s cost). NULL: no goods (services only)']
+  costing_method text [note: 'rev 15: fifo | weighted_average, the company\'s method when the cost lines were made (the "why" of their amounts). NULL: no goods (services only), or periodic (rev 16)']
+  stage text [not null, note: 'submitted | posted | rejected | draft (sent back) | amended']
+  version_number integer [not null, default: 1]
+  submitted_by_contact_id uuid [not null, note: 'the maker: Teja (AE)']
+  submitted_at timestamptz [not null]
+  decided_by_contact_id uuid [note: 'the checker: Rajan (Accounts Manager); never the maker']
+  decided_at timestamptz
+  decision_reason text [note: 'why rejected or sent back']
+  journal_entry_id uuid [note: 'the posted entry (JE-233)']
+  recorded_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+  checks {
+    `btrim(invoice_no) <> ''` [name: 'sales_invoice_invoice_no_not_blank']
+    `stage IN ('draft', 'submitted', 'posted', 'rejected', 'amended')` [name: 'sales_invoice_stage_valid']
+    `stage NOT IN ('posted', 'amended') OR journal_entry_id IS NOT NULL` [name: 'sales_invoice_posted_has_journal']
+    `stage NOT IN ('posted', 'amended', 'rejected') OR (decided_by_contact_id IS NOT NULL AND decided_at IS NOT NULL)` [name: 'sales_invoice_decided_has_decider']
+    `(revision_no = 0) = (amends_sales_invoice_id IS NULL)` [name: 'sales_invoice_revision_matches_amends']
+    `decided_by_contact_id IS NULL OR decided_by_contact_id <> submitted_by_contact_id` [name: 'sales_invoice_maker_may_not_decide']
+    `due_date >= invoice_date` [name: 'sales_invoice_due_after_invoice']
+    `revision_no > 0 OR original_sales_invoice_id = sales_invoice_id` [name: 'sales_invoice_original_is_itself']
+    `costing_method IN ('fifo', 'weighted_average')` [name: 'sales_invoice_costing_method_valid']
+    `inventory_mode IN ('perpetual', 'periodic')` [name: 'sales_invoice_inventory_mode_valid']
+    `(inventory_mode IS NOT DISTINCT FROM 'perpetual') = (costing_method IS NOT NULL)` [name: 'sales_invoice_method_only_when_perpetual']
+    `document_type IN ('invoice', 'credit_note', 'debit_note')` [name: 'sales_invoice_document_type_valid']
+    `(document_type = 'invoice') = (against_sales_invoice_id IS NULL)` [name: 'sales_invoice_note_names_its_invoice']
+    `against_sales_invoice_id <> sales_invoice_id` [name: 'sales_invoice_note_not_against_itself']
+    `(document_type = 'invoice') = (note_reason IS NULL)` [name: 'sales_invoice_note_has_a_reason']
+    `document_type <> 'credit_note' OR note_reason IN ('return', 'scheme_discount', 'price_correction', 'goodwill')` [name: 'sales_invoice_credit_note_reason_valid']
+    `document_type <> 'debit_note' OR note_reason IN ('price_increase', 'additional_charge')` [name: 'sales_invoice_debit_note_reason_valid']
+    `(note_reason IS NOT DISTINCT FROM 'scheme_discount') = (scheme_reference IS NOT NULL)` [name: 'sales_invoice_scheme_needs_reference']
+    `(note_reason IS NOT DISTINCT FROM 'return') = (stock_return_id IS NOT NULL)` [name: 'sales_invoice_return_needs_receipt']
+    `(note_reason IS NOT DISTINCT FROM 'return') = (return_stock_posting IS NOT NULL)` [name: 'sales_invoice_return_has_stock_posting']
+    `return_stock_posting IN ('stores_receipt', 'with_credit_note')` [name: 'sales_invoice_return_stock_posting_valid']
+  }
+  Indexes {
+    (workspace_id, sales_invoice_id) [unique, name: 'sales_invoice_workspace_identity_key']
+    (workspace_id, operated_party_id, internal_ref_no) [unique, name: 'sales_invoice_internal_ref_no_key']
+    (workspace_id, amends_sales_invoice_id) [unique, name: 'sales_invoice_one_open_amendment', note: 'WHERE stage IN (\'draft\', \'submitted\'): one correction at a time']
+    (workspace_id, stage) [name: 'sales_invoice_stage_idx', note: 'the lists: to decide (submitted), sent back (draft), posted']
+    (workspace_id, debtor_account_id) [name: 'sales_invoice_debtor_idx', note: 'a customer\'s vouchers']
+  }
+  Note: '''T24: the twin of fin.purchase_invoice. One row per Billing invoice the AE books; created at Submit (as his).
+FLOW: Submit (AE) → submitted ─Decide (Accounts Manager, not the maker)→ approve: every gate again + PostJournalEntry in one
+transaction → posted · reject → rejected · send_back → draft → Submit again. An amendment (a posted voucher corrected) is a new
+row with amends_ / revision_no; its approval reverses the old entry and posts the new one; the old row becomes amended.
+NEVER TWICE (by hand in the migration, as his purchase_invoice_never_twice): EXCLUDE USING gist (workspace_id WITH =,
+branch_id WITH =, invoice_key WITH =, invoice_financial_year WITH =, original_sales_invoice_id WITH <>)
+WHERE (stage NOT IN ('rejected', 'amended')): Billing\'s invoice number is booked once per GSTIN and year.
+GATES at Submit and again at Approve (his + the sales ones): MISSING_REQUIRED_DETAILS · BRANCH_NOT_VALID · LEDGER_OR_CUSTOMER ·
+AMOUNT_NOT_VALID · LEDGER_NOT_POSTABLE · CUSTOMER_NOT_FOUND · DEBTOR_ACCOUNT_CLOSED · CUSTOMER_LINE_ON_CREDIT · NO_CUSTOMER_LINE
+(unless paid at once) · MANY_CUSTOMERS · DUPLICATE_INVOICE · GST_HEAD_MISMATCH (same state → CGST + SGST; other state → IGST) ·
+DEBITS_CREDITS_DIFFER · NOT_AS_INVOICED (the customer, GST and total lines must equal Billing\'s invoice) · rev 15: NO_STOCK_RECORD ·
+STOCK_SHORT · COST_NOT_AS_INVENTORY (the cost lines = the lots by costing_method; FIFO names its lot, weighted average none) ·
+STOCK_LINE_NEEDS_ITEM (a stock ledger line names its item) · rev 16: SETTING_MISSING (no inventory_mode / costing_method in force
+on the invoice date: the exception queue, never a guess) · COST_LINES_WHEN_PERIODIC · rev 18 (notes): NOTE_AGAINST_A_POSTED_INVOICE ·
+NOTE_SAME_CUSTOMER_AND_GSTIN · WAITING_FOR_RETURN_RECEIPT (C-17) · SCHEME_REFERENCE_NEEDED (C-19) · NOTE_TIME_LIMIT (a GST credit
+note by 30 November after the invoice's year: warn within 60 days, stop after) · (rev 17's RULE_NOT_IN_FORCE · ACCOUNT_NOT_DETERMINED ·
+ACCOUNT_AMBIGUOUS · OVERRIDE_NEEDS_REASON · MAPPING_CHANGED: removed in rev 19, no posting rules or mapping) · AMEND_NOT_POSTED ·
+AMENDMENT_PENDING · FINANCIAL_YEAR_CLOSED · MAKER_MAY_NOT_DECIDE · NO_REASON_GIVEN.
+DIFFERENCES FROM HIS (deliberate): no source_extraction_id (no PDF: Billing hands the invoice over, G37); debtor_account_id may
+be NULL (a B2C sale paid at once, his vendor is always there); the never-twice key is per branch, not per party (the number is
+ours, unique per GSTIN per year).'''
+}
+
+Table fin.sales_invoice_line [headercolor: #15803D] {
+  sales_invoice_line_id uuid [pk, default: `gen_random_uuid()`]
+  workspace_id text [not null]
+  sales_invoice_id uuid [not null]
+  line_no integer [not null, note: '1, 2, 3 … (Screen: #)']
+  side text [not null, note: 'Dr | Cr']
+  ledger_account_code text [note: 'a ledger line: 401010 Sale of Products · 206011 Output CGST … (rev 19: the AE picks it; rev 17\'s mapping removed)']
+  debtor_account_id uuid [note: 'the customer line (instead of a ledger): posts to the customer account\'s own receivable ledger']
+  inventory_item_code text [note: 'rev 15 (his purchase line has it): the item whose cost leaves stock on this line: FG-101. Set only on a Cr stock line (106020)']
+  quantity "numeric(18,3)" [note: 'rev 15: the quantity that leaves stock: 300 (cartons). With the item, never without']
+  stock_lot_id uuid [note: 'rev 15: FIFO: the lot it came from (G-2604). NULL under weighted average (all lots, at the average)']
+  amount "numeric(18,2)" [not null, note: '7,48,125.00']
+  checks {
+    `side IN ('Dr', 'Cr')` [name: 'sales_invoice_line_side_valid']
+    `(ledger_account_code IS NULL) <> (debtor_account_id IS NULL)` [name: 'sales_invoice_line_ledger_or_customer']
+    `amount > 0` [name: 'sales_invoice_line_amount_positive']
+    `(inventory_item_code IS NULL) = (quantity IS NULL)` [name: 'sales_invoice_line_item_has_quantity']
+    `quantity IS NULL OR quantity > 0` [name: 'sales_invoice_line_quantity_positive']
+    `stock_lot_id IS NULL OR inventory_item_code IS NOT NULL` [name: 'sales_invoice_line_lot_needs_item']
+    `inventory_item_code IS NULL OR ledger_account_code IS NOT NULL` [name: 'sales_invoice_line_item_on_a_ledger_line']
+  }
+  Indexes {
+    (workspace_id, sales_invoice_id, line_no) [unique, name: 'sales_invoice_line_no_key']
+  }
+  Note: '''T24: the twin of fin.purchase_invoice_line: side, a ledger OR the customer, amount. Replaced whole on each Submit.
+Rev 19: rev 17's 7 trace columns (rule, role, mapping row …) and their CHECKs are removed: the AE picks each ledger.
+At Post: one journal_line per row, same order; the customer line goes to its account\'s ledger (107100) naming the account.
+His vendor line must be Cr; our customer line must be Dr (a sale debits the customer). Rev 18: the SIDE rules depend on the
+document (a CHECK cannot read the header), so they moved to the trigger sales_invoice_line_side (by hand): on an invoice or a
+debit note the customer line is Dr and a stock line Cr; on a credit note the customer line is Cr and a stock line (the goods
+back) Dr. Rev 14's CHECKs sales_invoice_line_customer_is_debit and _item_on_a_stock_credit are replaced by it (+ the CHECK
+sales_invoice_line_item_on_a_ledger_line: an item only on a ledger line).
+Rev 15 (R13): the cost lines: Dr 501040 Cost of Goods Sold (the total) · Cr 106020 Finished Goods per lot (FIFO) or per item
+(weighted average), each naming its item and quantity (and its lot under FIFO). B4-01, FIFO: 300 FG-101 from G-2604 at ₹540 +
+300 from G-2608 at ₹560 + 300 FG-102 from C-2607 at ₹760 = ₹5,58,000.00 (lot costs illustrative). The item has no foreign key:
+the item master is in code until T8 (G20).'''
+}
+
+Table fin.sales_invoice_history [headercolor: #15803D] {
+  history_id uuid [pk, default: `gen_random_uuid()`]
+  workspace_id text [not null]
+  sales_invoice_id uuid [not null]
+  version_number integer [not null]
+  operation text [not null, note: 'submit | decide | amended']
+  row_snapshot jsonb [not null, note: 'the voucher row as it then stood']
+  performer_contact_id uuid [note: 'who did it (Teja, Rajan)']
+  acting_on_event_id uuid [note: 'set when an event did it, not a person']
+  reason text [note: 'the decision reason']
+  recorded_at timestamptz [not null, default: `now()`]
+  checks {
+    `operation IN ('submit', 'decide', 'amended')` [name: 'sales_invoice_history_operation_valid']
+    `performer_contact_id IS NOT NULL OR acting_on_event_id IS NOT NULL` [name: 'sales_invoice_history_has_an_actor']
+  }
+  Indexes {
+    (workspace_id, sales_invoice_id, version_number) [unique, name: 'sales_invoice_history_one_per_version']
+  }
+  Note: 'T24: the twin of fin.purchase_invoice_history. One row per version, append-only (trigger). Screen: Approval & history.'
+}
+
+Ref: fin.sales_invoice.(workspace_id, operated_party_id) > pc.operated_party.(workspace_id, operated_party_id) [color: #9ca3af]
+Ref: fin.sales_invoice.(workspace_id, branch_id) > fin.branch.(workspace_id, branch_id)
+Ref: fin.sales_invoice.(workspace_id, debtor_account_id) > fin.debtor_account.(workspace_id, debtor_account_id)
+Ref: fin.sales_invoice.(workspace_id, amends_sales_invoice_id) > fin.sales_invoice.(workspace_id, sales_invoice_id)
+Ref: fin.sales_invoice.(workspace_id, original_sales_invoice_id) > fin.sales_invoice.(workspace_id, sales_invoice_id)
+Ref: fin.sales_invoice.(workspace_id, submitted_by_contact_id) > pc.contact.(workspace_id, contact_id) [color: #9ca3af]
+Ref: fin.sales_invoice.(workspace_id, decided_by_contact_id) > pc.contact.(workspace_id, contact_id) [color: #9ca3af]
+Ref: fin.sales_invoice.(workspace_id, journal_entry_id) > fin.journal_entry.(workspace_id, journal_entry_id)
+Ref: fin.sales_invoice.(workspace_id, against_sales_invoice_id) > fin.sales_invoice.(workspace_id, sales_invoice_id)  // rev 18: the invoice a note corrects
+Ref: fin.sales_invoice.(workspace_id, stock_return_id) > inv.stock_return.(workspace_id, stock_return_id)  // rev 18: the return receipt a return note names
+Ref: fin.sales_invoice_line.(workspace_id, sales_invoice_id) > fin.sales_invoice.(workspace_id, sales_invoice_id) [delete: cascade]
+Ref: fin.sales_invoice_line.(workspace_id, debtor_account_id) > fin.debtor_account.(workspace_id, debtor_account_id)
+Ref: fin.sales_invoice_line.ledger_account_code > fin.ledger_account.account_code
+Ref: fin.sales_invoice_line.(workspace_id, stock_lot_id) > inv.stock_lot.(workspace_id, stock_lot_id)  // rev 15
+Ref: fin.sales_invoice_history.(workspace_id, sales_invoice_id) > fin.sales_invoice.(workspace_id, sales_invoice_id)
+Ref: fin.sales_invoice_history.(workspace_id, performer_contact_id) > pc.contact.(workspace_id, contact_id) [color: #9ca3af]
+
+// =====================================================================
+// T24 · decisions, the hand-over to the engine repo, and what stays open (rev 14)
+// =====================================================================
+// D1  The AE books the accounting voucher; Billing raises the invoice (Vijay, 18-Nov). Billing's invoice tables are Billing's (G37).
+// D2  Manoj's model, mirrored (Vijay, 18-Nov, rev 14): one voucher table + its lines + its history per voucher type; ONE shared
+//     book (fin.journal_entry / fin.journal_line). Rev 13's common fin.voucher (+ voucher_gst, voucher_line, voucher_history,
+//     posting_rule) is withdrawn; G38 is closed by following his design.
+// D3  Never booked twice: the EXCLUDE above (Billing's invoice number per GSTIN per year) + journal_entry_one_forward_entry_per_document.
+// D4  The ledgers are suggested by the rules R1–R12 in code (as his R1–R6), the AE may pick others; nothing about the suggestion
+//     is stored (as his). The Accounts Manager sees the rule's suggestion recomputed beside the lines (the app's "Rule · why").
+// D5  Stages as his: submitted → posted | rejected | draft (sent back) → submitted; posted → amended (by an approved amendment).
+// D6  Approve = every gate again, then PostJournalEntry in one transaction. The customer line posts to its account's ledger
+//     naming the account (no control ledger); a picked other receivable ledger is G36.
+// D7  No stored balances: what a customer owes = Σ(debit − credit) of its journal lines; the due date is on the voucher.
+// D8  Return to Billing (the app's button) writes no row here: it is a message back to Billing (G37), whose invoice it is.
+//
+// D9  Rev 15 (Vijay, 20-Nov): the cost of goods sold comes from inventory, on the same voucher and entry (rule R13). The method
+//     (FIFO | weighted average) is a company setting (G3); the voucher keeps the one used (costing_method). LIFO: not allowed.
+//     Stock goes down at Approve, in the same transaction as PostJournalEntry. Σ value of the lots = the 106020 balance (T9).
+//
+// HAND-OVER: what migration 0007 (after his 0006) must do, in order:
+//   1  fin.sales_invoice (with the 2 GENERATED columns), fin.sales_invoice_line, fin.sales_invoice_history: CHECKs and indexes
+//      above; the never-twice EXCLUDE and the partial index by hand (as his 0005).
+//   2  ALTER fin.journal_entry: voucher_type CHECK + 'sales'. ALTER fin.ledger_account: account types output_cgst, output_sgst,
+//      output_igst, tcs_payable (round_off is his, 0006).
+//   3  Seeds: the sales and output GST ledgers (401010–401030 CA ✓; 206011–206014, 108030, 109040, 110030, 206040, 401050, 401070
+//      proposed, G18) · 107020–107130 receivable ledgers and each debtor category on its own (his seed points all 16 at 107010, G28).
+//   4  Triggers as his: clocks on fin.sales_invoice; append-only on fin.sales_invoice_history; pc.isolate_by_workspace on all 3.
+//   5  Code: capabilities/finance/sales_invoice.py (submit, decide: his purchase_invoice.py, customer side) on journal.post_journal_entry,
+//      + journal.debtor_balance (the twin of creditor_balance); the rules R1–R12 propose the lines (his supplier_invoice.propose).
+//   6  Rev 15: schema inv + inv.stock_lot (a stub until the inventory module, T8 / S4); seed 501040 Cost of Goods Sold (proposed)
+//      and 106020 Finished Goods (account_type stock); R13 reads the lots by the method; Approve lowers quantity_left (and, under
+//      weighted average, rewrites unit_cost to value left ÷ quantity left) in the posting transaction.
+// TO AGREE WITH MANOJ (G28): his placeholder codes clash with the CA's chart (Indian GAAP sheet): 2010nn payables (CA 201010 =
+//   Term Loans; CA payables are 205010–205180) · 103010/103020 stock (CA = Goodwill / Computer Software; CA stock 106010–106030) ·
+//   108010–108030 Input GST (CA = Cash in Hand / Bank; CA GST input 109030) · 203010 TDS Payable (CA = Provision for Gratuity) ·
+//   501010–501030 expenses (CA = Raw Material Consumed / Purchase – Traded Goods / Change in Inventory). One chart: the CA's.
+
+// =====================================================================
+// Rev 15 · the inventory the cost comes from (a ROUGH STUB: not accounting; the inventory module owns it, T8 / S4, G3)
+// =====================================================================
+
+Table inv.stock_lot [headercolor: #7C3AED] {
+  stock_lot_id uuid [pk, default: `gen_random_uuid()`]
+  workspace_id text [not null]
+  branch_id uuid [not null, note: 'the branch holding it: KA-01']
+  godown_code text [not null, note: 'KA-FG (finished goods)']
+  item_code text [not null, note: 'FG-101 Glucose biscuit (the item master is in code until T8, G20)']
+  lot_no text [not null, note: 'the batch: G-2604']
+  received_on date [not null, note: 'FIFO order: the oldest goes out first. 14-Apr-2026 (illustrative)']
+  quantity_received "numeric(18,3)" [not null, note: '300']
+  quantity_left "numeric(18,3)" [not null, note: '300 → 0 after B4-01 (FIFO)']
+  unit_cost "numeric(18,4)" [not null, note: '₹540.0000 (illustrative). Weighted average: rewritten to the average after each issue']
+  recorded_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+  checks {
+    `quantity_received > 0` [name: 'stock_lot_quantity_received_positive']
+    `quantity_left >= 0 AND quantity_left <= quantity_received` [name: 'stock_lot_quantity_left_in_range']
+    `unit_cost >= 0` [name: 'stock_lot_unit_cost_not_negative']
+  }
+  Indexes {
+    (workspace_id, stock_lot_id) [unique, name: 'stock_lot_workspace_identity_key']
+    (workspace_id, branch_id, godown_code, item_code, lot_no) [unique, name: 'stock_lot_lot_key']
+    (workspace_id, branch_id, item_code, received_on) [name: 'stock_lot_fifo_idx', note: 'FIFO: the oldest lot with stock left first']
+  }
+  Note: '''Rev 15: one row per lot received. Where the cost of goods sold comes from: FIFO takes the oldest lots, each at its own
+unit_cost; weighted average takes Σ(quantity_left × unit_cost) ÷ Σ quantity_left. A ROUGH STUB for the demo: the inventory
+module (receipts, issues, batches, its own history) replaces it (T8 / S4, G3). Σ(quantity_left × unit_cost) = the balance of
+106020 Finished Goods (the T9 reconciliation).'''
+}
+
+Ref: inv.stock_lot.(workspace_id, branch_id) > fin.branch.(workspace_id, branch_id)
+
+Table inv.stock_return [headercolor: #7C3AED] {
+  stock_return_id uuid [pk, default: `gen_random_uuid()`]
+  workspace_id text [not null]
+  return_no text [not null, note: 'SRR-0001: Stores\' Sales Return Receipt (scenario D-05)']
+  branch_id uuid [not null, note: 'the branch that took the goods back: KA-01']
+  received_on date [not null, note: '20-Oct-2026']
+  debtor_account_id uuid [not null, note: 'the customer who returned them: Sri Lakshmi (C-01)']
+  against_sales_invoice_id uuid [not null, note: 'the invoice they were sold on: KA/INV/2627/0143']
+  item_code text [not null, note: 'FG-101 Glucose biscuit']
+  from_stock_lot_id uuid [not null, note: 'the batch they left from: G-2608 (Stores matches the DC and the batch)']
+  quantity "numeric(18,3)" [not null, note: '40 cartons']
+  condition text [not null, note: 'saleable | damaged (damaged: held in quarantine, KA-QC)']
+  to_stock_lot_id uuid [not null, note: 'where they are now: a lot in KA-QC (damaged) or the batch they left from (saleable)']
+  unit_cost "numeric(18,4)" [not null, note: '₹560: the cost they LEFT at (the invoice\'s cost line for that batch), never the selling price']
+  journal_entry_id uuid [note: 'the Stock back entry (Dr 106020 · Cr 501040), when the book\'s setting is stores_receipt; NULL: the credit note posts it']
+  recorded_by_contact_id uuid [not null, note: 'Latha (Stores Officer)']
+  recorded_at timestamptz [not null, default: `now()`]
+  checks {
+    `quantity > 0` [name: 'stock_return_quantity_positive']
+    `condition IN ('saleable', 'damaged')` [name: 'stock_return_condition_valid']
+    `unit_cost >= 0` [name: 'stock_return_unit_cost_not_negative']
+  }
+  Indexes {
+    (workspace_id, stock_return_id) [unique, name: 'stock_return_workspace_identity_key']
+    (workspace_id, branch_id, return_no) [unique, name: 'stock_return_no_key']
+    (workspace_id, against_sales_invoice_id) [name: 'stock_return_invoice_idx', note: 'what came back on an invoice']
+  }
+  Note: '''Rev 18 (T25): Stores\' Sales Return Receipt (scenario D-05), a STUB like inv.stock_lot: the inventory module owns it (G3).
+The credit note for a return waits for it (C-17) and reads from it the quantity and the cost the goods left at.
+BY HAND (out.sql): trigger stock_return_not_more_than_sold (Part C: never more than the invoice took from that batch, all
+receipts of that invoice and batch together; under weighted average, the item\'s quantity on the invoice).
+Who posts the stock back is the book\'s setting return_stock_posting: stores_receipt → this receipt posts the Stock back entry
+(journal_entry_id, voucher_type stock_return, rule SALES_RETURN_RECEIPT v1, as the CA\'s E1) · with_credit_note → the note does.'''
+}
+
+Ref: inv.stock_return.(workspace_id, branch_id) > fin.branch.(workspace_id, branch_id)
+Ref: inv.stock_return.(workspace_id, debtor_account_id) > fin.debtor_account.(workspace_id, debtor_account_id)
+Ref: inv.stock_return.(workspace_id, against_sales_invoice_id) > fin.sales_invoice.(workspace_id, sales_invoice_id)
+Ref: inv.stock_return.(workspace_id, from_stock_lot_id) > inv.stock_lot.(workspace_id, stock_lot_id)
+Ref: inv.stock_return.(workspace_id, to_stock_lot_id) > inv.stock_lot.(workspace_id, stock_lot_id)
+Ref: inv.stock_return.(workspace_id, journal_entry_id) > fin.journal_entry.(workspace_id, journal_entry_id)
+Ref: inv.stock_return.(workspace_id, recorded_by_contact_id) > pc.contact.(workspace_id, contact_id) [color: #9ca3af]
+
+// =====================================================================
+// S1 part 1 · Set up the books (rev 16): the book and its dated settings. Only what T24 needs; each later task adds its part.
+// =====================================================================
+
+Table fin.book [headercolor: #1D4ED8] {
+  book_id uuid [pk, default: `gen_random_uuid()`]
+  workspace_id text [not null]
+  operated_party_id uuid [not null, note: 'the company whose book it is: Aikyat Biscuits (P&C\'s "the company we run")']
+  book_code text [not null, note: 'PRIMARY']
+  display_name text [not null, note: 'Aikyat Biscuits · primary book']
+  is_primary boolean [not null, note: 'the statutory book; one per company. A secondary book (e.g. IFRS) comes with its task (G1)']
+  recorded_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+  checks {
+    `btrim(book_code) <> ''` [name: 'book_code_not_blank']
+  }
+  Indexes {
+    (workspace_id, book_id) [unique, name: 'book_workspace_identity_key']
+    (workspace_id, operated_party_id, book_code) [unique, name: 'book_code_per_company']
+    (workspace_id, operated_party_id) [unique, name: 'book_one_primary_per_company', note: 'WHERE is_primary: one primary book per company']
+  }
+  Note: '''S1 part 1 (rev 16): a STUB. The book a company keeps; its settings hang here, so a second book (G1) never moves them.
+Columns come with the task that needs them, written in the engine history: base_currency (T23), framework Ind AS / AS / IFRS
+(a 2nd book, G4), books_from and go_live (G2). The journal still keys entries to the company: journal_entry.book_id is G39.'''
+}
+
+Table fin.setting_definition [headercolor: #1D4ED8] {
+  setting_code text [pk, note: 'inventory_mode · costing_method']
+  display_name text [not null, note: 'Inventory accounting · Costing method']
+  allowed_values "text[]" [not null, note: '{perpetual,periodic} · {fifo,weighted_average} (LIFO not allowed: Ind AS 2)']
+  owner_task text [not null, note: 'the task that added it: S1 part 1 (for T24); later S4 owns both']
+  read_by text [not null, note: 'T24 rule R13, T11 · T24 rule R13, T9']
+  checks {
+    `cardinality(allowed_values) > 0` [name: 'setting_definition_has_values']
+  }
+  Note: '''S1 part 1 (rev 16): the catalogue of settings a book can have. A NEW SETTING IS A ROW, NOT A COLUMN: the task that needs
+it adds its row (fx_rate_source T23, aato_band G17, period_close_level G27 …), so nothing built is migrated. Shared reference data,
+like fin.gst_state_code. Seeded with 2 rows (test: t24_schema_test.sql).'''
+}
+
+Table fin.book_setting [headercolor: #1D4ED8] {
+  book_setting_id uuid [pk, default: `gen_random_uuid()`]
+  workspace_id text [not null]
+  book_id uuid [not null]
+  setting_code text [not null]
+  setting_value text [not null, note: 'one of the definition\'s allowed_values (trigger, by hand): perpetual · fifo']
+  effective_from date [not null, note: '01-Apr-2026 (illustrative: the CA decides, G3)']
+  effective_until date [note: 'NULL = in force. A change closes this row and adds a new one: never edited']
+  reason text [note: 'why the setting changed (Ind AS 8: a change of accounting policy is disclosed)']
+  approved_by_contact_id uuid [not null, note: 'the Accounts Manager (Rajan)']
+  approved_at timestamptz [not null]
+  recorded_at timestamptz [not null, default: `now()`]
+  checks {
+    `btrim(setting_value) <> ''` [name: 'book_setting_value_not_blank']
+    `effective_until IS NULL OR effective_from < effective_until` [name: 'book_setting_period_is_ordered']
+  }
+  Indexes {
+    (workspace_id, book_setting_id) [unique, name: 'book_setting_workspace_identity_key']
+    (workspace_id, book_id, setting_code, effective_from) [name: 'book_setting_lookup_idx', note: 'the setting in force on a date']
+  }
+  Note: '''S1 part 1 (rev 16): a book\'s value of each setting, DATED. The rule reads the row in force on the invoice date and the
+voucher stamps what it used, so an old voucher replays under its old setting (CLAUDE.md §3: rules versioned with dates).
+BY HAND (out.sql): book_setting_no_overlap EXCLUDE (one value per book and setting on any day); trigger
+book_setting_value_allowed (the value is in setting_definition.allowed_values).
+Aikyat today (illustrative until the CA answers G3): inventory_mode = perpetual, costing_method = fifo, from 01-Apr-2026.'''
+}
+
+Ref: fin.book.(workspace_id, operated_party_id) > pc.operated_party.(workspace_id, operated_party_id) [color: #9ca3af]
+Ref: fin.book_setting.(workspace_id, book_id) > fin.book.(workspace_id, book_id)
+Ref: fin.book_setting.setting_code > fin.setting_definition.setting_code
+Ref: fin.book_setting.(workspace_id, approved_by_contact_id) > pc.contact.(workspace_id, contact_id) [color: #9ca3af]
+
+// =====================================================================
+// The diagram's groups
+// =====================================================================
+
+TableGroup "1 · P&C Business Core: who the party is (read only)" [color: #0F766E] {
+  pc.operated_party
+  pc.private_anchor
+  pc.party
+  pc.party_trade_name
+  pc.party_identifier
+  pc.business_location
+  pc.party_standing
+  pc.contact
+  pc.contact_party_association
+  pc.contact_point
+  pc.record_history
+}
+
+TableGroup "2 · T12 Create a customer: the account with us" [color: #4F46E5] {
+  fin.ledger_account
+  fin.debtor_category
+  fin.gst_state_code
+  fin.customer_request
+  fin.customer_request_approval
+  fin.customer_request_history
+  fin.debtor_account
+  fin.debtor_tax_registration
+  fin.debtor_location
+  fin.debtor_credit_limit
+  fin.party_bank_account
+  fin.debtor_account_history
+  fin.outbox
+}
+
+TableGroup "3 · Books core (Manoj, built): branches, years, numbers, the journal" [color: #B45309] {
+  fin.branch
+  fin.fiscal_year
+  fin.document_sequence
+  fin.journal_entry
+  fin.journal_line
+}
+
+TableGroup "4 · T24 Sales voucher + T25 credit note + T26 debit note: one sales document family" [color: #15803D] {
+  fin.sales_invoice
+  fin.sales_invoice_line
+  fin.sales_invoice_history
+}
+
+TableGroup "5 · Inventory (rev 15, a stub): where the cost of goods sold comes from" [color: #7C3AED] {
+  inv.stock_lot
+  inv.stock_return
+}
+
+TableGroup "0 · S1 part 1 Set up the books (rev 16): the book and its dated settings" [color: #1D4ED8] {
+  fin.book
+  fin.setting_definition
+  fin.book_setting
+}

@@ -1,0 +1,42 @@
+{
+  "event": "AE-EV-104",
+  "name": "Professional tax payment (Karnataka)",
+  "date": "2026-11-05",
+  "voucher_type": "Payment",
+  "narration": "AE-EV-104 Professional tax payment (Karnataka)",
+  "balanced": true,
+  "totals": {
+    "debit": 9600.0,
+    "credit": 9600.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Professional Tax Payable",
+      "group": "Current Liabilities",
+      "check": true
+    },
+    {
+      "name": "HDFC Bank Current",
+      "group": "Bank Accounts",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Professional Tax Payable",
+      "group": "Current Liabilities",
+      "check": true,
+      "amount": 9600.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "HDFC Bank Current",
+      "group": "Bank Accounts",
+      "check": true,
+      "amount": 9600.0
+    }
+  ],
+  "assumptions": []
+}

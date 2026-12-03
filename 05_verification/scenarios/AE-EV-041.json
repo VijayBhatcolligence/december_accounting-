@@ -1,0 +1,42 @@
+{
+  "event": "AE-EV-041",
+  "name": "Mobile phone reimbursement paid through payroll",
+  "date": "2026-11-05",
+  "voucher_type": "Journal",
+  "narration": "AE-EV-041 Mobile phone reimbursement paid through payroll",
+  "balanced": true,
+  "totals": {
+    "debit": 1500.0,
+    "credit": 1500.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Telephone & Internet",
+      "group": "Indirect Expenses",
+      "check": true
+    },
+    {
+      "name": "Salary Payable",
+      "group": "Current Liabilities",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Telephone & Internet",
+      "group": "Indirect Expenses",
+      "check": true,
+      "amount": 1500.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Salary Payable",
+      "group": "Current Liabilities",
+      "check": true,
+      "amount": 1500.0
+    }
+  ],
+  "assumptions": []
+}

@@ -1,0 +1,44 @@
+{
+  "event": "AE-EV-006",
+  "name": "Export sale under LUT (zero-rated) [Conditional - exporters only]",
+  "date": "2026-11-05",
+  "voucher_type": "Journal",
+  "narration": "AE-EV-006 Export sale under LUT (zero-rated) [Conditional - exporters only]",
+  "balanced": true,
+  "totals": {
+    "debit": 835000.0,
+    "credit": 835000.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "ABC Inc. USA (Customer - USD)",
+      "group": "Indirect Expenses",
+      "check": true
+    },
+    {
+      "name": "Sales - Export",
+      "group": "Sales Accounts",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "ABC Inc. USA (Customer - USD)",
+      "group": "Indirect Expenses",
+      "check": true,
+      "amount": 835000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Sales - Export",
+      "group": "Sales Accounts",
+      "check": true,
+      "amount": 835000.0
+    }
+  ],
+  "assumptions": [
+    "Rate of Rs 83.50/USD assumed for illustration"
+  ]
+}

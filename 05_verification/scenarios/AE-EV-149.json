@@ -1,0 +1,42 @@
+{
+  "event": "AE-EV-149",
+  "name": "Deferred tax adjustment",
+  "date": "2026-11-05",
+  "voucher_type": "Journal",
+  "narration": "AE-EV-149 Deferred tax adjustment",
+  "balanced": true,
+  "totals": {
+    "debit": 60000.0,
+    "credit": 60000.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Deferred Tax Expense",
+      "group": "Indirect Expenses",
+      "check": true
+    },
+    {
+      "name": "Deferred Tax Liability",
+      "group": "Indirect Expenses",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Deferred Tax Expense",
+      "group": "Indirect Expenses",
+      "check": true,
+      "amount": 60000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Deferred Tax Liability",
+      "group": "Indirect Expenses",
+      "check": true,
+      "amount": 60000.0
+    }
+  ],
+  "assumptions": []
+}

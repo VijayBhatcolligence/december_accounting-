@@ -1,0 +1,78 @@
+{
+  "event": "AE-EV-105",
+  "name": "Full and final settlement of resigned employee [Conditional]",
+  "date": "2026-11-05",
+  "voucher_type": "Journal",
+  "narration": "AE-EV-105 Full and final settlement of resigned employee [Conditional]",
+  "balanced": true,
+  "totals": {
+    "debit": 75000.0,
+    "credit": 75000.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Salaries & Wages",
+      "group": "Current Liabilities",
+      "check": true
+    },
+    {
+      "name": "Leave Encashment",
+      "group": "Indirect Expenses",
+      "check": true
+    },
+    {
+      "name": "Notice Pay Recovery",
+      "group": "Indirect Expenses",
+      "check": true
+    },
+    {
+      "name": "TDS Payable - Salary (old 192)",
+      "group": "Duties & Taxes",
+      "check": true
+    },
+    {
+      "name": "F&F Settlement Payable",
+      "group": "Current Liabilities",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Salaries & Wages",
+      "group": "Current Liabilities",
+      "check": true,
+      "amount": 35000.0
+    },
+    {
+      "side": "Dr",
+      "ledger": "Leave Encashment",
+      "group": "Indirect Expenses",
+      "check": true,
+      "amount": 40000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Notice Pay Recovery",
+      "group": "Indirect Expenses",
+      "check": true,
+      "amount": 15000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "TDS Payable - Salary (old 192)",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 6000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "F&F Settlement Payable",
+      "group": "Current Liabilities",
+      "check": true,
+      "amount": 54000.0
+    }
+  ],
+  "assumptions": []
+}

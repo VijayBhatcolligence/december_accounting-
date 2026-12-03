@@ -1,0 +1,42 @@
+{
+  "event": "AE-EV-085",
+  "name": "Interest accrual on term loan",
+  "date": "2026-11-05",
+  "voucher_type": "Journal",
+  "narration": "AE-EV-085 Interest accrual on term loan",
+  "balanced": true,
+  "totals": {
+    "debit": 13500.0,
+    "credit": 13500.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Interest on Term Loan",
+      "group": "Indirect Expenses",
+      "check": true
+    },
+    {
+      "name": "Interest Accrued but not Due",
+      "group": "Indirect Expenses",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Interest on Term Loan",
+      "group": "Indirect Expenses",
+      "check": true,
+      "amount": 13500.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Interest Accrued but not Due",
+      "group": "Indirect Expenses",
+      "check": true,
+      "amount": 13500.0
+    }
+  ],
+  "assumptions": []
+}

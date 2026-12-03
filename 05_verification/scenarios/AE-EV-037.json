@@ -1,0 +1,42 @@
+{
+  "event": "AE-EV-037",
+  "name": "Outstation travel claim (hotel, taxi, food)",
+  "date": "2026-11-05",
+  "voucher_type": "Journal",
+  "narration": "AE-EV-037 Outstation travel claim (hotel, taxi, food)",
+  "balanced": true,
+  "totals": {
+    "debit": 14500.0,
+    "credit": 14500.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Travelling Expenses",
+      "group": "Indirect Expenses",
+      "check": true
+    },
+    {
+      "name": "Employee Reimbursement Payable - Ravi Kumar",
+      "group": "Current Liabilities",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Travelling Expenses",
+      "group": "Indirect Expenses",
+      "check": true,
+      "amount": 14500.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Employee Reimbursement Payable - Ravi Kumar",
+      "group": "Current Liabilities",
+      "check": true,
+      "amount": 14500.0
+    }
+  ],
+  "assumptions": []
+}

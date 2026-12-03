@@ -1,0 +1,90 @@
+{
+  "event": "AE-EV-029",
+  "name": "Rent of commercial property from unregistered landlord (RCM) [Conditional]",
+  "date": "2026-11-05",
+  "voucher_type": "Journal",
+  "narration": "AE-EV-029 Rent of commercial property from unregistered landlord (RCM) [Conditional]",
+  "balanced": true,
+  "totals": {
+    "debit": 47200.0,
+    "credit": 47200.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Rent - Godown",
+      "group": "Indirect Expenses",
+      "check": true
+    },
+    {
+      "name": "Input CGST - RCM",
+      "group": "Duties & Taxes",
+      "check": true
+    },
+    {
+      "name": "Input SGST - RCM",
+      "group": "Duties & Taxes",
+      "check": true
+    },
+    {
+      "name": "K. Ramesh (Creditor for Expenses)",
+      "group": "Sundry Creditors",
+      "check": true
+    },
+    {
+      "name": "CGST Payable - RCM",
+      "group": "Duties & Taxes",
+      "check": true
+    },
+    {
+      "name": "SGST Payable - RCM",
+      "group": "Duties & Taxes",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Rent - Godown",
+      "group": "Indirect Expenses",
+      "check": true,
+      "amount": 40000.0
+    },
+    {
+      "side": "Dr",
+      "ledger": "Input CGST - RCM",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 3600.0
+    },
+    {
+      "side": "Dr",
+      "ledger": "Input SGST - RCM",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 3600.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "K. Ramesh (Creditor for Expenses)",
+      "group": "Sundry Creditors",
+      "check": true,
+      "amount": 40000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "CGST Payable - RCM",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 3600.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "SGST Payable - RCM",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 3600.0
+    }
+  ],
+  "assumptions": []
+}

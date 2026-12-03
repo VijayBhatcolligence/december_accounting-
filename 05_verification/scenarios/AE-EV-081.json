@@ -1,0 +1,42 @@
+{
+  "event": "AE-EV-081",
+  "name": "Audit fee provision (monthly/quarterly)",
+  "date": "2026-11-05",
+  "voucher_type": "Journal",
+  "narration": "AE-EV-081 Audit fee provision (monthly/quarterly)",
+  "balanced": true,
+  "totals": {
+    "debit": 37500.0,
+    "credit": 37500.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Audit Fees",
+      "group": "Indirect Expenses",
+      "check": true
+    },
+    {
+      "name": "Provision for Expenses - Audit Fees",
+      "group": "Current Liabilities",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Audit Fees",
+      "group": "Indirect Expenses",
+      "check": true,
+      "amount": 37500.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Provision for Expenses - Audit Fees",
+      "group": "Current Liabilities",
+      "check": true,
+      "amount": 37500.0
+    }
+  ],
+  "assumptions": []
+}

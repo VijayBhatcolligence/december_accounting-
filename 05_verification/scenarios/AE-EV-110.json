@@ -1,0 +1,42 @@
+{
+  "event": "AE-EV-110",
+  "name": "Short deduction of TDS corrected",
+  "date": "2026-11-05",
+  "voucher_type": "Journal",
+  "narration": "AE-EV-110 Short deduction of TDS corrected",
+  "balanced": true,
+  "totals": {
+    "debit": 2000.0,
+    "credit": 2000.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Rao & Associates (Supplier)",
+      "group": "Sundry Creditors",
+      "check": true
+    },
+    {
+      "name": "TDS Payable - Professional Fees (old 194J)",
+      "group": "Duties & Taxes",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Rao & Associates (Supplier)",
+      "group": "Sundry Creditors",
+      "check": true,
+      "amount": 2000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "TDS Payable - Professional Fees (old 194J)",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 2000.0
+    }
+  ],
+  "assumptions": []
+}

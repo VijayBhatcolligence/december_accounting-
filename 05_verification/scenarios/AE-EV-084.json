@@ -1,0 +1,42 @@
+{
+  "event": "AE-EV-084",
+  "name": "Professional fee accrual for services received",
+  "date": "2026-11-05",
+  "voucher_type": "Journal",
+  "narration": "AE-EV-084 Professional fee accrual for services received",
+  "balanced": true,
+  "totals": {
+    "debit": 50000.0,
+    "credit": 50000.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Professional Fees",
+      "group": "Indirect Expenses",
+      "check": true
+    },
+    {
+      "name": "Outstanding Expenses",
+      "group": "Current Liabilities",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Professional Fees",
+      "group": "Indirect Expenses",
+      "check": true,
+      "amount": 50000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Outstanding Expenses",
+      "group": "Current Liabilities",
+      "check": true,
+      "amount": 50000.0
+    }
+  ],
+  "assumptions": []
+}

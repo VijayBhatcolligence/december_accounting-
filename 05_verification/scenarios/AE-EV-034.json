@@ -1,0 +1,54 @@
+{
+  "event": "AE-EV-034",
+  "name": "Air tickets booked through travel agent",
+  "date": "2026-11-05",
+  "voucher_type": "Journal",
+  "narration": "AE-EV-034 Air tickets booked through travel agent",
+  "balanced": true,
+  "totals": {
+    "debit": 21000.0,
+    "credit": 21000.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Travelling Expenses",
+      "group": "Indirect Expenses",
+      "check": true
+    },
+    {
+      "name": "Input IGST",
+      "group": "Duties & Taxes",
+      "check": true
+    },
+    {
+      "name": "SkyWay Travels (Creditor for Expenses)",
+      "group": "Sundry Creditors",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Travelling Expenses",
+      "group": "Indirect Expenses",
+      "check": true,
+      "amount": 20000.0
+    },
+    {
+      "side": "Dr",
+      "ledger": "Input IGST",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 1000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "SkyWay Travels (Creditor for Expenses)",
+      "group": "Sundry Creditors",
+      "check": true,
+      "amount": 21000.0
+    }
+  ],
+  "assumptions": []
+}

@@ -1,0 +1,42 @@
+{
+  "event": "AE-EV-062",
+  "name": "Stale cheque written back",
+  "date": "2026-11-05",
+  "voucher_type": "Receipt",
+  "narration": "AE-EV-062 Stale cheque written back",
+  "balanced": true,
+  "totals": {
+    "debit": 12000.0,
+    "credit": 12000.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "HDFC Bank Current",
+      "group": "Bank Accounts",
+      "check": true
+    },
+    {
+      "name": "Raghu Hardware (Supplier)",
+      "group": "Sundry Creditors",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "HDFC Bank Current",
+      "group": "Bank Accounts",
+      "check": true,
+      "amount": 12000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Raghu Hardware (Supplier)",
+      "group": "Sundry Creditors",
+      "check": true,
+      "amount": 12000.0
+    }
+  ],
+  "assumptions": []
+}

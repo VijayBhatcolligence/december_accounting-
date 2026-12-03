@@ -1,0 +1,42 @@
+{
+  "event": "AE-EV-100",
+  "name": "Loan received from director [Conditional - companies]",
+  "date": "2026-11-05",
+  "voucher_type": "Receipt",
+  "narration": "AE-EV-100 Loan received from director [Conditional - companies]",
+  "balanced": true,
+  "totals": {
+    "debit": 500000.0,
+    "credit": 500000.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "HDFC Bank Current",
+      "group": "Bank Accounts",
+      "check": true
+    },
+    {
+      "name": "Unsecured Loan - Director",
+      "group": "Loans (Liability)",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "HDFC Bank Current",
+      "group": "Bank Accounts",
+      "check": true,
+      "amount": 500000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Unsecured Loan - Director",
+      "group": "Loans (Liability)",
+      "check": true,
+      "amount": 500000.0
+    }
+  ],
+  "assumptions": []
+}

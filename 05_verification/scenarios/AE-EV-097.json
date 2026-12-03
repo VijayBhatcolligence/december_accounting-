@@ -1,0 +1,42 @@
+{
+  "event": "AE-EV-097",
+  "name": "Term loan disbursed by bank",
+  "date": "2026-11-05",
+  "voucher_type": "Contra",
+  "narration": "AE-EV-097 Term loan disbursed by bank",
+  "balanced": true,
+  "totals": {
+    "debit": 1000000.0,
+    "credit": 1000000.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "ICICI Bank Current",
+      "group": "Bank Accounts",
+      "check": true
+    },
+    {
+      "name": "Term Loan - ICICI",
+      "group": "Bank Accounts",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "ICICI Bank Current",
+      "group": "Bank Accounts",
+      "check": true,
+      "amount": 1000000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Term Loan - ICICI",
+      "group": "Bank Accounts",
+      "check": true,
+      "amount": 1000000.0
+    }
+  ],
+  "assumptions": []
+}

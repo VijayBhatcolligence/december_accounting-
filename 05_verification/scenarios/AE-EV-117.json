@@ -1,0 +1,54 @@
+{
+  "event": "AE-EV-117",
+  "name": "ITC reversal - supplier not paid within 180 days",
+  "date": "2026-11-05",
+  "voucher_type": "Journal",
+  "narration": "AE-EV-117 ITC reversal - supplier not paid within 180 days",
+  "balanced": true,
+  "totals": {
+    "debit": 9000.0,
+    "credit": 9000.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "ITC Reversed - Reclaimable",
+      "group": "Indirect Expenses",
+      "check": true
+    },
+    {
+      "name": "Input CGST",
+      "group": "Duties & Taxes",
+      "check": true
+    },
+    {
+      "name": "Input SGST",
+      "group": "Duties & Taxes",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "ITC Reversed - Reclaimable",
+      "group": "Indirect Expenses",
+      "check": true,
+      "amount": 9000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Input CGST",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 4500.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Input SGST",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 4500.0
+    }
+  ],
+  "assumptions": []
+}

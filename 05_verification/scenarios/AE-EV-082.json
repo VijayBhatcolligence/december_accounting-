@@ -1,0 +1,42 @@
+{
+  "event": "AE-EV-082",
+  "name": "Electricity and utility provision",
+  "date": "2026-11-05",
+  "voucher_type": "Journal",
+  "narration": "AE-EV-082 Electricity and utility provision",
+  "balanced": true,
+  "totals": {
+    "debit": 180000.0,
+    "credit": 180000.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Power & Fuel",
+      "group": "Direct Expenses",
+      "check": true
+    },
+    {
+      "name": "Outstanding Expenses",
+      "group": "Current Liabilities",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Power & Fuel",
+      "group": "Direct Expenses",
+      "check": true,
+      "amount": 180000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Outstanding Expenses",
+      "group": "Current Liabilities",
+      "check": true,
+      "amount": 180000.0
+    }
+  ],
+  "assumptions": []
+}

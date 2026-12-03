@@ -1,0 +1,78 @@
+{
+  "event": "AE-EV-025",
+  "name": "Job work charges [Conditional - manufacturers using job workers]",
+  "date": "2026-11-05",
+  "voucher_type": "Journal",
+  "narration": "AE-EV-025 Job work charges [Conditional - manufacturers using job workers]",
+  "balanced": true,
+  "totals": {
+    "debit": 70800.0,
+    "credit": 70800.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Job Work Charges",
+      "group": "Indirect Expenses",
+      "check": true
+    },
+    {
+      "name": "Input CGST",
+      "group": "Duties & Taxes",
+      "check": true
+    },
+    {
+      "name": "Input SGST",
+      "group": "Duties & Taxes",
+      "check": true
+    },
+    {
+      "name": "Sri Venkatesh Electroplaters (Supplier)",
+      "group": "Sundry Creditors",
+      "check": true
+    },
+    {
+      "name": "TDS Payable - Contractors (old 194C)",
+      "group": "Duties & Taxes",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Job Work Charges",
+      "group": "Indirect Expenses",
+      "check": true,
+      "amount": 60000.0
+    },
+    {
+      "side": "Dr",
+      "ledger": "Input CGST",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 5400.0
+    },
+    {
+      "side": "Dr",
+      "ledger": "Input SGST",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 5400.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Sri Venkatesh Electroplaters (Supplier)",
+      "group": "Sundry Creditors",
+      "check": true,
+      "amount": 70200.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "TDS Payable - Contractors (old 194C)",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 600.0
+    }
+  ],
+  "assumptions": []
+}

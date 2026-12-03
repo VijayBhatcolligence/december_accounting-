@@ -1,0 +1,54 @@
+{
+  "event": "AE-EV-022",
+  "name": "Supplier credit note received for quantity discount",
+  "date": "2026-11-05",
+  "voucher_type": "Debit Note",
+  "narration": "AE-EV-022 Supplier credit note received for quantity discount",
+  "balanced": true,
+  "totals": {
+    "debit": 23600.0,
+    "credit": 23600.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Deccan Polymers (Supplier)",
+      "group": "Sundry Creditors",
+      "check": true
+    },
+    {
+      "name": "Purchase Discount Received",
+      "group": "Purchase Accounts",
+      "check": true
+    },
+    {
+      "name": "Input IGST",
+      "group": "Duties & Taxes",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Deccan Polymers (Supplier)",
+      "group": "Sundry Creditors",
+      "check": true,
+      "amount": 23600.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Purchase Discount Received",
+      "group": "Purchase Accounts",
+      "check": true,
+      "amount": 20000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Input IGST",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 3600.0
+    }
+  ],
+  "assumptions": []
+}

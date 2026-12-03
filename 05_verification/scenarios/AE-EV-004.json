@@ -1,0 +1,44 @@
+{
+  "event": "AE-EV-004",
+  "name": "Advance received from customer against sales order (goods)",
+  "date": "2026-11-05",
+  "voucher_type": "Receipt",
+  "narration": "AE-EV-004 Advance received from customer against sales order (goods)",
+  "balanced": true,
+  "totals": {
+    "debit": 100000.0,
+    "credit": 100000.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "HDFC Bank Current",
+      "group": "Bank Accounts",
+      "check": true
+    },
+    {
+      "name": "Advance from Customers - Ganesh Engineering",
+      "group": "Loans & Advances (Asset)",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "HDFC Bank Current",
+      "group": "Bank Accounts",
+      "check": true,
+      "amount": 100000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Advance from Customers - Ganesh Engineering",
+      "group": "Loans & Advances (Asset)",
+      "check": true,
+      "amount": 100000.0
+    }
+  ],
+  "assumptions": [
+    "Separate advance ledger used so that advances are not netted with receivables"
+  ]
+}

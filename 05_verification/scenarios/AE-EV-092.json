@@ -1,0 +1,42 @@
+{
+  "event": "AE-EV-092",
+  "name": "Capital advance paid for asset",
+  "date": "2026-11-05",
+  "voucher_type": "Payment",
+  "narration": "AE-EV-092 Capital advance paid for asset",
+  "balanced": true,
+  "totals": {
+    "debit": 300000.0,
+    "credit": 300000.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Capital Advances - AirTech",
+      "group": "Loans & Advances (Asset)",
+      "check": true
+    },
+    {
+      "name": "HDFC Bank Current",
+      "group": "Bank Accounts",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Capital Advances - AirTech",
+      "group": "Loans & Advances (Asset)",
+      "check": true,
+      "amount": 300000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "HDFC Bank Current",
+      "group": "Bank Accounts",
+      "check": true,
+      "amount": 300000.0
+    }
+  ],
+  "assumptions": []
+}

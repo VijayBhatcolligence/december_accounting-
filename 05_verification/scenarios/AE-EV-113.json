@@ -1,0 +1,104 @@
+{
+  "event": "AE-EV-113",
+  "name": "Monthly GST set-off (GSTR-3B)",
+  "date": "2026-11-05",
+  "voucher_type": "Journal",
+  "narration": "AE-EV-113 Monthly GST set-off (GSTR-3B)",
+  "balanced": true,
+  "totals": {
+    "debit": 330000.0,
+    "credit": 330000.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Output CGST",
+      "group": "Duties & Taxes",
+      "check": true
+    },
+    {
+      "name": "Output SGST",
+      "group": "Duties & Taxes",
+      "check": true
+    },
+    {
+      "name": "Output IGST",
+      "group": "Duties & Taxes",
+      "check": true
+    },
+    {
+      "name": "Input CGST",
+      "group": "Duties & Taxes",
+      "check": true
+    },
+    {
+      "name": "Input SGST",
+      "group": "Duties & Taxes",
+      "check": true
+    },
+    {
+      "name": "Input IGST",
+      "group": "Duties & Taxes",
+      "check": true
+    },
+    {
+      "name": "GST Electronic Cash Ledger",
+      "group": "Duties & Taxes",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Output CGST",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 120000.0
+    },
+    {
+      "side": "Dr",
+      "ledger": "Output SGST",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 120000.0
+    },
+    {
+      "side": "Dr",
+      "ledger": "Output IGST",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 90000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Input CGST",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 80000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Input SGST",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 80000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Input IGST",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 110000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "GST Electronic Cash Ledger",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 60000.0
+    }
+  ],
+  "assumptions": [
+    "Excess IGST input Rs 20,000 used Rs 10,000 each against CGST and SGST"
+  ]
+}

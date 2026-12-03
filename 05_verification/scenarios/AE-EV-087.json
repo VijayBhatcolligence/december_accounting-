@@ -1,0 +1,42 @@
+{
+  "event": "AE-EV-087",
+  "name": "Statutory bonus provision [Conditional - Payment of Bonus Act / Code on Wages]",
+  "date": "2026-11-05",
+  "voucher_type": "Journal",
+  "narration": "AE-EV-087 Statutory bonus provision [Conditional - Payment of Bonus Act / Code on Wages]",
+  "balanced": true,
+  "totals": {
+    "debit": 62000.0,
+    "credit": 62000.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Bonus",
+      "group": "Indirect Expenses",
+      "check": true
+    },
+    {
+      "name": "Bonus Payable",
+      "group": "Current Liabilities",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Bonus",
+      "group": "Indirect Expenses",
+      "check": true,
+      "amount": 62000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Bonus Payable",
+      "group": "Current Liabilities",
+      "check": true,
+      "amount": 62000.0
+    }
+  ],
+  "assumptions": []
+}

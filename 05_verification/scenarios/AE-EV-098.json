@@ -1,0 +1,42 @@
+{
+  "event": "AE-EV-098",
+  "name": "Salary advance to employee",
+  "date": "2026-11-05",
+  "voucher_type": "Payment",
+  "narration": "AE-EV-098 Salary advance to employee",
+  "balanced": true,
+  "totals": {
+    "debit": 30000.0,
+    "credit": 30000.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Staff Advances - Mahesh",
+      "group": "Loans & Advances (Asset)",
+      "check": true
+    },
+    {
+      "name": "HDFC Bank Current",
+      "group": "Bank Accounts",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Staff Advances - Mahesh",
+      "group": "Loans & Advances (Asset)",
+      "check": true,
+      "amount": 30000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "HDFC Bank Current",
+      "group": "Bank Accounts",
+      "check": true,
+      "amount": 30000.0
+    }
+  ],
+  "assumptions": []
+}

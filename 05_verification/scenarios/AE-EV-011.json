@@ -1,0 +1,66 @@
+{
+  "event": "AE-EV-011",
+  "name": "Purchase of raw materials on credit (intra-state)",
+  "date": "2026-11-05",
+  "voucher_type": "Journal",
+  "narration": "AE-EV-011 Purchase of raw materials on credit (intra-state)",
+  "balanced": true,
+  "totals": {
+    "debit": 118000.0,
+    "credit": 118000.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Raw Material Purchase",
+      "group": "Stock-in-Hand",
+      "check": true
+    },
+    {
+      "name": "Input CGST",
+      "group": "Duties & Taxes",
+      "check": true
+    },
+    {
+      "name": "Input SGST",
+      "group": "Duties & Taxes",
+      "check": true
+    },
+    {
+      "name": "Balaji Steels (Supplier)",
+      "group": "Sundry Creditors",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Raw Material Purchase",
+      "group": "Stock-in-Hand",
+      "check": true,
+      "amount": 100000.0
+    },
+    {
+      "side": "Dr",
+      "ledger": "Input CGST",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 9000.0
+    },
+    {
+      "side": "Dr",
+      "ledger": "Input SGST",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 9000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Balaji Steels (Supplier)",
+      "group": "Sundry Creditors",
+      "check": true,
+      "amount": 118000.0
+    }
+  ],
+  "assumptions": []
+}

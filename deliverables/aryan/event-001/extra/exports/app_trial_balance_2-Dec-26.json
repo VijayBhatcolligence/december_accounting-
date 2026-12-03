@@ -1,0 +1,38 @@
+{
+    "asOf": "2026-12-02",
+    "openingStock": {
+        "debit": null,
+        "credit": null
+    },
+    "rows": [
+        {
+            "group": "Duties & Taxes",
+            "ledger": "Output CGST",
+            "debit": 0,
+            "credit": 45000
+        },
+        {
+            "group": "Duties & Taxes",
+            "ledger": "Output SGST",
+            "debit": 0,
+            "credit": 45000
+        },
+        {
+            "group": "Sales Accounts",
+            "ledger": "Sales \u2013 Domestic",
+            "debit": 0,
+            "credit": 500000
+        },
+        {
+            "group": "Sundry Debtors",
+            "ledger": "Ganesh Engineering",
+            "debit": 590000,
+            "credit": 0
+        }
+    ],
+    "totals": {
+        "debit": 590000,
+        "credit": 590000,
+        "agree": true
+    }
+}

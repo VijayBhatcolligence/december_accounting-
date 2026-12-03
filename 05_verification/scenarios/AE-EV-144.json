@@ -1,0 +1,42 @@
+{
+  "event": "AE-EV-144",
+  "name": "Inventory written down to NRV",
+  "date": "2026-11-05",
+  "voucher_type": "Journal",
+  "narration": "AE-EV-144 Inventory written down to NRV",
+  "balanced": true,
+  "totals": {
+    "debit": 45000.0,
+    "credit": 45000.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Inventory Write-down (P&L)",
+      "group": "Stock-in-Hand",
+      "check": true
+    },
+    {
+      "name": "Provision for Inventory Write-down",
+      "group": "Current Liabilities",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Inventory Write-down (P&L)",
+      "group": "Stock-in-Hand",
+      "check": true,
+      "amount": 45000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Provision for Inventory Write-down",
+      "group": "Current Liabilities",
+      "check": true,
+      "amount": 45000.0
+    }
+  ],
+  "assumptions": []
+}

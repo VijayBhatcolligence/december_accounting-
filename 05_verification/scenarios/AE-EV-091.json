@@ -1,0 +1,78 @@
+{
+  "event": "AE-EV-091",
+  "name": "Installation charges capitalised with asset",
+  "date": "2026-11-05",
+  "voucher_type": "Journal",
+  "narration": "AE-EV-091 Installation charges capitalised with asset",
+  "balanced": true,
+  "totals": {
+    "debit": 47200.0,
+    "credit": 47200.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Plant & Machinery",
+      "group": "Fixed Assets",
+      "check": true
+    },
+    {
+      "name": "Input CGST",
+      "group": "Duties & Taxes",
+      "check": true
+    },
+    {
+      "name": "Input SGST",
+      "group": "Duties & Taxes",
+      "check": true
+    },
+    {
+      "name": "Erectors & Co (Capital Creditor)",
+      "group": "Sundry Creditors",
+      "check": true
+    },
+    {
+      "name": "TDS Payable - Contractors (old 194C)",
+      "group": "Duties & Taxes",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Plant & Machinery",
+      "group": "Fixed Assets",
+      "check": true,
+      "amount": 40000.0
+    },
+    {
+      "side": "Dr",
+      "ledger": "Input CGST",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 3600.0
+    },
+    {
+      "side": "Dr",
+      "ledger": "Input SGST",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 3600.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Erectors & Co (Capital Creditor)",
+      "group": "Sundry Creditors",
+      "check": true,
+      "amount": 46400.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "TDS Payable - Contractors (old 194C)",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 800.0
+    }
+  ],
+  "assumptions": []
+}

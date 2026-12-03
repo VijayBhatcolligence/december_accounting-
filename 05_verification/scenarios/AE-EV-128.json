@@ -1,0 +1,42 @@
+{
+  "event": "AE-EV-128",
+  "name": "Provision for doubtful debts as per company policy",
+  "date": "2026-11-05",
+  "voucher_type": "Journal",
+  "narration": "AE-EV-128 Provision for doubtful debts as per company policy",
+  "balanced": true,
+  "totals": {
+    "debit": 120000.0,
+    "credit": 120000.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Provision for Doubtful Debts (P&L)",
+      "group": "Current Liabilities",
+      "check": true
+    },
+    {
+      "name": "Provision for Doubtful Debts",
+      "group": "Current Liabilities",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Provision for Doubtful Debts (P&L)",
+      "group": "Current Liabilities",
+      "check": true,
+      "amount": 120000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Provision for Doubtful Debts",
+      "group": "Current Liabilities",
+      "check": true,
+      "amount": 120000.0
+    }
+  ],
+  "assumptions": []
+}

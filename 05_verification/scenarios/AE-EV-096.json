@@ -1,0 +1,42 @@
+{
+  "event": "AE-EV-096",
+  "name": "Capitalisation from capital work-in-progress [Conditional]",
+  "date": "2026-11-05",
+  "voucher_type": "Journal",
+  "narration": "AE-EV-096 Capitalisation from capital work-in-progress [Conditional]",
+  "balanced": true,
+  "totals": {
+    "debit": 2500000.0,
+    "credit": 2500000.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Factory Building",
+      "group": "Fixed Assets",
+      "check": true
+    },
+    {
+      "name": "Capital Work-in-Progress",
+      "group": "Capital Account",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Factory Building",
+      "group": "Fixed Assets",
+      "check": true,
+      "amount": 2500000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Capital Work-in-Progress",
+      "group": "Capital Account",
+      "check": true,
+      "amount": 2500000.0
+    }
+  ],
+  "assumptions": []
+}

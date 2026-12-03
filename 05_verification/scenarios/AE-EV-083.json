@@ -1,0 +1,42 @@
+{
+  "event": "AE-EV-083",
+  "name": "Rent accrual where invoice is delayed",
+  "date": "2026-11-05",
+  "voucher_type": "Journal",
+  "narration": "AE-EV-083 Rent accrual where invoice is delayed",
+  "balanced": true,
+  "totals": {
+    "debit": 75000.0,
+    "credit": 75000.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Rent",
+      "group": "Indirect Expenses",
+      "check": true
+    },
+    {
+      "name": "Outstanding Expenses",
+      "group": "Current Liabilities",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Rent",
+      "group": "Indirect Expenses",
+      "check": true,
+      "amount": 75000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Outstanding Expenses",
+      "group": "Current Liabilities",
+      "check": true,
+      "amount": 75000.0
+    }
+  ],
+  "assumptions": []
+}

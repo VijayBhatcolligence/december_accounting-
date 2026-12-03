@@ -1,0 +1,42 @@
+{
+  "event": "AE-EV-065",
+  "name": "Unidentified credit in bank parked in suspense",
+  "date": "2026-11-05",
+  "voucher_type": "Receipt",
+  "narration": "AE-EV-065 Unidentified credit in bank parked in suspense",
+  "balanced": true,
+  "totals": {
+    "debit": 37500.0,
+    "credit": 37500.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "HDFC Bank Current",
+      "group": "Bank Accounts",
+      "check": true
+    },
+    {
+      "name": "Suspense - Unidentified Receipts",
+      "group": "Indirect Expenses",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "HDFC Bank Current",
+      "group": "Bank Accounts",
+      "check": true,
+      "amount": 37500.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Suspense - Unidentified Receipts",
+      "group": "Indirect Expenses",
+      "check": true,
+      "amount": 37500.0
+    }
+  ],
+  "assumptions": []
+}

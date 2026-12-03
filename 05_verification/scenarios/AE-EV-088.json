@@ -1,0 +1,54 @@
+{
+  "event": "AE-EV-088",
+  "name": "Annual insurance premium paid in advance",
+  "date": "2026-11-05",
+  "voucher_type": "Payment",
+  "narration": "AE-EV-088 Annual insurance premium paid in advance",
+  "balanced": true,
+  "totals": {
+    "debit": 141600.0,
+    "credit": 141600.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Prepaid Expenses - Insurance",
+      "group": "Loans & Advances (Asset)",
+      "check": true
+    },
+    {
+      "name": "Input IGST",
+      "group": "Duties & Taxes",
+      "check": true
+    },
+    {
+      "name": "HDFC Bank Current",
+      "group": "Bank Accounts",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Prepaid Expenses - Insurance",
+      "group": "Loans & Advances (Asset)",
+      "check": true,
+      "amount": 120000.0
+    },
+    {
+      "side": "Dr",
+      "ledger": "Input IGST",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 21600.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "HDFC Bank Current",
+      "group": "Bank Accounts",
+      "check": true,
+      "amount": 141600.0
+    }
+  ],
+  "assumptions": []
+}

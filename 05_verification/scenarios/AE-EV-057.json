@@ -1,0 +1,42 @@
+{
+  "event": "AE-EV-057",
+  "name": "Transfer between two bank accounts",
+  "date": "2026-11-05",
+  "voucher_type": "Contra",
+  "narration": "AE-EV-057 Transfer between two bank accounts",
+  "balanced": true,
+  "totals": {
+    "debit": 500000.0,
+    "credit": 500000.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "ICICI Bank Current",
+      "group": "Bank Accounts",
+      "check": true
+    },
+    {
+      "name": "HDFC Bank Current",
+      "group": "Bank Accounts",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "ICICI Bank Current",
+      "group": "Bank Accounts",
+      "check": true,
+      "amount": 500000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "HDFC Bank Current",
+      "group": "Bank Accounts",
+      "check": true,
+      "amount": 500000.0
+    }
+  ],
+  "assumptions": []
+}

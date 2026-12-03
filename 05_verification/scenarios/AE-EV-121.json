@@ -1,0 +1,54 @@
+{
+  "event": "AE-EV-121",
+  "name": "Stock transfer to branch in another state [Conditional]",
+  "date": "2026-11-05",
+  "voucher_type": "Journal",
+  "narration": "AE-EV-121 Stock transfer to branch in another state [Conditional]",
+  "balanced": true,
+  "totals": {
+    "debit": 590000.0,
+    "credit": 590000.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Chennai Branch",
+      "group": "Indirect Expenses",
+      "check": true
+    },
+    {
+      "name": "Stock Transfer to Branch",
+      "group": "Stock-in-Hand",
+      "check": true
+    },
+    {
+      "name": "Output IGST",
+      "group": "Duties & Taxes",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Chennai Branch",
+      "group": "Indirect Expenses",
+      "check": true,
+      "amount": 590000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Stock Transfer to Branch",
+      "group": "Stock-in-Hand",
+      "check": true,
+      "amount": 500000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Output IGST",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 90000.0
+    }
+  ],
+  "assumptions": []
+}

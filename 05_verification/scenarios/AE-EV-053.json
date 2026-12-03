@@ -1,0 +1,56 @@
+{
+  "event": "AE-EV-053",
+  "name": "Interest credited by bank on fixed deposit",
+  "date": "2026-11-05",
+  "voucher_type": "Receipt",
+  "narration": "AE-EV-053 Interest credited by bank on fixed deposit",
+  "balanced": true,
+  "totals": {
+    "debit": 22500.0,
+    "credit": 22500.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "HDFC Bank Current",
+      "group": "Bank Accounts",
+      "check": true
+    },
+    {
+      "name": "TDS Receivable",
+      "group": "Duties & Taxes",
+      "check": true
+    },
+    {
+      "name": "Interest Income on FD",
+      "group": "Indirect Incomes",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "HDFC Bank Current",
+      "group": "Bank Accounts",
+      "check": true,
+      "amount": 20250.0
+    },
+    {
+      "side": "Dr",
+      "ledger": "TDS Receivable",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 2250.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Interest Income on FD",
+      "group": "Indirect Incomes",
+      "check": true,
+      "amount": 22500.0
+    }
+  ],
+  "assumptions": [
+    "No interest was accrued earlier; if accrued, credit 'Interest Accrued on FD' instead of income"
+  ]
+}

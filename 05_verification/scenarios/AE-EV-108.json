@@ -1,0 +1,42 @@
+{
+  "event": "AE-EV-108",
+  "name": "Advance tax payment",
+  "date": "2026-11-05",
+  "voucher_type": "Payment",
+  "narration": "AE-EV-108 Advance tax payment",
+  "balanced": true,
+  "totals": {
+    "debit": 500000.0,
+    "credit": 500000.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Advance Tax - TY 2026-27",
+      "group": "Loans & Advances (Asset)",
+      "check": true
+    },
+    {
+      "name": "HDFC Bank Current",
+      "group": "Bank Accounts",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Advance Tax - TY 2026-27",
+      "group": "Loans & Advances (Asset)",
+      "check": true,
+      "amount": 500000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "HDFC Bank Current",
+      "group": "Bank Accounts",
+      "check": true,
+      "amount": 500000.0
+    }
+  ],
+  "assumptions": []
+}

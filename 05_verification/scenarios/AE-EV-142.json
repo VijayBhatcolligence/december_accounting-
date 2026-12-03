@@ -1,0 +1,44 @@
+{
+  "event": "AE-EV-142",
+  "name": "Goods received - GRNI accrued [Policy option]",
+  "date": "2026-11-05",
+  "voucher_type": "Journal",
+  "narration": "AE-EV-142 Goods received - GRNI accrued [Policy option]",
+  "balanced": true,
+  "totals": {
+    "debit": 100000.0,
+    "credit": 100000.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Raw Material Inventory",
+      "group": "Stock-in-Hand",
+      "check": true
+    },
+    {
+      "name": "GRN Clearing (GRNI)",
+      "group": "Indirect Expenses",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Raw Material Inventory",
+      "group": "Stock-in-Hand",
+      "check": true,
+      "amount": 100000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "GRN Clearing (GRNI)",
+      "group": "Indirect Expenses",
+      "check": true,
+      "amount": 100000.0
+    }
+  ],
+  "assumptions": [
+    "Applies only if GRN-accrual policy is adopted"
+  ]
+}

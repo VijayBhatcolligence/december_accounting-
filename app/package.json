@@ -1,0 +1,24 @@
+{
+  "name": "tally-maker",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Aikyat's Tally-shaped accounting app on the shared core: a server (modular monolith) and its screens.",
+  "workspaces": [
+    "server",
+    "web"
+  ],
+  "scripts": {
+    "dev": "concurrently -n server,web -c blue,green \"npm run dev -w server\" \"npm run dev -w web\"",
+    "test": "npm test -w server",
+    "typecheck": "npm run typecheck -w server && npm run typecheck -w web",
+    "build": "npm run build -w web",
+    "db:local": "npm run db:local -w server --",
+    "db:migrate": "npm run db:migrate -w server",
+    "db:reset": "npm run db:reset -w server",
+    "db:status": "npm run db:status -w server",
+    "db:clean-demo": "npm run db:clean-demo -w server"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "event": "AE-EV-119",
+  "name": "Interest on delayed GST payment",
+  "date": "2026-11-05",
+  "voucher_type": "Journal",
+  "narration": "AE-EV-119 Interest on delayed GST payment",
+  "balanced": true,
+  "totals": {
+    "debit": 148.0,
+    "credit": 148.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Interest on GST",
+      "group": "Indirect Expenses",
+      "check": true
+    },
+    {
+      "name": "GST Electronic Cash Ledger",
+      "group": "Duties & Taxes",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Interest on GST",
+      "group": "Indirect Expenses",
+      "check": true,
+      "amount": 148.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "GST Electronic Cash Ledger",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 148.0
+    }
+  ],
+  "assumptions": []
+}

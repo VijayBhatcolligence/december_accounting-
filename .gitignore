@@ -1,0 +1,53 @@
+# dependencies and builds
+node_modules/
+dist/
+build/
+__pycache__/
+*.pyc
+.venv/
+
+# secrets and local settings
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+
+# editors and OS
+.DS_Store
+Thumbs.db
+.obsidian/workspace*.json
+.vscode/
+
+# Office lock files
+~$*
+
+# generated indexes (rebuild any time)
+graphify-out/
+
+# moved aside, to delete by hand
+_to_delete/
+
+# Run videos are 1-2 GB: kept in OneDrive, not in git
+*.mp4
+
+# ---- Kept on Bijay's PC only, not shared (decided 03-Dec-2026; see README "What is not in git") ----
+# Raw meeting transcripts: people's own words; the written-up meeting notes are shared
+00_goal/meetings/*_transcript_raw.txt
+# Material others gave us: theirs to share, not ours (our notes refer to it)
+reference/
+# Our own working list for Aryan (the folder sent is deliverables/aryan/event-001/)
+deliverables/aryan/CHECKLIST.md
+# Personal tools: Claude rules, skills, Obsidian
+CLAUDE.md
+_claude/
+.claude/
+.obsidian/
+# Bulky working copies: 1,400 video frames (110 MB) and archives; the step-0 frames used as evidence stay shared
+03_tally/fields/frames/
+*.tar
+*.tgz
+*.zip
+# ...except the CA's answer key, which everyone checks against
+!02_events/answer_keys/*.zip
+# Old copies
+02_events/archive/

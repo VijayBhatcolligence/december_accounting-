@@ -1,0 +1,42 @@
+{
+  "event": "AE-EV-047",
+  "name": "Cash withdrawn from bank for office cash",
+  "date": "2026-11-05",
+  "voucher_type": "Contra",
+  "narration": "AE-EV-047 Cash withdrawn from bank for office cash",
+  "balanced": true,
+  "totals": {
+    "debit": 30000.0,
+    "credit": 30000.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Cash in Hand",
+      "group": "Cash-in-Hand",
+      "check": true
+    },
+    {
+      "name": "HDFC Bank Current",
+      "group": "Bank Accounts",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Cash in Hand",
+      "group": "Cash-in-Hand",
+      "check": true,
+      "amount": 30000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "HDFC Bank Current",
+      "group": "Bank Accounts",
+      "check": true,
+      "amount": 30000.0
+    }
+  ],
+  "assumptions": []
+}

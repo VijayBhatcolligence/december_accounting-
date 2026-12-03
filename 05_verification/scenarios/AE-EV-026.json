@@ -1,0 +1,42 @@
+{
+  "event": "AE-EV-026",
+  "name": "Loading and unloading (hamali) charges paid in cash",
+  "date": "2026-11-05",
+  "voucher_type": "Payment",
+  "narration": "AE-EV-026 Loading and unloading (hamali) charges paid in cash",
+  "balanced": true,
+  "totals": {
+    "debit": 3500.0,
+    "credit": 3500.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Loading & Unloading Charges",
+      "group": "Indirect Expenses",
+      "check": true
+    },
+    {
+      "name": "Cash in Hand",
+      "group": "Cash-in-Hand",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Loading & Unloading Charges",
+      "group": "Indirect Expenses",
+      "check": true,
+      "amount": 3500.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Cash in Hand",
+      "group": "Cash-in-Hand",
+      "check": true,
+      "amount": 3500.0
+    }
+  ],
+  "assumptions": []
+}

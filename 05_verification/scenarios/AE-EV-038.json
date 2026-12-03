@@ -1,0 +1,42 @@
+{
+  "event": "AE-EV-038",
+  "name": "Local conveyance claim",
+  "date": "2026-11-05",
+  "voucher_type": "Journal",
+  "narration": "AE-EV-038 Local conveyance claim",
+  "balanced": true,
+  "totals": {
+    "debit": 1800.0,
+    "credit": 1800.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Conveyance Expenses",
+      "group": "Indirect Expenses",
+      "check": true
+    },
+    {
+      "name": "Employee Reimbursement Payable - Anitha",
+      "group": "Current Liabilities",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Conveyance Expenses",
+      "group": "Indirect Expenses",
+      "check": true,
+      "amount": 1800.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Employee Reimbursement Payable - Anitha",
+      "group": "Current Liabilities",
+      "check": true,
+      "amount": 1800.0
+    }
+  ],
+  "assumptions": []
+}

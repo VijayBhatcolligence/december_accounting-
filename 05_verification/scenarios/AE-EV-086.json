@@ -1,0 +1,42 @@
+{
+  "event": "AE-EV-086",
+  "name": "Reversal of prior month provision",
+  "date": "2026-11-05",
+  "voucher_type": "Journal",
+  "narration": "AE-EV-086 Reversal of prior month provision",
+  "balanced": true,
+  "totals": {
+    "debit": 180000.0,
+    "credit": 180000.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Outstanding Expenses",
+      "group": "Current Liabilities",
+      "check": true
+    },
+    {
+      "name": "Power & Fuel",
+      "group": "Direct Expenses",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Outstanding Expenses",
+      "group": "Current Liabilities",
+      "check": true,
+      "amount": 180000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Power & Fuel",
+      "group": "Direct Expenses",
+      "check": true,
+      "amount": 180000.0
+    }
+  ],
+  "assumptions": []
+}

@@ -1,0 +1,128 @@
+{
+  "event": "AE-EV-101",
+  "name": "Monthly payroll journal from payroll register",
+  "date": "2026-11-05",
+  "voucher_type": "Journal",
+  "narration": "AE-EV-101 Monthly payroll journal from payroll register",
+  "balanced": true,
+  "totals": {
+    "debit": 1278500.0,
+    "credit": 1278500.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Salaries & Wages",
+      "group": "Current Liabilities",
+      "check": true
+    },
+    {
+      "name": "Employer Contribution to PF",
+      "group": "Indirect Expenses",
+      "check": true
+    },
+    {
+      "name": "Employer Contribution to ESI",
+      "group": "Indirect Expenses",
+      "check": true
+    },
+    {
+      "name": "Salary Payable",
+      "group": "Current Liabilities",
+      "check": true
+    },
+    {
+      "name": "PF Payable",
+      "group": "Current Liabilities",
+      "check": true
+    },
+    {
+      "name": "ESI Payable",
+      "group": "Current Liabilities",
+      "check": true
+    },
+    {
+      "name": "Professional Tax Payable",
+      "group": "Current Liabilities",
+      "check": true
+    },
+    {
+      "name": "TDS Payable - Salary (old 192)",
+      "group": "Duties & Taxes",
+      "check": true
+    },
+    {
+      "name": "Staff Advances - Mahesh",
+      "group": "Loans & Advances (Asset)",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Salaries & Wages",
+      "group": "Current Liabilities",
+      "check": true,
+      "amount": 1200000.0
+    },
+    {
+      "side": "Dr",
+      "ledger": "Employer Contribution to PF",
+      "group": "Indirect Expenses",
+      "check": true,
+      "amount": 72000.0
+    },
+    {
+      "side": "Dr",
+      "ledger": "Employer Contribution to ESI",
+      "group": "Indirect Expenses",
+      "check": true,
+      "amount": 6500.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Salary Payable",
+      "group": "Current Liabilities",
+      "check": true,
+      "amount": 1041900.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "PF Payable",
+      "group": "Current Liabilities",
+      "check": true,
+      "amount": 144000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "ESI Payable",
+      "group": "Current Liabilities",
+      "check": true,
+      "amount": 8000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Professional Tax Payable",
+      "group": "Current Liabilities",
+      "check": true,
+      "amount": 9600.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "TDS Payable - Salary (old 192)",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 65000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Staff Advances - Mahesh",
+      "group": "Loans & Advances (Asset)",
+      "check": true,
+      "amount": 10000.0
+    }
+  ],
+  "assumptions": [
+    "PF admin charges ignored for simplicity"
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "event": "AE-EV-033",
+  "name": "Staff lunch catering (blocked ITC)",
+  "date": "2026-11-05",
+  "voucher_type": "Journal",
+  "narration": "AE-EV-033 Staff lunch catering (blocked ITC)",
+  "balanced": true,
+  "totals": {
+    "debit": 18900.0,
+    "credit": 18900.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Staff Welfare Expenses",
+      "group": "Indirect Expenses",
+      "check": true
+    },
+    {
+      "name": "Annapoorna Caterers (Creditor for Expenses)",
+      "group": "Sundry Creditors",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Staff Welfare Expenses",
+      "group": "Indirect Expenses",
+      "check": true,
+      "amount": 18900.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Annapoorna Caterers (Creditor for Expenses)",
+      "group": "Sundry Creditors",
+      "check": true,
+      "amount": 18900.0
+    }
+  ],
+  "assumptions": []
+}

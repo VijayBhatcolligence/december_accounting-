@@ -1,0 +1,42 @@
+{
+  "event": "AE-EV-107",
+  "name": "Interest on late deposit of TDS",
+  "date": "2026-11-05",
+  "voucher_type": "Payment",
+  "narration": "AE-EV-107 Interest on late deposit of TDS",
+  "balanced": true,
+  "totals": {
+    "debit": 113.0,
+    "credit": 113.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Interest on Delayed TDS",
+      "group": "Indirect Expenses",
+      "check": true
+    },
+    {
+      "name": "HDFC Bank Current",
+      "group": "Bank Accounts",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Interest on Delayed TDS",
+      "group": "Indirect Expenses",
+      "check": true,
+      "amount": 113.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "HDFC Bank Current",
+      "group": "Bank Accounts",
+      "check": true,
+      "amount": 113.0
+    }
+  ],
+  "assumptions": []
+}

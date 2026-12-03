@@ -1,0 +1,164 @@
+ledger,guessed_group,used_in_events
+HDFC Bank Current,Bank Accounts,34
+HDFC Bank EEFC/Current,Bank Accounts,1
+ICICI Bank Current,Bank Accounts,3
+Term Loan - ICICI,Bank Accounts,2
+Capital Work-in-Progress,Capital Account,1
+Cash Shortage Written Off,Cash-in-Hand,1
+Cash in Hand,Cash-in-Hand,5
+Petty Cash,Cash-in-Hand,3
+Bonus Payable,Current Liabilities,1
+ESI Payable,Current Liabilities,2
+Employee Reimbursement Payable - Anitha,Current Liabilities,2
+Employee Reimbursement Payable - Ravi Kumar,Current Liabilities,2
+F&F Settlement Payable,Current Liabilities,1
+Outstanding Expenses,Current Liabilities,4
+PF Payable,Current Liabilities,2
+Professional Tax Payable,Current Liabilities,2
+Provision for Doubtful Debts,Current Liabilities,1
+Provision for Doubtful Debts (P&L),Current Liabilities,1
+Provision for Expenses - Audit Fees,Current Liabilities,1
+Provision for Gratuity,Current Liabilities,1
+Provision for Inventory Write-down,Current Liabilities,1
+Provision for Leave Encashment,Current Liabilities,1
+Salaries & Wages,Current Liabilities,2
+Salary Payable,Current Liabilities,3
+Consumables & Stores,Direct Expenses,1
+Freight Inward,Direct Expenses,1
+Power & Fuel,Direct Expenses,3
+Power & Fuel - Diesel,Direct Expenses,1
+CGST Payable - RCM,Duties & Taxes,3
+GST Electronic Cash Ledger,Duties & Taxes,4
+IGST Payable - RCM,Duties & Taxes,2
+Input CGST,Duties & Taxes,15
+Input CGST - RCM,Duties & Taxes,2
+Input IGST,Duties & Taxes,13
+Input IGST - RCM,Duties & Taxes,1
+Input SGST,Duties & Taxes,15
+Input SGST - RCM,Duties & Taxes,2
+Output CGST,Duties & Taxes,6
+Output IGST,Duties & Taxes,5
+Output SGST,Duties & Taxes,6
+SGST Payable - RCM,Duties & Taxes,3
+TDS Payable - Contractors (old 194C),Duties & Taxes,7
+TDS Payable - Professional Fees (old 194J),Duties & Taxes,5
+TDS Payable - Purchase of Goods (old 194Q),Duties & Taxes,2
+TDS Payable - Rent (old 194I),Duties & Taxes,2
+TDS Payable - Salary (old 192),Duties & Taxes,3
+TDS Receivable,Duties & Taxes,2
+Computers,Fixed Assets,2
+Factory Building,Fixed Assets,1
+Plant & Machinery,Fixed Assets,3
+Repairs & Maintenance - Building,Fixed Assets,2
+Repairs & Maintenance - Machinery,Fixed Assets,1
+Vehicle Repairs,Fixed Assets,1
+ABC Inc. USA (Customer - USD),Indirect Expenses,3
+Accumulated Depreciation - Computers,Indirect Expenses,2
+Accumulated Depreciation - Furniture,Indirect Expenses,1
+Accumulated Depreciation - Plant & Machinery,Indirect Expenses,2
+Advertisement Expenses,Indirect Expenses,1
+Audit Fees,Indirect Expenses,1
+Bad Debts Written Off,Indirect Expenses,1
+Bank Charges,Indirect Expenses,2
+Bonus,Indirect Expenses,1
+Changes in Inventories,Indirect Expenses,1
+Chennai Branch,Indirect Expenses,2
+Conveyance Expenses,Indirect Expenses,2
+Courier & Postage,Indirect Expenses,1
+Current Tax Expense,Indirect Expenses,1
+Deferred Tax Expense,Indirect Expenses,1
+Deferred Tax Liability,Indirect Expenses,1
+Depreciation,Indirect Expenses,1
+Discount Allowed,Indirect Expenses,1
+Employer Contribution to ESI,Indirect Expenses,1
+Employer Contribution to PF,Indirect Expenses,1
+Foreign Exchange Gain,Indirect Expenses,1
+GRN Clearing (GRNI),Indirect Expenses,1
+Gratuity Expense,Indirect Expenses,1
+ITC Reversed - Reclaimable,Indirect Expenses,1
+Insurance,Indirect Expenses,1
+Interest Accrued but not Due,Indirect Expenses,1
+Interest on Delayed TDS,Indirect Expenses,1
+Interest on GST,Indirect Expenses,1
+Interest on Term Loan,Indirect Expenses,2
+Job Work Charges,Indirect Expenses,1
+Leave Encashment,Indirect Expenses,1
+Leave Encashment Expense,Indirect Expenses,1
+Legal Fees,Indirect Expenses,1
+Liabilities No Longer Required Written Back,Indirect Expenses,1
+Loading & Unloading Charges,Indirect Expenses,1
+Loss on Discard of Assets,Indirect Expenses,1
+Notice Pay Recovery,Indirect Expenses,1
+Office Expenses,Indirect Expenses,1
+Online Customers (Control),Indirect Expenses,1
+Payment Gateway Charges,Indirect Expenses,1
+Printing & Stationery,Indirect Expenses,2
+Professional Fees,Indirect Expenses,3
+Profit on Sale of Assets,Indirect Expenses,1
+Rent,Indirect Expenses,2
+Rent - Godown,Indirect Expenses,1
+Repairs & Maintenance - Others,Indirect Expenses,1
+Software Subscription,Indirect Expenses,1
+Staff Welfare Expenses,Indirect Expenses,2
+Suspense - Unidentified Receipts,Indirect Expenses,2
+Telephone & Internet,Indirect Expenses,2
+Travelling Expenses,Indirect Expenses,3
+Unrealised Exchange Gain,Indirect Expenses,1
+XYZ GmbH (Foreign Supplier),Indirect Expenses,1
+XYZ Pvt Ltd (Group Company),Indirect Expenses,1
+Interest Income on FD,Indirect Incomes,1
+Provision for Income Tax - TY 2026-27,Indirect Incomes,1
+Service Income - AMC,Indirect Incomes,1
+Shared Service Income,Indirect Incomes,1
+Advance Tax - TY 2026-27,Loans & Advances (Asset),1
+Advance from Customers - Ganesh Engineering,Loans & Advances (Asset),2
+Advance to Suppliers - Balaji Steels,Loans & Advances (Asset),1
+Capital Advances - AirTech,Loans & Advances (Asset),1
+Employee Advance - Ravi Kumar,Loans & Advances (Asset),1
+Prepaid Expenses - Insurance,Loans & Advances (Asset),2
+Prepaid Expenses - Software,Loans & Advances (Asset),2
+Security Deposits - Rent,Loans & Advances (Asset),1
+Staff Advances - Mahesh,Loans & Advances (Asset),2
+Unsecured Loan - Director,Loans (Liability),1
+Purchase Discount Received,Purchase Accounts,1
+Purchase Returns,Purchase Accounts,1
+Raw Material Purchase - Import,Purchase Accounts,1
+Sales - Domestic,Sales Accounts,4
+Sales - Export,Sales Accounts,1
+Sales Returns,Sales Accounts,1
+Abnormal Loss of Stock,Stock-in-Hand,1
+Inventories - Raw Material,Stock-in-Hand,1
+Inventory - Solvent,Stock-in-Hand,1
+Inventory Write-down (P&L),Stock-in-Hand,1
+Raw Material Inventory,Stock-in-Hand,1
+Raw Material Purchase,Stock-in-Hand,3
+Stock Transfer to Branch,Stock-in-Hand,1
+AdMark (Creditor for Expenses),Sundry Creditors,1
+Adv. S. Murthy (Supplier),Sundry Creditors,1
+Annapoorna Caterers (Creditor for Expenses),Sundry Creditors,1
+BESCOM (Creditor for Expenses),Sundry Creditors,1
+Balaji Steels (Supplier),Sundry Creditors,5
+Bharti Airtel (Creditor for Expenses),Sundry Creditors,2
+BuildRight Pvt Ltd (Supplier),Sundry Creditors,1
+CloudBooks (Creditor for Expenses),Sundry Creditors,1
+CoolAir Services (Creditor for Expenses),Sundry Creditors,1
+Deccan Polymers (Supplier),Sundry Creditors,2
+Erectors & Co (Capital Creditor),Sundry Creditors,1
+K. Ramesh (Creditor for Expenses),Sundry Creditors,1
+Om Packaging (Supplier),Sundry Creditors,1
+Precision Tools (Capital Creditor),Sundry Creditors,1
+Raghu Hardware (Supplier),Sundry Creditors,2
+Rao & Associates (Supplier),Sundry Creditors,5
+SkyWay Travels (Creditor for Expenses),Sundry Creditors,1
+Sree Ganesh Transport (Supplier),Sundry Creditors,1
+Sri Venkatesh Electroplaters (Supplier),Sundry Creditors,1
+Sunrise Properties (Creditor for Expenses),Sundry Creditors,1
+Vijaya Stationers (Creditor for Expenses),Sundry Creditors,1
+Chennai Agencies (Customer),Sundry Debtors,2
+Ganesh Engineering (Customer),Sundry Debtors,1
+Kumar Traders (Customer),Sundry Debtors,3
+Metro Scrap (Customer),Sundry Debtors,1
+Prestige Facilities (Customer),Sundry Debtors,2
+Rakesh Motors (Customer),Sundry Debtors,1
+Sri Lakshmi Traders (Customer),Sundry Debtors,4
+Star Retail (Customer),Sundry Debtors,1

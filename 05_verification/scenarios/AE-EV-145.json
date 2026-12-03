@@ -1,0 +1,42 @@
+{
+  "event": "AE-EV-145",
+  "name": "Closing stock for monthly MIS (periodic method)",
+  "date": "2026-11-05",
+  "voucher_type": "Journal",
+  "narration": "AE-EV-145 Closing stock for monthly MIS (periodic method)",
+  "balanced": true,
+  "totals": {
+    "debit": 850000.0,
+    "credit": 850000.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Inventories - Raw Material",
+      "group": "Stock-in-Hand",
+      "check": true
+    },
+    {
+      "name": "Changes in Inventories",
+      "group": "Indirect Expenses",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Inventories - Raw Material",
+      "group": "Stock-in-Hand",
+      "check": true,
+      "amount": 850000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Changes in Inventories",
+      "group": "Indirect Expenses",
+      "check": true,
+      "amount": 850000.0
+    }
+  ],
+  "assumptions": []
+}

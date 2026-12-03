@@ -1,0 +1,54 @@
+{
+  "event": "AE-EV-124",
+  "name": "Cross-charge of shared services to group company [Conditional]",
+  "date": "2026-11-05",
+  "voucher_type": "Journal",
+  "narration": "AE-EV-124 Cross-charge of shared services to group company [Conditional]",
+  "balanced": true,
+  "totals": {
+    "debit": 236000.0,
+    "credit": 236000.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "XYZ Pvt Ltd (Group Company)",
+      "group": "Indirect Expenses",
+      "check": true
+    },
+    {
+      "name": "Shared Service Income",
+      "group": "Indirect Incomes",
+      "check": true
+    },
+    {
+      "name": "Output IGST",
+      "group": "Duties & Taxes",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "XYZ Pvt Ltd (Group Company)",
+      "group": "Indirect Expenses",
+      "check": true,
+      "amount": 236000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Shared Service Income",
+      "group": "Indirect Incomes",
+      "check": true,
+      "amount": 200000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Output IGST",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 36000.0
+    }
+  ],
+  "assumptions": []
+}

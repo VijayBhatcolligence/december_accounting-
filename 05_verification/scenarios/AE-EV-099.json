@@ -1,0 +1,42 @@
+{
+  "event": "AE-EV-099",
+  "name": "Security deposit paid for premises",
+  "date": "2026-11-05",
+  "voucher_type": "Payment",
+  "narration": "AE-EV-099 Security deposit paid for premises",
+  "balanced": true,
+  "totals": {
+    "debit": 450000.0,
+    "credit": 450000.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Security Deposits - Rent",
+      "group": "Loans & Advances (Asset)",
+      "check": true
+    },
+    {
+      "name": "HDFC Bank Current",
+      "group": "Bank Accounts",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Security Deposits - Rent",
+      "group": "Loans & Advances (Asset)",
+      "check": true,
+      "amount": 450000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "HDFC Bank Current",
+      "group": "Bank Accounts",
+      "check": true,
+      "amount": 450000.0
+    }
+  ],
+  "assumptions": []
+}

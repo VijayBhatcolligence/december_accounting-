@@ -1,0 +1,66 @@
+{
+  "event": "AE-EV-008",
+  "name": "Sales return of goods with GST credit note",
+  "date": "2026-11-05",
+  "voucher_type": "Credit Note",
+  "narration": "AE-EV-008 Sales return of goods with GST credit note",
+  "balanced": true,
+  "totals": {
+    "debit": 29500.0,
+    "credit": 29500.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Sales Returns",
+      "group": "Sales Accounts",
+      "check": true
+    },
+    {
+      "name": "Output CGST",
+      "group": "Duties & Taxes",
+      "check": true
+    },
+    {
+      "name": "Output SGST",
+      "group": "Duties & Taxes",
+      "check": true
+    },
+    {
+      "name": "Sri Lakshmi Traders (Customer)",
+      "group": "Sundry Debtors",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Sales Returns",
+      "group": "Sales Accounts",
+      "check": true,
+      "amount": 25000.0
+    },
+    {
+      "side": "Dr",
+      "ledger": "Output CGST",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 2250.0
+    },
+    {
+      "side": "Dr",
+      "ledger": "Output SGST",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 2250.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Sri Lakshmi Traders (Customer)",
+      "group": "Sundry Debtors",
+      "check": true,
+      "amount": 29500.0
+    }
+  ],
+  "assumptions": []
+}

@@ -1,0 +1,42 @@
+{
+  "event": "AE-EV-024",
+  "name": "Factory electricity bill",
+  "date": "2026-11-05",
+  "voucher_type": "Journal",
+  "narration": "AE-EV-024 Factory electricity bill",
+  "balanced": true,
+  "totals": {
+    "debit": 185000.0,
+    "credit": 185000.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Power & Fuel",
+      "group": "Direct Expenses",
+      "check": true
+    },
+    {
+      "name": "BESCOM (Creditor for Expenses)",
+      "group": "Sundry Creditors",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Power & Fuel",
+      "group": "Direct Expenses",
+      "check": true,
+      "amount": 185000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "BESCOM (Creditor for Expenses)",
+      "group": "Sundry Creditors",
+      "check": true,
+      "amount": 185000.0
+    }
+  ],
+  "assumptions": []
+}

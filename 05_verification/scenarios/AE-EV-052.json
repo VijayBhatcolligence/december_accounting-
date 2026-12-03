@@ -1,0 +1,54 @@
+{
+  "event": "AE-EV-052",
+  "name": "Bank charges debited by bank",
+  "date": "2026-11-05",
+  "voucher_type": "Payment",
+  "narration": "AE-EV-052 Bank charges debited by bank",
+  "balanced": true,
+  "totals": {
+    "debit": 590.0,
+    "credit": 590.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Bank Charges",
+      "group": "Indirect Expenses",
+      "check": true
+    },
+    {
+      "name": "Input IGST",
+      "group": "Duties & Taxes",
+      "check": true
+    },
+    {
+      "name": "HDFC Bank Current",
+      "group": "Bank Accounts",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Bank Charges",
+      "group": "Indirect Expenses",
+      "check": true,
+      "amount": 500.0
+    },
+    {
+      "side": "Dr",
+      "ledger": "Input IGST",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 90.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "HDFC Bank Current",
+      "group": "Bank Accounts",
+      "check": true,
+      "amount": 590.0
+    }
+  ],
+  "assumptions": []
+}

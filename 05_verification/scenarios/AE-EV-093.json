@@ -1,0 +1,66 @@
+{
+  "event": "AE-EV-093",
+  "name": "Monthly depreciation run",
+  "date": "2026-11-05",
+  "voucher_type": "Journal",
+  "narration": "AE-EV-093 Monthly depreciation run",
+  "balanced": true,
+  "totals": {
+    "debit": 125000.0,
+    "credit": 125000.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Depreciation",
+      "group": "Indirect Expenses",
+      "check": true
+    },
+    {
+      "name": "Accumulated Depreciation - Plant & Machinery",
+      "group": "Indirect Expenses",
+      "check": true
+    },
+    {
+      "name": "Accumulated Depreciation - Computers",
+      "group": "Indirect Expenses",
+      "check": true
+    },
+    {
+      "name": "Accumulated Depreciation - Furniture",
+      "group": "Indirect Expenses",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Depreciation",
+      "group": "Indirect Expenses",
+      "check": true,
+      "amount": 125000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Accumulated Depreciation - Plant & Machinery",
+      "group": "Indirect Expenses",
+      "check": true,
+      "amount": 95000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Accumulated Depreciation - Computers",
+      "group": "Indirect Expenses",
+      "check": true,
+      "amount": 18000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Accumulated Depreciation - Furniture",
+      "group": "Indirect Expenses",
+      "check": true,
+      "amount": 12000.0
+    }
+  ],
+  "assumptions": []
+}

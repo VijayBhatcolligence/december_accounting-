@@ -1,0 +1,66 @@
+{
+  "event": "AE-EV-010",
+  "name": "Debit note to customer for upward price revision",
+  "date": "2026-11-05",
+  "voucher_type": "Sales",
+  "narration": "AE-EV-010 Debit note to customer for upward price revision",
+  "balanced": true,
+  "totals": {
+    "debit": 11800.0,
+    "credit": 11800.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Sri Lakshmi Traders (Customer)",
+      "group": "Sundry Debtors",
+      "check": true
+    },
+    {
+      "name": "Sales - Domestic",
+      "group": "Sales Accounts",
+      "check": true
+    },
+    {
+      "name": "Output CGST",
+      "group": "Duties & Taxes",
+      "check": true
+    },
+    {
+      "name": "Output SGST",
+      "group": "Duties & Taxes",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Sri Lakshmi Traders (Customer)",
+      "group": "Sundry Debtors",
+      "check": true,
+      "amount": 11800.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Sales - Domestic",
+      "group": "Sales Accounts",
+      "check": true,
+      "amount": 10000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Output CGST",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 900.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Output SGST",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 900.0
+    }
+  ],
+  "assumptions": []
+}

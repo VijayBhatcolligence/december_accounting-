@@ -1,0 +1,66 @@
+{
+  "event": "AE-EV-007",
+  "name": "Cash sale at counter",
+  "date": "2026-11-05",
+  "voucher_type": "Receipt",
+  "narration": "AE-EV-007 Cash sale at counter",
+  "balanced": true,
+  "totals": {
+    "debit": 23600.0,
+    "credit": 23600.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Cash in Hand",
+      "group": "Cash-in-Hand",
+      "check": true
+    },
+    {
+      "name": "Sales - Domestic",
+      "group": "Sales Accounts",
+      "check": true
+    },
+    {
+      "name": "Output CGST",
+      "group": "Duties & Taxes",
+      "check": true
+    },
+    {
+      "name": "Output SGST",
+      "group": "Duties & Taxes",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Cash in Hand",
+      "group": "Cash-in-Hand",
+      "check": true,
+      "amount": 23600.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Sales - Domestic",
+      "group": "Sales Accounts",
+      "check": true,
+      "amount": 20000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Output CGST",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 1800.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Output SGST",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 1800.0
+    }
+  ],
+  "assumptions": []
+}

@@ -1,0 +1,56 @@
+{
+  "event": "AE-EV-058",
+  "name": "Auto-debit for loan EMI",
+  "date": "2026-11-05",
+  "voucher_type": "Payment",
+  "narration": "AE-EV-058 Auto-debit for loan EMI",
+  "balanced": true,
+  "totals": {
+    "debit": 52000.0,
+    "credit": 52000.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Term Loan - ICICI",
+      "group": "Bank Accounts",
+      "check": true
+    },
+    {
+      "name": "Interest on Term Loan",
+      "group": "Indirect Expenses",
+      "check": true
+    },
+    {
+      "name": "ICICI Bank Current",
+      "group": "Bank Accounts",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Term Loan - ICICI",
+      "group": "Bank Accounts",
+      "check": true,
+      "amount": 38500.0
+    },
+    {
+      "side": "Dr",
+      "ledger": "Interest on Term Loan",
+      "group": "Indirect Expenses",
+      "check": true,
+      "amount": 13500.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "ICICI Bank Current",
+      "group": "Bank Accounts",
+      "check": true,
+      "amount": 52000.0
+    }
+  ],
+  "assumptions": [
+    "No month-end interest accrual was booked; if booked, debit 'Interest Accrued but not Due' instead"
+  ]
+}

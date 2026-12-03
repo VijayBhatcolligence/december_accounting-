@@ -1,0 +1,66 @@
+{
+  "event": "AE-EV-115",
+  "name": "Discharge of RCM liability",
+  "date": "2026-11-05",
+  "voucher_type": "Journal",
+  "narration": "AE-EV-115 Discharge of RCM liability",
+  "balanced": true,
+  "totals": {
+    "debit": 15400.0,
+    "credit": 15400.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "CGST Payable - RCM",
+      "group": "Duties & Taxes",
+      "check": true
+    },
+    {
+      "name": "SGST Payable - RCM",
+      "group": "Duties & Taxes",
+      "check": true
+    },
+    {
+      "name": "IGST Payable - RCM",
+      "group": "Duties & Taxes",
+      "check": true
+    },
+    {
+      "name": "GST Electronic Cash Ledger",
+      "group": "Duties & Taxes",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "CGST Payable - RCM",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 7200.0
+    },
+    {
+      "side": "Dr",
+      "ledger": "SGST Payable - RCM",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 7200.0
+    },
+    {
+      "side": "Dr",
+      "ledger": "IGST Payable - RCM",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 1000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "GST Electronic Cash Ledger",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 15400.0
+    }
+  ],
+  "assumptions": []
+}

@@ -1,0 +1,42 @@
+{
+  "event": "AE-EV-013",
+  "name": "Purchase of consumables from unregistered supplier",
+  "date": "2026-11-05",
+  "voucher_type": "Journal",
+  "narration": "AE-EV-013 Purchase of consumables from unregistered supplier",
+  "balanced": true,
+  "totals": {
+    "debit": 15000.0,
+    "credit": 15000.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Consumables & Stores",
+      "group": "Direct Expenses",
+      "check": true
+    },
+    {
+      "name": "Raghu Hardware (Supplier)",
+      "group": "Sundry Creditors",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Consumables & Stores",
+      "group": "Direct Expenses",
+      "check": true,
+      "amount": 15000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Raghu Hardware (Supplier)",
+      "group": "Sundry Creditors",
+      "check": true,
+      "amount": 15000.0
+    }
+  ],
+  "assumptions": []
+}

@@ -1,0 +1,42 @@
+{
+  "event": "AE-EV-148",
+  "name": "Current tax provision",
+  "date": "2026-11-05",
+  "voucher_type": "Journal",
+  "narration": "AE-EV-148 Current tax provision",
+  "balanced": true,
+  "totals": {
+    "debit": 550000.0,
+    "credit": 550000.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Current Tax Expense",
+      "group": "Indirect Expenses",
+      "check": true
+    },
+    {
+      "name": "Provision for Income Tax - TY 2026-27",
+      "group": "Indirect Incomes",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Current Tax Expense",
+      "group": "Indirect Expenses",
+      "check": true,
+      "amount": 550000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Provision for Income Tax - TY 2026-27",
+      "group": "Indirect Incomes",
+      "check": true,
+      "amount": 550000.0
+    }
+  ],
+  "assumptions": []
+}

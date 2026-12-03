@@ -1,0 +1,42 @@
+{
+  "event": "AE-EV-043",
+  "name": "Replenishment of petty cash imprest",
+  "date": "2026-11-05",
+  "voucher_type": "Contra",
+  "narration": "AE-EV-043 Replenishment of petty cash imprest",
+  "balanced": true,
+  "totals": {
+    "debit": 17350.0,
+    "credit": 17350.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Petty Cash",
+      "group": "Cash-in-Hand",
+      "check": true
+    },
+    {
+      "name": "HDFC Bank Current",
+      "group": "Bank Accounts",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Petty Cash",
+      "group": "Cash-in-Hand",
+      "check": true,
+      "amount": 17350.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "HDFC Bank Current",
+      "group": "Bank Accounts",
+      "check": true,
+      "amount": 17350.0
+    }
+  ],
+  "assumptions": []
+}

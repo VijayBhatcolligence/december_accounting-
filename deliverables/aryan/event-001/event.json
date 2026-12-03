@@ -1,0 +1,26 @@
+{
+  "event_type": "invoice_approved",
+  "source_app": "tally_maker",
+  "source_key": "tally_maker/invoice/SI/26-27/0420",
+  "source_doc_type": "sales_invoice",
+  "source_doc_no": "SI/26-27/0420",
+  "source_refs": [],
+  "book_id": "c922b561-60fe-443d-9e28-ff67d5da005b",
+  "event_date": "2026-12-02",
+  "made_by": "Accounts Executive",
+  "approved_by": "Accounts Manager",
+  "facts": {
+    "invoice_no": "SI/26-27/0420",
+    "seller_gstin": "29AAECU0000U1Z1",
+    "invoice_date": "2026-12-02",
+    "due_date": "2027-01-01",
+    "customer_party_id": "e7154d24-5f3a-464b-85e2-a09f6d6a02f5",
+    "place_of_supply": "29",
+    "tax_type": "cgst_sgst",
+    "taxable_value": "500000.00",
+    "cgst": "45000.00",
+    "sgst": "45000.00",
+    "igst": "0.00",
+    "total": "590000.00"
+  }
+}

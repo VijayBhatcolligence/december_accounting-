@@ -1,0 +1,946 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vendor Customer ER</title>
+<style>
+  :root{
+    --bg:#f4f5f7; --grid:#d8dbe2; --ink:#111827; --muted:#6b7280; --line:#e5e7eb; --panel:#ffffff;
+    --fin:#4f46e5; --fin-soft:#eef2ff; --fin-line:#475569;
+    --acct:#b45309; --acct-soft:#fff7ed;
+    --creditor:#2563eb; --creditor-soft:#dbeafe; --creditor-band:#e8f0fe;
+    --debtor:#c2410c; --debtor-soft:#ffedd5; --debtor-band:#fff0e3;
+    --shared-fin:#475569; --shared-fin-soft:#e2e8f0; --shared-band:#e2f5ef;
+    --pc:#0f766e;  --pc-soft:#ecfdf5;  --pc-line:#0f766e;
+    --later:#d97706; --pk:#b45309; --pk-bg:#fef3c7; --fk:#1d4ed8; --fk-bg:#dbeafe; --sel:#4f46e5;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 "Segoe UI",system-ui,-apple-system,sans-serif}
+  .app{display:flex;flex-direction:column;min-height:100vh}
+  header{position:sticky;top:0;z-index:10;height:52px;display:flex;align-items:center;gap:18px;padding:0 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+  header .brand strong{font-size:15px}
+  header .brand span{color:var(--muted);margin-left:8px}
+  header code{font-family:Consolas,ui-monospace,monospace}
+  .tools{display:flex;align-items:center;gap:6px;margin-left:auto}
+  .tools button{height:30px;min-width:30px;padding:0 10px;border:1px solid #d1d5db;border-radius:6px;background:#fff;color:var(--ink);font:inherit;cursor:pointer}
+  .tools button:hover{background:#f3f4f6}
+  .tools #zoomPct{min-width:48px;text-align:center;font-variant-numeric:tabular-nums;color:var(--muted)}
+  .tools label{display:flex;align-items:center;gap:5px;margin-left:10px;color:var(--muted);cursor:pointer;user-select:none}
+  .views{display:inline-flex;margin-right:10px}
+  .views button{border-radius:0;margin-left:-1px}
+  .views button:first-child{border-radius:6px 0 0 6px;margin-left:0}
+  .views button:last-child{border-radius:0 6px 6px 0}
+  .views button.on{background:var(--fin);border-color:var(--fin);color:#fff}
+  .band rect{stroke-width:1.5;stroke-dasharray:10 8}
+  .band text{font:700 34px "Segoe UI",system-ui,sans-serif;letter-spacing:.04em}
+  .below{background:var(--panel);border-top:1px solid var(--line);padding:22px 28px 60px}
+  .below .inner{max-width:1500px;margin:0 auto}
+  .chips{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:18px}
+  .chips h4{margin:0 10px 0 0;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .chips h4 i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+  .chips .sep{width:100%;height:0}
+  .tl{padding:4px 10px;border:1px solid var(--line);border-radius:99px;background:#fff;font:inherit;color:var(--ink);cursor:pointer;font-family:Consolas,"Cascadia Mono",ui-monospace,monospace;font-size:12.5px}
+  .tl:hover{background:#f3f4f6}
+  .tl.on{background:var(--fin-soft);color:var(--fin);border-color:var(--fin);font-weight:600}
+  .tl small{color:var(--muted);font-family:"Segoe UI",system-ui,sans-serif;margin-left:6px}
+  .howto{margin:0 0 18px;padding:10px 12px;border-radius:8px;background:#f9fafb;color:var(--muted);font-size:12px;line-height:1.5}
+  .howto b{color:var(--ink);font-weight:600}
+  .d{padding:18px 20px;border:1px solid var(--line);border-radius:10px;background:#fff;margin-bottom:28px}
+  .d.sel{border-color:var(--sel);box-shadow:0 0 0 3px rgba(79,70,229,.12)}
+  .cols2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 32px}
+  .cols2 > *{min-width:0}
+  @media (max-width:900px){.cols2{grid-template-columns:1fr}}
+  .ref h2.sec{margin:30px 0 12px;font-size:15px}
+  .ref h2.sec i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:8px;vertical-align:-1px}
+  .show{float:right;margin-left:12px;padding:3px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;font:inherit;font-size:12px;cursor:pointer}
+  .show:hover{background:#f3f4f6}
+  #selbar{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:none;padding:7px 14px;border-radius:99px;background:#111827;color:#f9fafb;font-size:12px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:4;white-space:nowrap}
+  #selbar code{font-family:Consolas,ui-monospace,monospace;color:#fde68a}
+  main{position:relative;overflow:hidden;cursor:grab;height:calc(100vh - 52px);min-height:520px;background-image:radial-gradient(#cfd3db 1px,transparent 1.3px);background-size:24px 24px;contain:strict}
+  #world{will-change:transform}
+  svg#svg text{text-rendering:optimizeSpeed}
+  main.panning{cursor:grabbing}
+  svg#svg{width:100%;height:100%;display:block}
+  #tip{position:absolute;pointer-events:none;display:none;max-width:360px;padding:8px 10px;background:#111827;color:#f9fafb;border-radius:6px;font-size:12px;line-height:1.4;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:5}
+  #tip code{font-family:Consolas,ui-monospace,monospace;color:#fde68a}
+  .legend{position:absolute;left:14px;bottom:14px;background:rgba(255,255,255,.95);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:12px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+  .legend{display:grid;grid-template-columns:auto auto;column-gap:24px}
+  .legend h5{grid-column:1/-1;margin:0 0 6px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .legend .row{display:flex;align-items:center;gap:8px;margin:3px 0}
+  .legend svg{width:64px;height:18px;flex:none}
+  .legend .badge{display:inline-block;padding:0 5px;border-radius:4px;font-size:10px;font-weight:700;line-height:16px}
+  .minimap{position:absolute;right:14px;bottom:14px;width:240px;height:150px;background:rgba(255,255,255,.95);border:1px solid var(--line);border-radius:8px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.06);cursor:pointer}
+  .minimap svg{width:100%;height:100%;display:block}
+  /* right panel */
+  .d h2{margin:0;font-size:16px;font-family:Consolas,ui-monospace,monospace;word-break:break-all}
+  .d h2 small{display:block;font:12px "Segoe UI",system-ui,sans-serif;color:var(--muted);margin-top:2px;word-break:normal}
+  .d .kind{display:inline-block;margin:8px 0 10px;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:600}
+  .d p{margin:0 0 10px;color:#374151}
+  .d h3{margin:14px 0 6px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .d ul{margin:0;padding-left:18px}
+  .d li{margin:3px 0}
+  .d code{font-family:Consolas,ui-monospace,monospace;font-size:12px;background:#f3f4f6;padding:1px 4px;border-radius:3px}
+  .d table{border-collapse:collapse;width:100%;font-size:12px}
+  .d td{padding:3px 4px;border-top:1px solid var(--line);vertical-align:top}
+  .d td:first-child{font-family:Consolas,ui-monospace,monospace;white-space:nowrap}
+  .d td.t{color:var(--muted);font-family:Consolas,ui-monospace,monospace;white-space:nowrap}
+  .d .b{display:inline-block;padding:0 4px;border-radius:3px;font-size:10px;font-weight:700;margin-right:3px;vertical-align:1px}
+  .b.pk{color:var(--pk);background:var(--pk-bg)} .b.fk{color:var(--fk);background:var(--fk-bg)}
+  .steps li{margin:6px 0}
+  .steps b{font-weight:600}
+  /* svg */
+  .tbl{cursor:pointer}
+  .tbl .box{fill:#fff;stroke:#c7cbd4;stroke-width:1}
+  .tbl .hd text{fill:#fff}
+  .tbl .nm{font:13px "Segoe UI",system-ui,sans-serif;fill:#111827}
+  .tbl .ty{font:12px Consolas,"Cascadia Mono",ui-monospace,monospace;fill:#6b7280}
+  .tbl .nl{font:10.5px "Segoe UI",system-ui,sans-serif;fill:#9ca3af}
+  .tbl .sec{fill:#f9fafb}
+  .tbl .sect{font:italic 11px "Segoe UI",system-ui,sans-serif;fill:#6b7280}
+  .tbl .ft{font:11px "Segoe UI",system-ui,sans-serif;fill:#6b7280}
+  .tbl .bd{font:bold 9.5px "Segoe UI",system-ui,sans-serif}
+  .tbl.sel .box{stroke:var(--sel);stroke-width:2.5}
+  .tbl.dim{opacity:.28}
+  .rel path.l{fill:none;stroke-width:1.6}
+  .rel path.hit{fill:none;stroke:transparent;stroke-width:14;cursor:pointer}
+  .rel.fin path.l,.rel.fin .sym{stroke:var(--fin-line)}
+  .rel.pc  path.l,.rel.pc  .sym{stroke:var(--pc-line)}
+  .rel.later path.l{stroke:var(--later);stroke-dasharray:7 5}
+  .rel.later .sym{stroke:var(--later)}
+  .rel .sym{fill:none;stroke-width:1.6}
+  .rel .sym circle{fill:#f4f5f7}
+  .rel.hl path.l{stroke-width:3}
+  .rel.hl .sym{stroke-width:2.4}
+  .rel.dim{opacity:.18}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand"><strong>Vendor &amp; customer creation</strong><span>schemas <code>fin</code> and <code>pc</code> · 28 tables · 5 Nov 2026</span></div>
+    <div class="tools">
+      <span class="views" role="group" aria-label="Which side to show">
+        <button data-view="all" class="on">All</button><button data-view="vendor">Vendor</button><button data-view="customer">Customer</button>
+      </span>
+      <button id="zoomOut" title="Zoom out (−)">−</button>
+      <span id="zoomPct">100%</span>
+      <button id="zoomIn" title="Zoom in (+)">+</button>
+      <button id="fit" title="Fit everything (F)">Fit</button>
+      <button id="one" title="Actual size (0)">100%</button>
+      <button id="reset" title="Put the tables back where they started">Reset layout</button>
+      <label><input type="checkbox" id="showLater" checked> links set at approval</label>
+      <label><input type="checkbox" id="showTypes" checked> types</label>
+    </div>
+  </header>
+  <main id="canvas">
+    <svg id="svg" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+      </defs>
+      <g id="world">
+        <g id="bands"></g>
+        <g id="rels"></g>
+        <g id="tables"></g>
+      </g>
+    </svg>
+    <div id="tip"></div>
+    <div class="legend">
+      <h5>Reading the diagram</h5>
+      <div class="row"><svg viewBox="0 0 64 18"><path d="M4 9H60" stroke="#475569" stroke-width="1.6"/><path d="M20 9L4 3M20 9L4 9M20 9L4 15" stroke="#475569" stroke-width="1.6" fill="none"/><circle cx="26" cy="9" r="4" fill="#fff" stroke="#475569" stroke-width="1.6"/><path d="M48 3V15M54 3V15" stroke="#475569" stroke-width="1.6"/></svg><span>many (0..n) → exactly one</span></div>
+      <div class="row"><svg viewBox="0 0 64 18"><path d="M4 9H60" stroke="#475569" stroke-width="1.6"/><path d="M20 9L4 3M20 9L4 9M20 9L4 15" stroke="#475569" stroke-width="1.6" fill="none"/><circle cx="26" cy="9" r="4" fill="#fff" stroke="#475569" stroke-width="1.6"/><path d="M50 3V15" stroke="#475569" stroke-width="1.6"/><circle cx="42" cy="9" r="4" fill="#fff" stroke="#475569" stroke-width="1.6"/></svg><span>many → zero or one (nullable FK)</span></div>
+      <div class="row"><svg viewBox="0 0 64 18"><path d="M4 9H60" stroke="#475569" stroke-width="1.6"/></svg><span>foreign key inside Finance</span></div>
+      <div class="row"><svg viewBox="0 0 64 18"><path d="M4 9H60" stroke="#0f766e" stroke-width="1.6"/></svg><span>foreign key into Parties &amp; Contacts</span></div>
+      <div class="row"><svg viewBox="0 0 64 18"><path d="M4 9H60" stroke="#d97706" stroke-width="1.6" stroke-dasharray="7 5"/></svg><span>set at approval</span></div>
+      <div class="row"><span class="badge" style="color:#fff;background:var(--creditor)">fin</span><span>creditor and vendor tables</span></div>
+      <div class="row"><span class="badge" style="color:#fff;background:var(--debtor)">fin</span><span>debtor and customer tables</span></div>
+      <div class="row"><span class="badge" style="color:#fff;background:var(--pc)">pc</span><span>shared: Parties &amp; Contacts</span></div>
+      <div class="row"><span class="badge" style="color:#fff;background:var(--shared-fin)">fin</span><span>shared: chart of accounts, GST state codes</span></div>
+      <div class="row"><span class="badge" style="color:var(--pk);background:var(--pk-bg)">PK</span><span class="badge" style="color:var(--fk);background:var(--fk-bg)">FK</span><span>primary key · foreign key · <i style="color:#9ca3af">null</i> = optional column</span></div>
+    </div>
+    <div class="minimap"><svg id="mini"></svg></div>
+    <div id="selbar"></div>
+  </main>
+  <section class="below"><div class="inner">
+    <div class="chips" id="list"></div>
+    <div class="d" id="details"></div>
+    <div class="ref" id="reference"></div>
+  </div></section>
+</div>
+
+<script>
+// ───────────────────────────── data ─────────────────────────────
+// c(name, type, flags, comment)  flags: p = primary key, f = foreign key, n = nullable
+const c = (n, t, f = '', d = '') => ({ n, t, pk: f.includes('p'), fk: f.includes('f'), nul: f.includes('n'), d });
+const s = (label) => ({ sec: label });
+
+const TABLES = [
+  // ── Parties & Contacts (reuse, as they are in the runtime SQL) ──
+  { id: 'pc.operated_party', schema: 'pc', name: 'operated_party', kind: 'our company · reuse',
+    note: 'States that the workspace operates the business of a party for a period. Finance points at it to say which of our companies the vendor or customer belongs to.',
+    cols: [
+      c('operated_party_id', 'uuid', 'p'), c('workspace_id', 'text'), c('party_id', 'uuid', 'f', 'the party that is our company'),
+      c('since', 'date', 'n'), c('until', 'date', 'n'), c('recorded_at', 'timestamptz'), c('updated_at', 'timestamptz') ],
+    keys: ['PRIMARY KEY (operated_party_id)', 'UNIQUE (workspace_id, operated_party_id)'],
+    checks: ['since < until'], indexes: ['(workspace_id, party_id)'] },
+  { id: 'pc.party', schema: 'pc', name: 'party', kind: 'the vendor or customer as a legal person · reuse',
+    note: 'The vendor or customer itself: a master entity shared by every context. One party can be both: both requests look it up by PAN and GSTIN first and reuse it when it exists, so no second party is created. PAN and GSTIN live in pc.party_identifier, the address in pc.business_location, the contact people in pc.contact. Finance keeps only party_id.',
+    cols: [
+      c('party_id', 'uuid', 'pf', 'same value as the private anchor'), c('workspace_id', 'text'), c('party_kind', 'text', '', 'person | organization'),
+      c('legal_name', 'text', 'n'), c('legal_form_code', 'text', 'fn', 'pc.legal_form, e.g. IN_PVT_LTD'), c('recorded_at', 'timestamptz'), c('updated_at', 'timestamptz') ],
+    keys: ['PRIMARY KEY (party_id)', 'UNIQUE (workspace_id, party_id)', 'FK (workspace_id, party_id, party_kind) → pc.private_anchor', 'FK legal_form_code → pc.legal_form'],
+    checks: ["party_kind IN ('person', 'organization')", 'legal form only on an organization', 'legal_name not blank'],
+    writes: [['RegisterSupplier · RegisterCustomer', 'AM approval', 'one row from section A of the request; none when the party is reused']] },
+  { id: 'pc.party_standing', schema: 'pc', name: 'party_standing', kind: "'supplier' or 'customer' standing · reuse",
+    note: "The party's standing towards our company: standing_type_code = 'supplier' or 'customer'. A party that is both has one row of each. The table is in the runtime SQL but not yet in the engine; both type rows are still to be seeded.",
+    cols: [
+      c('party_standing_id', 'uuid', 'p'), c('workspace_id', 'text'), c('party_id', 'uuid', 'f'), c('operated_party_id', 'uuid', 'f', 'supplier or customer of WHICH of our companies'),
+      c('standing_type_code', 'text', 'f', "pc.party_standing_type: 'supplier' | 'customer'"), c('trade_name_id', 'uuid', 'fn', 'pc.party_trade_name'),
+      c('since', 'date', 'n'), c('until', 'date', 'n'), c('recorded_at', 'timestamptz'), c('updated_at', 'timestamptz') ],
+    keys: ['PRIMARY KEY (party_standing_id)', 'FK (workspace_id, party_id) → pc.party', 'FK (workspace_id, operated_party_id) → pc.operated_party', 'FK standing_type_code → pc.party_standing_type', 'FK (workspace_id, party_id, trade_name_id) → pc.party_trade_name'],
+    checks: ['since < until', 'known periods of the same standing do not overlap (EXCLUDE gist)'],
+    writes: [['RegisterSupplier · RegisterCustomer', 'AM approval', "one row: 'supplier' or 'customer' towards our company, under the trade name"], ['CloseCreditorAccount', 'later (T17)', 'until: closing the account ends the standing']] },
+  { id: 'pc.party_identifier', schema: 'pc', name: 'party_identifier', kind: 'PAN, every GSTIN, Udyam · reuse',
+    note: 'One row per identifier the party holds: the PAN (scheme IN_PAN), each GSTIN (IN_GST, one per state, the state in jurisdiction_scope_code) and the Udyam number (IN_UDYAM, once added). standing_code is the scheme\'s own vocabulary: for IN_GST it is active | cancelled | suspended, which is where the sheet\'s B1 "Status" lands. Not unique by design: Finance\'s Submit gate and Parties\' duplicate check do the work.',
+    cols: [ c('party_identifier_id', 'uuid', 'p'), c('workspace_id', 'text'), c('party_id', 'uuid', 'f'), c('scheme_code', 'text', 'f', 'IN_PAN | IN_GST | IN_UDYAM'),
+      c('jurisdiction_scope_code', 'text', '', "ISO 3166: 'IN' for PAN, 'IN-KA' for a GSTIN"), c('value', 'text', 'n', 'the number itself'), c('standing_code', 'text', 'fn', 'per scheme: active | cancelled | suspended for IN_GST'),
+      c('since', 'date', 'n'), c('until', 'date', 'n'), c('recorded_at', 'timestamptz'), c('updated_at', 'timestamptz') ],
+    keys: ['PRIMARY KEY (party_identifier_id)', 'FK (workspace_id, party_id) → pc.party', 'FK scheme_code → pc.identifier_scheme', 'FK (scheme_code, standing_code) → pc.identifier_scheme_standing'],
+    checks: ["jurisdiction_scope_code ~ '^[A-Z]{2}(-[A-Z0-9]{1,3})?$'"],
+    writes: [['RegisterSupplier · RegisterCustomer', 'AM approval', 'one row for the PAN, one per GSTIN (primary and B1) with its status as standing, one for the Udyam']] },
+
+  { id: 'pc.private_anchor', schema: 'pc', name: 'private_anchor', kind: 'internal identity · reuse',
+    note: 'One row behind every party and every contact, so pc.party and pc.contact can share one identity. Internal to Parties: never exposed, and Finance never reads it. It must be inserted before the party or contact that carries its id, and it can never be changed.',
+    cols: [ c('anchor_id', 'uuid', 'p', 'becomes party_id or contact_id'), c('workspace_id', 'text'), c('anchor_kind', 'text', '', 'person | organization | system | destination'), c('created_at', 'timestamptz') ],
+    keys: ['PRIMARY KEY (anchor_id)', 'UNIQUE (workspace_id, anchor_id)', 'UNIQUE (workspace_id, anchor_id, anchor_kind)'],
+    checks: ["anchor_kind IN ('person', 'organization', 'system', 'destination')", 'immutable: a trigger refuses every UPDATE'],
+    writes: [['RegisterSupplier · RegisterCustomer', 'AM approval', 'one row for a new vendor or customer, none when the party is reused, then one for each contact person']] },
+  { id: 'pc.party_trade_name', schema: 'pc', name: 'party_trade_name', kind: 'the vendor or customer name · reuse',
+    note: 'A name the party does business under: the vendor or customer name on the form. The standing is held under this name. The table is in the Parties runtime SQL but not yet in the engine.',
+    cols: [ c('trade_name_id', 'uuid', 'p'), c('workspace_id', 'text'), c('party_id', 'uuid', 'f'), c('name', 'text', '', 'vendor_name or customer_name on the request'), c('since', 'date', 'n'), c('until', 'date', 'n'), c('recorded_at', 'timestamptz'), c('updated_at', 'timestamptz') ],
+    keys: ['PRIMARY KEY (trade_name_id)', 'UNIQUE (workspace_id, party_id, trade_name_id)', 'FK (workspace_id, party_id) → pc.party'],
+    checks: ['name not blank', 'since < until'],
+    writes: [['RegisterSupplier · RegisterCustomer', 'AM approval', 'one row from vendor_name']] },
+  { id: 'pc.business_location', schema: 'pc', name: 'business_location', kind: 'address, one per GSTIN state · reuse',
+    note: 'A place where the party does business. The registered address comes from section C; each further GSTIN state from B1 gets its own row. Its address columns match section C of the request.',
+    cols: [ c('business_location_id', 'uuid', 'p'), c('workspace_id', 'text'), c('party_id', 'uuid', 'f'), c('display_name', 'text'), c('address_lines', 'text[]', 'n'), c('locality', 'text', 'n', 'city'),
+      c('administrative_area_code', 'text', 'n', "state, ISO 3166-2, e.g. 'IN-KA'"), c('postal_code', 'text', 'n'), c('country_code', 'text', 'n'), c('since', 'date', 'n'), c('until', 'date', 'n'), c('recorded_at', 'timestamptz'), c('updated_at', 'timestamptz') ],
+    keys: ['PRIMARY KEY (business_location_id)', 'UNIQUE (workspace_id, business_location_id)', 'FK (workspace_id, party_id) → pc.party'],
+    checks: ['display_name not blank', "administrative_area_code ~ '^[A-Z]{2}-[A-Z0-9]{1,3}$'", "country_code ~ '^[A-Z]{2}$'", 'since < until'],
+    indexes: ['(workspace_id, party_id)'],
+    writes: [['RegisterSupplier · RegisterCustomer', 'AM approval', 'one row per GSTIN state: the registered address from section C, then one per other state in B1']] },
+  { id: 'pc.contact', schema: 'pc', name: 'contact', kind: 'a person we deal with · reuse',
+    note: 'A person, system or destination that can be reached or can act. The approval writes each contact person of the vendor or customer here. The Accounts Executive and Accounts Manager are rows here too, which is what created_by, decided_by and every history row point at; they must already exist.',
+    cols: [ c('contact_id', 'uuid', 'pf', 'same value as the private anchor'), c('workspace_id', 'text'), c('contact_kind', 'text', '', 'person | system | destination'), c('display_name', 'text', '', 'the name in the contacts list on the request'), c('accountable_party_id', 'uuid', 'fn', 'NULL for a person'), c('destination_role', 'text', 'n', 'NULL for a person'), c('recorded_at', 'timestamptz'), c('updated_at', 'timestamptz') ],
+    keys: ['PRIMARY KEY (contact_id)', 'UNIQUE (workspace_id, contact_id)', 'FK (workspace_id, contact_id, contact_kind) → pc.private_anchor', 'FK (workspace_id, accountable_party_id) → pc.party'],
+    checks: ["contact_kind IN ('person', 'system', 'destination')", 'person ⇔ accountable_party_id IS NULL', 'destination ⇔ destination_role IS NOT NULL', 'display_name not blank'],
+    indexes: ['(workspace_id, accountable_party_id)'],
+    writes: [['RegisterSupplier · RegisterCustomer', 'AM approval', 'one person row for each entry in the contacts list']] },
+  { id: 'pc.contact_party_association', schema: 'pc', name: 'contact_party_association', kind: 'contact works for the party · reuse',
+    note: 'Says this contact deals with this party, and in what capacity. A person contact has no party of its own, so this row is what links each contact person to the vendor or customer. capacity_code must exist in pc.capacity (not drawn), which is defined per workspace; rows such as vendor_contact and customer_contact are still to be added. The table is in the Parties runtime SQL but not yet in the engine.',
+    cols: [ c('association_id', 'uuid', 'p'), c('workspace_id', 'text'), c('contact_id', 'uuid', 'f'), c('party_id', 'uuid', 'f'), c('capacity_code', 'text', 'f', 'pc.capacity, per workspace'), c('scope', 'jsonb', 'n'), c('since', 'date', 'n'), c('until', 'date', 'n'), c('recorded_at', 'timestamptz'), c('updated_at', 'timestamptz') ],
+    keys: ['PRIMARY KEY (association_id)', 'UNIQUE (workspace_id, association_id)', 'UNIQUE (workspace_id, contact_id, association_id)', 'FK (workspace_id, contact_id) → pc.contact', 'FK (workspace_id, party_id) → pc.party', 'FK (workspace_id, capacity_code) → pc.capacity'],
+    checks: ['contact_id <> party_id', 'scope is a non-empty object when present', 'since < until'],
+    indexes: ['(workspace_id, party_id)', '(workspace_id, capacity_code)'],
+    writes: [['RegisterSupplier · RegisterCustomer', 'AM approval', 'one row linking each contact person to the vendor or customer']] },
+  { id: 'pc.contact_point', schema: 'pc', name: 'contact_point', kind: 'mobile and email · reuse',
+    note: 'How to reach a contact. Each phone and each email from section C is one row, with the value in route_value. business_location_id is set only for a postal route, so it stays NULL on both. The table is in the Parties runtime SQL but not yet in the engine.',
+    cols: [ c('contact_point_id', 'uuid', 'p'), c('workspace_id', 'text'), c('contact_id', 'uuid', 'f'), c('channel_kind', 'text', '', 'email | phone | url | postal'), c('route_value', 'text', 'n', 'the number or address; NULL for postal'), c('business_location_id', 'uuid', 'fn', 'only for postal'), c('since', 'date', 'n'), c('until', 'date', 'n'), c('recorded_at', 'timestamptz'), c('updated_at', 'timestamptz') ],
+    keys: ['PRIMARY KEY (contact_point_id)', 'UNIQUE (workspace_id, contact_id, contact_point_id)', 'FK (workspace_id, contact_id) → pc.contact', 'FK (workspace_id, business_location_id) → pc.business_location'],
+    checks: ["channel_kind IN ('email', 'phone', 'url', 'postal')", 'postal ⇔ business_location_id IS NOT NULL', 'postal ⇔ route_value IS NULL', 'since < until'],
+    indexes: ['(workspace_id, business_location_id)'],
+    writes: [['RegisterSupplier · RegisterCustomer', 'AM approval', 'one row for each phone and each email in the contacts list']] },
+  { id: 'pc.record_history', schema: 'pc', name: 'record_history', kind: 'history · append-only · reuse',
+    note: 'The Parties counterpart of the Finance history tables: one row per version of any Parties record, holding the whole row as it stood. No trigger writes it; RegisterSupplier and RegisterCustomer must. record_type and record_id name the record, so there is no foreign key to it.',
+    cols: [ c('history_id', 'uuid', 'p'), c('workspace_id', 'text'), c('record_type', 'text', '', "e.g. 'party'"), c('record_id', 'text'), c('version_number', 'integer'), c('operation', 'text', '', 'create | change | merge | delete | redact'), c('row_snapshot', 'jsonb', '', 'the complete row after the write'), c('recorded_at', 'timestamptz'), c('performer_contact_id', 'uuid', 'fn', 'the AM who approved'), c('activity_ref', 'jsonb', 'n'), c('decision_ref', 'jsonb', 'n') ],
+    keys: ['PRIMARY KEY (history_id)', 'UNIQUE (workspace_id, record_type, record_id, version_number)', 'FK (workspace_id, performer_contact_id) → pc.contact'],
+    checks: ["operation IN ('create', 'change', 'merge', 'delete', 'redact')", 'version_number > 0', 'row_snapshot is an object', 'append-only: a trigger refuses UPDATE and DELETE', 'performer is a person or system contact'],
+    indexes: ['(workspace_id, performer_contact_id)'],
+    writes: [['RegisterSupplier · RegisterCustomer', 'AM approval', "operation 'create' for each Parties record it writes"]] },
+
+  // ── Finance ──
+  { id: 'fin.vendor_request', schema: 'fin', name: 'vendor_request', kind: 'entity 1 · process · the request',
+    note: 'One row per Vendor / Supplier Master onboarding form typed in by the Accounts Executive, sections A to G of the sheet. A process entity: it moves through its stages, ends, and stays as the record of who asked and who decided. request_kind is create in this task; change requests for an approved vendor reuse this table later (Q16). It carries the vendor\'s claim until the approval registers the party, then only points at it. The stage column is the whole workflow. Nothing on it is worked out by the system: the ledger, GST and TDS treatment the creditor category implies are read when a bill is passed, not here (decided 2 Nov 2026).',
+    cols: [
+      c('request_id', 'uuid', 'p'), c('workspace_id', 'text'), c('operated_party_id', 'uuid', 'f', 'our company the vendor will supply'),
+      c('request_kind', 'text', '', "create | change; 'create' in this task"), c('stage', 'text', '', 'draft | submitted | active | returned | rejected'),
+      s('A. basic details, typed from the sheet'),
+      c('vendor_name', 'text', 'n', 'name commonly used; becomes the account name'), c('legal_name', 'text', 'n', 'as per PAN'), c('legal_form_code', 'text', 'n', 'Constitution: pc.legal_form vocabulary'),
+      c('creditor_category_code', 'text', 'fn', 'what kind of creditor; the bill task reads the rest of the category row'), c('pan', 'text', 'n'), c('resident_status', 'text', 'n', 'resident | non_resident'),
+      s('B. GST & tax compliance, as typed'),
+      c('gst_registered', 'boolean', 'n'), c('gst_registration_count', 'integer', 'n', 'how many extra GSTINs are in additional_gst_registrations'), c('gstin', 'text', 'n', 'primary / default GSTIN'), c('additional_gst_registrations', 'jsonb', '', "default '[]'; the B1 list, up to 15 of { gstin, registration_type, is_primary, registration_status, remarks }. On approval each becomes a pc.party_identifier, a pc.business_location and a fin.creditor_tax_registration"),
+      c('gst_registration_type', 'text', 'n', 'regular | composition | sez | other'), c('tds_applicability_confirmed', 'text', 'n', 'yes | no | not_applicable'),
+      c('lower_deduction_certificate', 'boolean', 'n', 'only when TDS applies'), c('msme_status', 'text', 'n', 'yes | no | unknown'), c('udyam_number', 'text', 'n'), c('msme_class', 'text', 'n', 'micro | small | medium'),
+      s('C. address & contact'),
+      c('address_lines', 'text[]', 'n'), c('locality', 'text', 'n', 'city'), c('administrative_area_code', 'text', 'n', "state, ISO 3166-2, e.g. 'IN-KA'"), c('postal_code', 'text', 'n', '6-digit PIN'), c('country_code', 'text', 'n', "default 'IN'"),
+      c('contacts', 'jsonb', '', "default '[]'; a list of { name, phones[], emails[] }. On approval each person becomes a pc.contact and a pc.contact_party_association, and each phone or email a pc.contact_point"),
+      s('D. bank details as typed, unverified'),
+      c('bank_beneficiary', 'text', 'n', 'account holder name'), c('bank_name', 'text', 'n'), c('bank_branch', 'text', 'n'), c('bank_account_no', 'text', 'n'), c('bank_ifsc', 'text', 'n'), c('bank_proof_attached', 'boolean', 'n', 'cancelled cheque / bank proof'),
+      s('E. commercial terms · F. remarks'),
+      c('credit_days', 'integer', 'n'), c('currency_code', 'text', 'n', "default 'INR'"), c('remarks', 'text', 'n'),
+      s('G. FEMA / cross-border: only non-resident or International / Import'),
+      c('vendor_country_code', 'text', 'n'), c('nature_of_import', 'text', 'n', 'goods | services | software | composite'), c('import_category', 'text', 'n', 'standard | gold_silver | restricted'),
+      c('ad_bank_name', 'text', 'n', 'authorised dealer bank'), c('advance_terms_agreed', 'boolean', 'n'), c('contract_reference', 'text', 'n'), c('a2_purpose_code', 'text', 'n', 'RBI purpose code'),
+      s('lifecycle: written only by the actions'),
+      c('created_by', 'uuid', '', 'pc.contact of the AE'), c('submitted_by', 'uuid', 'n'), c('submitted_at', 'timestamptz', 'n'), c('accepted_warnings', 'text[]', '', "default '{}'"),
+      c('decided_by', 'uuid', 'n', 'pc.contact of the AM'), c('decided_at', 'timestamptz', 'n'), c('decision', 'text', 'n', 'approve | reject | send_back'), c('decision_reason', 'text', 'n'), c('return_reason', 'text', 'n'),
+      c('party_id', 'uuid', 'fn', 'set by the approval, from RegisterSupplier'), c('creditor_account_id', 'uuid', 'n', 'set by the approval, from OpenCreditorAccount; given at the start for a change request'),
+      c('recorded_at', 'timestamptz'), c('updated_at', 'timestamptz') ],
+    keys: ['PRIMARY KEY (request_id)', 'UNIQUE (workspace_id, request_id)'],
+    checks: ["request_kind IN ('create', 'change') · only 'create' in this task", "stage IN ('draft', 'submitted', 'active', 'returned', 'rejected')", "msme_status IN ('yes', 'no', 'unknown') · msme_class IN ('micro', 'small', 'medium')", "resident_status IN ('resident', 'non_resident') · gst_registration_type, tds_applicability_confirmed, nature_of_import, import_category: closed lists from the sheet", 'gst_registered = false ⇒ gstin, gst_registration_type and gst_registration_count are NULL and additional_gst_registrations is empty', "jsonb_typeof(additional_gst_registrations) = 'array' AND jsonb_array_length(additional_gst_registrations) <= 15", 'each GSTIN in the list: valid format, matches the PAN, not repeated (checked by SubmitVendorRequest)', "jsonb_typeof(contacts) = 'array'", 'contacts: every entry has a name, every phone and email has a valid format, and at least one mobile and one email exist (checked by SubmitVendorRequest)', 'section G columns only when resident_status = non_resident or the category is International / Import', "decision IN ('approve', 'reject', 'send_back')", 'credit_days >= 0',
+      'submitted or later ⇒ submitted_by and submitted_at are set', 'active or rejected ⇒ decided_by and decided_at are set', 'reject / send_back need decision_reason · returned needs return_reason',
+      'active ⇒ party_id and creditor_account_id are set (one transaction: never one without the other)', 'decided_by <> submitted_by (the maker may not decide)'],
+    indexes: ['(workspace_id, stage) — Requests to decide', '(workspace_id, created_by) — My requests', '(workspace_id, pan)', '(workspace_id, gstin)'],
+    writes: [['SaveVendorRequest', 'AE', 'creates the row in draft and changes any typed column'], ['SubmitVendorRequest', 'AE', 'submitted_by, submitted_at, accepted_warnings · stage → submitted'], ['ReturnVendorRequest', 'AE', 'return_reason · stage → returned'],
+      ['DecideVendorRequest', 'AM', 'decided_by, decided_at, decision, decision_reason · stage → rejected | draft (send back)'], ['DecideVendorRequest: approve', 'AM', 'in one transaction: runs RegisterSupplier and OpenCreditorAccount, writes party_id and creditor_account_id · stage → active; if either step stops, nothing is saved and the request stays submitted']] },
+  { id: 'fin.vendor_request_history', schema: 'fin', name: 'vendor_request_history', kind: 'history · append-only',
+    note: 'One snapshot per version of the request and who did it. No UPDATE or DELETE grant.',
+    cols: [ c('history_id', 'uuid', 'p'), c('workspace_id', 'text'), c('request_id', 'uuid', 'f'), c('version_number', 'integer'), c('operation', 'text', '', 'create | change | submit | return | decide'),
+      c('row_snapshot', 'jsonb'), c('performer_contact_id', 'uuid', 'n', 'the person; NULL when the engine acted'), c('acting_on_event_id', 'uuid', 'n', 'the event an engine step acted on; NULL in this task'), c('reason', 'text', 'n'), c('recorded_at', 'timestamptz') ],
+    keys: ['PRIMARY KEY (history_id)', 'UNIQUE (workspace_id, request_id, version_number)'],
+    checks: ["operation IN ('create', 'change', 'submit', 'return', 'decide')", 'performer_contact_id or acting_on_event_id is set'] },
+  { id: 'fin.creditor_account', acct: true, schema: 'fin', name: 'creditor_account', kind: 'entity 2 · master · the subledger account · extends pc.party',
+    note: 'The creditor\'s subledger account: what accounting creates for a vendor. A master entity: it lasts, changes now and then, and is the one answer to "is this our vendor?" — open means yes (rev 6); the Parties supplier standing follows it. One per party per company we operate, rolling up to a control account of the chart of accounts. Opened inside the AM\'s approval; posts nothing, its balance is the sum of later entries. The identity stays in Parties; the bank account is held by Finance, in fin.party_bank_account, and payment_bank_account_id says which one this company pays.',
+    cols: [ c('creditor_account_id', 'uuid', 'p'), c('workspace_id', 'text'), c('operated_party_id', 'uuid', 'f', 'our company this vendor supplies'), c('party_id', 'uuid', 'f', 'the extension key'),
+      c('party_standing_id', 'uuid', 'fn', "pc.party_standing 'supplier', once pc has it; ended when the account closes"),
+      c('payment_bank_account_id', 'uuid', 'f', 'fin.party_bank_account: the bank account this company pays; must belong to the same party'),
+      s('the subledger account'),
+      c('account_name', 'text', '', 'the vendor name on the sheet; the line on a creditors statement'), c('control_ledger_code', 'text', 'f', 'the control account this creditor rolls up to, never a group; copied from the category at opening, moved only by a Finance action'), c('creditor_category_code', 'text', 'f', 'the posting profile: the bill task reads GST and TDS treatment from the category row'),
+      s('posting defaults, copied from the approved request'),
+      c('tds_applicability_confirmed', 'text'), c('lower_deduction_certificate', 'boolean', 'n'),
+      c('resident_status', 'text'), c('credit_days', 'integer', 'n'), c('currency_code', 'text', '', "default 'INR'"), c('remarks', 'text', 'n', 'section F of the sheet'),
+      c('msme_status', 'text'), c('msme_class', 'text', 'n'),
+      s('cross-border, only for non-resident / import vendors'),
+      c('vendor_country_code', 'text', 'n'), c('nature_of_import', 'text', 'n'), c('import_category', 'text', 'n'), c('ad_bank_name', 'text', 'n'), c('advance_terms_agreed', 'boolean', 'n'),
+      c('contract_reference', 'text', 'n'), c('a2_purpose_code', 'text', 'n', 'default expected; confirmed per remittance'),
+      s('how it came to be'),
+      c('opened_from_request_id', 'uuid', 'f'), c('opened_at', 'timestamptz'), c('closed_at', 'timestamptz', 'n'), c('recorded_at', 'timestamptz'), c('updated_at', 'timestamptz') ],
+    foot: ['never twice: UNIQUE (workspace_id, operated_party_id, party_id)', 'no balance column: a balance is the sum of posted entries, zero until the first bill'],
+    keys: ['PRIMARY KEY (creditor_account_id)', 'UNIQUE (workspace_id, creditor_account_id)', 'UNIQUE (workspace_id, operated_party_id, party_id) — one account per party per company', 'FK (workspace_id, party_id, payment_bank_account_id) → fin.party_bank_account — only a bank account of the same party can be paid'],
+    checks: ['closed ⇔ closed_at is set', 'account_name not blank', 'credit_days >= 0', "msme_status IN ('yes', 'no', 'unknown') · msme_class IN ('micro', 'small', 'medium')"],
+    indexes: ['(workspace_id, party_id)', '(workspace_id, operated_party_id) WHERE closed_at IS NULL — the vendor-name and our-vendor gates and later tasks', '(workspace_id, control_ledger_code) — the bill task sums a control account'],
+    writes: [['OpenCreditorAccount', 'AM approval', 'inserts the row from the approved request with the control ledger copied from the category; posts nothing'], ['later (T17)', 'FC', 'closed_at (closing also ends the supplier standing)']] },
+  { id: 'fin.creditor_account_history', schema: 'fin', name: 'creditor_account_history', kind: 'history · append-only',
+    note: 'One snapshot per version of the account.',
+    cols: [ c('history_id', 'uuid', 'p'), c('workspace_id', 'text'), c('creditor_account_id', 'uuid', 'f'), c('version_number', 'integer'), c('operation', 'text', '', 'open | change | close'),
+      c('row_snapshot', 'jsonb'), c('performer_contact_id', 'uuid', 'n'), c('acting_on_event_id', 'uuid', 'n'), c('reason', 'text', 'n'), c('recorded_at', 'timestamptz') ],
+    keys: ['PRIMARY KEY (history_id)', 'UNIQUE (workspace_id, creditor_account_id, version_number)'],
+    checks: ["operation IN ('open', 'change', 'close')", 'performer_contact_id or acting_on_event_id is set'] },
+  { id: 'fin.party_bank_account', schema: 'fin', name: 'party_bank_account', kind: 'the vendor\'s bank accounts · owner to be reviewed (Q1)',
+    note: "The vendor's bank account, from section D of the request. It belongs to the party, so a vendor of two of our companies has it stored once (rev 10, 5 Nov); fin.creditor_account.payment_bank_account_id says which one each company pays. Finance holds it for now because Parties and Contacts keeps bank accounts out of its model on purpose (rev 7, 4 Nov); the owner will be reviewed later (Q1). Unverified until bank verification is added; the penny-drop result lands in verified_at and verification_ref.",
+    cols: [ c('party_bank_account_id', 'uuid', 'p'), c('workspace_id', 'text'), c('party_id', 'uuid', 'f', 'the vendor this bank account belongs to'), c('account_no', 'text'), c('ifsc', 'text', '', 'SWIFT / IBAN variant for foreign banks: Q15'), c('beneficiary_name', 'text', '', 'account holder name'),
+      c('bank_name', 'text'), c('branch', 'text', 'n'), c('proof_attached', 'boolean', '', 'cancelled cheque / bank proof on file'), c('verified_at', 'timestamptz', 'n', 'NULL until verification exists'), c('verification_ref', 'text', 'n'), c('since', 'date', 'n'), c('until', 'date', 'n'),
+      c('recorded_at', 'timestamptz'), c('updated_at', 'timestamptz') ],
+    keys: ['PRIMARY KEY (party_bank_account_id)', 'UNIQUE (workspace_id, party_id, party_bank_account_id) — lets the creditor account pay only its own party\'s bank account', 'FK (workspace_id, party_id) → pc.party', 'no repeat for a vendor: UNIQUE (workspace_id, party_id, ifsc, account_no) WHERE until IS NULL'],
+    checks: ["ifsc ~ '^[A-Z]{4}0[A-Z0-9]{6}$'", 'since < until'],
+    indexes: ['(workspace_id, ifsc, account_no) — the BANK_ACCOUNT_IN_USE gate: on another party\'s row'],
+    writes: [['OpenCreditorAccount', 'AM approval', 'one row from section D of the request, before the creditor account that points to it'], ['later', 'bank verification', 'verified_at, verification_ref'], ['later (Q16)', 'change request', 'a new bank account; the old row gets until']] },
+  { id: 'fin.creditor_tax_registration', schema: 'fin', name: 'creditor_tax_registration', kind: 'tax determination · the account\'s view of each GSTIN',
+    note: 'One row per GSTIN of the vendor, primary and B1 alike, pointing at the identifier row Parties holds. Parties keeps the number and its standing; Finance keeps what the bill task needs about the registration: regular, composition or SEZ, which one is the default for billing, and the remark. A composition dealer\'s invoice must not carry GST; the bill task reads that here.',
+    cols: [ c('creditor_tax_registration_id', 'uuid', 'p'), c('workspace_id', 'text'), c('creditor_account_id', 'uuid', 'f'), c('party_identifier_id', 'uuid', 'f', 'the IN_GST row in pc.party_identifier'),
+      c('registration_type', 'text', '', 'regular | composition | sez | other | unregistered'), c('is_default', 'boolean', '', 'the primary / default GSTIN'), c('remarks', 'text', 'n', "e.g. 'Coimbatore depot'"),
+      c('recorded_at', 'timestamptz'), c('updated_at', 'timestamptz') ],
+    keys: ['PRIMARY KEY (creditor_tax_registration_id)', 'UNIQUE (workspace_id, creditor_account_id, party_identifier_id)', 'one default per account: UNIQUE (workspace_id, creditor_account_id) WHERE is_default'],
+    checks: ["registration_type IN ('regular', 'composition', 'sez', 'other', 'unregistered')"],
+    writes: [['OpenCreditorAccount', 'AM approval', 'one row per identifier id returned by RegisterSupplier, with the type, default flag and remark from the request and its B1 list']] },
+  { id: 'fin.ledger_account', acct: true, schema: 'fin', name: 'ledger_account', kind: 'chart of accounts · reference',
+    note: 'One chart of accounts for both sides and one chart for all: each company runs on its own hosted server, so a server holds one company\'s chart (decided 6 Nov 2026, answers Q19), seeded with the control accounts the Creditor and Debtor Category Masters name, e.g. Sundry Creditors – Goods (MSME) and Trade Receivables – Domestic. A control account is a ledger account whose balance is the sum of a subledger: the creditor or debtor accounts that roll up to it. Each category names one; the creditor account copies it at opening. Nobody chooses a ledger on the vendor form; a purchase voucher line picks any ledger that is neither a group nor a control account, and a vendor line goes through the creditor account (6 Nov). Groups and ledgers are rows of this one table (rev 8): parent_account_code gives any depth, and a group only adds up what is below it. Vendors and customers are not rows here: the subledgers are fin.creditor_account and fin.debtor_account. Customer codes are the CA\'s 6-digit codes; the vendor codes are still to come from the CA, so no vendor code here is final.',
+    cols: [ c('account_code', 'text', 'p', "'107010'; vendor codes to come from the CA"), c('display_name', 'text', '', "'Sundry Creditors – Goods (MSME)'"), c('kind', 'text', '', "'liability' on the vendor side, 'asset' on the customer side"), c('parent_account_code', 'text', 'fn', 'the group this row sits under; NULL at the top. A parent must be a group'), c('is_group', 'boolean', '', 'true: a group, never posted to. false: a ledger'), c('is_control', 'boolean', '', 'true: balances come from the creditor or debtor accounts'), c('account_type', 'text', 'n', "proposed 6 Nov: what checks need to tell ledgers apart, 'input_cgst', 'input_sgst', 'input_igst', 'tds_payable'; NULL for the rest"), c('since', 'date', 'n'), c('until', 'date', 'n') ],
+    keys: ['PRIMARY KEY (account_code)', 'FK parent_account_code → fin.ledger_account'],
+    checks: ["kind IN ('asset', 'liability', 'equity', 'income', 'expense')", 'NOT (is_group AND is_control)', 'parent_account_code <> account_code'],
+    writes: [['Seed', 'migration', 'the control accounts named by the 20 creditor and 16 debtor category rows, and the groups above them'], ['later, with the purchase voucher', 'migration', "the rest of the chart of accounts, from the CA's chart. A screen for adding ledgers is a separate task"]] },
+  { id: 'fin.creditor_category', schema: 'fin', name: 'creditor_category', kind: 'configuration · the Creditor Category Master',
+    note: 'The sheet\'s Creditor Category Master: one row per Creditor / Ledger Category with the ledger, GST treatment, TDS section, legacy section, indicative rate and threshold, MSME relevance and system notes. Twenty rows seeded from the sheet by the migration. Onboarding reads it only as the dropdown list and stores the code; the bill task reads the rest when a journal entry is passed. Nobody edits it in this task; a maintainer job arrives with the bill task.',
+    cols: [ c('creditor_category_code', 'text', 'p'), c('display_name', 'text', '', "'Creditors for Goods – MSME'"), c('ledger_account_code', 'text', 'f', 'the control account this category rolls up to; never a group'), c('gst_treatment', 'text', '', 'suggested GST treatment'),
+      c('tds_section', 'text', '', 'Income Tax Act 2025'), c('legacy_section', 'text', 'n', '194Q, 194J, 194C …'), c('indicative_tds_rate', 'text', 'n'), c('indicative_threshold', 'text', 'n'), c('msme_relevance', 'text', '', 'Sec 43B(h)'),
+      c('system_notes', 'text', 'n'), c('related_party', 'boolean', '', 'directors, group companies'), c('international', 'boolean', '', 'section G applies'), c('sort_order', 'integer'), c('since', 'date', 'n'), c('until', 'date', 'n') ],
+    keys: ['PRIMARY KEY (creditor_category_code)', 'FK ledger_account_code → fin.ledger_account'],
+    checks: ['display_name not blank'],
+    writes: [['Seed', 'migration', 'the 20 rows of the sheet'], ['later, with the bill task', 'to be decided', 'adds a creditor type or refreshes rates for the year']] },
+  { id: 'fin.gst_state_code', schema: 'fin', name: 'gst_state_code', kind: 'reference · GST state codes',
+    note: 'The CBIC GST state-code list from the sheet, 41 rows, with the ISO 3166-2 code Parties uses for a business location. This is how a GSTIN starting 29 becomes the location state IN-KA when the party is registered, and how the form shows the state as a typo guard.',
+    cols: [ c('gst_code', 'text', 'p', "'29'"), c('iso_3166_2', 'text', 'n', "'IN-KA'; NULL for 97 and 99"), c('display_name', 'text', '', "'Karnataka'") ],
+    keys: ['PRIMARY KEY (gst_code)'],
+    writes: [['Seed', 'migration', 'the 41 rows of the sheet']] },
+
+  // ── Customer side: from the Customer Creation Walkthrough, with the 5 Nov decisions applied ──
+  { id: 'fin.customer_request', schema: 'fin', name: 'customer_request', kind: 'entity · process · the request',
+    note: 'One row per Customer Master onboarding form typed in by the Accounts Executive, sections A to F and B1 of the form. The twin of fin.vendor_request. The Accounts Manager approves the whole request (5 Nov), so there is no approval table and the decision sits on this row, as for vendors. Contact people are a list, as for vendors.',
+    cols: [
+      c('request_id', 'uuid', 'p'), c('workspace_id', 'text'), c('operated_party_id', 'uuid', 'f', 'our company the customer will buy from'),
+      c('request_kind', 'text', '', "create | change; 'create' in this task"), c('stage', 'text', '', 'draft | submitted | active | returned | rejected'), c('version_number', 'integer'),
+      c('paper_form_number', 'text', 'n', "the paper handed over, e.g. 'CRF-0021'"), c('handed_over_by_contact_id', 'uuid', 'n', 'pc.contact of the Sales Executive'),
+      s('A. basic details'),
+      c('customer_name', 'text', 'n', 'becomes the trade name and the account name'), c('legal_name', 'text', 'n'), c('constitution_code', 'text', 'n', 'maps to pc.legal_form'), c('customer_type_code', 'text', 'n', "e.g. 'b2b'"),
+      c('debtor_category_code', 'text', 'fn', 'also gives the control ledger'), c('pan', 'text', 'n'), c('resident_status', 'text', 'n', 'resident | non_resident'), c('account_name', 'text', 'n', 'empty: the customer name is used'),
+      s('B. GST and tax, with B1'),
+      c('gst_registered', 'boolean', 'n'), c('gstin', 'text', 'n', 'main GSTIN'), c('gst_registration_type', 'text', 'n'), c('gst_registration_count', 'integer', 'n', 'how many extra GSTINs are in the list'),
+      c('additional_gst_registrations', 'jsonb', '', "default '[]'; a list of { gstin, registration_type, address_lines, locality, postal_code }; the address is optional"),
+      c('billing_gstin', 'text', 'n', 'empty: the main GSTIN is the default'), c('export_customer', 'boolean', 'n'), c('sez_customer', 'boolean', 'n'), c('e_invoice_applicable', 'text', 'n'), c('tcs_applicability_confirmed', 'text', 'n'),
+      s('C. address and contact'),
+      c('address_lines', 'text[]', 'n'), c('locality', 'text', 'n', 'city'), c('administrative_area_code', 'text', 'n', "state, e.g. 'IN-KA'"), c('postal_code', 'text', 'n'), c('country_code', 'text', 'n'), c('shipping_address_lines', 'text[]', 'n', 'only if different'),
+      c('contacts', 'jsonb', '', "default '[]'; a list of { name, phones[], emails[] }, replacing the single contact columns on the customer page (5 Nov)"),
+      s('D. credit, collection and billing'),
+      c('credit_or_cash', 'text', 'n'), c('credit_limit_amount', 'numeric', 'n', 'becomes fin.debtor_credit_limit'), c('payment_terms_code', 'text', 'n', "e.g. 'net_45'"), c('credit_days', 'integer', 'n'), c('security_deposit_amount', 'numeric', 'n'), c('collection_owner_contact_id', 'uuid', 'n', 'pc.contact'),
+      c('currency_code', 'text', 'n', "default 'INR'"), c('bill_wise_tracking', 'boolean', 'n'), c('po_reference_rule', 'text', 'n'), c('invoice_delivery_channel', 'text', 'n'), c('invoice_format_note', 'text', 'n'),
+      s('E. export: only for an export customer'),
+      c('ad_bank_name', 'text', 'n'), c('export_category_code', 'text', 'n'), c('lut_number', 'text', 'n'), c('lut_valid_until', 'date', 'n'), c('realisation_mode_code', 'text', 'n'), c('firc_brc_tracking', 'boolean', 'n'), c('edpms_softex_reference', 'text', 'n'),
+      s('F. documents and remarks'),
+      c('gst_certificate_attached', 'boolean', 'n'), c('pan_copy_attached', 'boolean', 'n'), c('msme_certificate_attached', 'boolean', 'n'), c('remarks', 'text', 'n'),
+      s('lifecycle: written only by the actions'),
+      c('created_by_contact_id', 'uuid', '', 'pc.contact of the AE'), c('submitted_by_contact_id', 'uuid', 'n'), c('submitted_at', 'timestamptz', 'n'), c('accepted_warnings', 'text[]', '', "default '{}'"),
+      c('decided_by_contact_id', 'uuid', 'n', 'pc.contact of the AM'), c('decided_at', 'timestamptz', 'n'), c('decision', 'text', 'n', 'approve | reject | send_back'), c('decision_reason', 'text', 'n'), c('return_reason', 'text', 'n'),
+      c('party_id', 'uuid', 'fn', 'set by the approval, new or reused'), c('debtor_account_id', 'uuid', 'n', 'set by the approval, from OpenDebtorAccount'),
+      c('recorded_at', 'timestamptz'), c('updated_at', 'timestamptz') ],
+    keys: ['PRIMARY KEY (request_id)', 'UNIQUE (workspace_id, request_id)', 'FK (workspace_id, *_contact_id) → pc.contact (not drawn, to keep the diagram readable)'],
+    checks: ["request_kind IN ('create', 'change')", "stage IN ('draft', 'submitted', 'active', 'returned', 'rejected')", "decision IN ('approve', 'reject', 'send_back')", "jsonb_typeof(additional_gst_registrations) = 'array'", "jsonb_typeof(contacts) = 'array'", 'active ⇒ party_id and debtor_account_id are set (one transaction)', 'decided_by_contact_id <> submitted_by_contact_id (the maker may not decide)'],
+    indexes: ['(workspace_id, stage)', '(workspace_id, created_by_contact_id)', '(workspace_id, pan)', '(workspace_id, gstin)'],
+    writes: [['SaveCustomerRequest', 'AE', 'creates the row in draft and changes any typed column'], ['SubmitCustomerRequest', 'AE', 'submitted_by_contact_id, submitted_at, accepted_warnings · stage → submitted'], ['ReturnCustomerRequest', 'AE', 'return_reason · stage → returned'], ['DecideCustomerRequest', 'AM', 'decided_by_contact_id, decided_at, decision, decision_reason · stage → rejected | draft (send back)'], ['DecideCustomerRequest: approve', 'AM', 'in one transaction: runs RegisterCustomer and OpenDebtorAccount, writes party_id and debtor_account_id · stage → active']] },
+  { id: 'fin.customer_request_history', schema: 'fin', name: 'customer_request_history', kind: 'history · append-only',
+    note: 'One snapshot per version of the request and who did it. The twin of fin.vendor_request_history.',
+    cols: [ c('history_id', 'uuid', 'p'), c('workspace_id', 'text'), c('request_id', 'uuid', 'f'), c('version_number', 'integer'), c('operation', 'text', '', 'create | change | submit | return | decide'),
+      c('row_snapshot', 'jsonb'), c('performer_contact_id', 'uuid', 'n'), c('acting_on_event_id', 'uuid', 'n'), c('reason', 'text', 'n'), c('recorded_at', 'timestamptz') ],
+    keys: ['PRIMARY KEY (history_id)', 'UNIQUE (workspace_id, request_id, version_number)'],
+    checks: ["operation IN ('create', 'change', 'submit', 'return', 'decide')", 'performer_contact_id or acting_on_event_id is set'] },
+  { id: 'fin.debtor_account', acct: true, schema: 'fin', name: 'debtor_account', kind: 'entity · master · the subledger account · extends pc.party',
+    note: 'The customer\'s subledger account: the twin of fin.creditor_account. One per party per company we operate, rolling up to a control account. Opened inside the AM\'s approval; posts nothing, and its balance is the sum of later entries. The posting_blocked and sales_blocked columns on the customer page are removed (5 Nov), as they were on the vendor side.',
+    cols: [ c('debtor_account_id', 'uuid', 'p'), c('workspace_id', 'text'), c('operated_party_id', 'uuid', 'f', 'our company that bills them'), c('party_id', 'uuid', 'f', 'the extension key'), c('party_standing_id', 'uuid', 'fn', "pc.party_standing 'customer'"),
+      s('the subledger account'),
+      c('customer_code', 'text', '', "the CA's series, e.g. 'C000001'; never built from the ledger code"), c('account_name', 'text', '', 'from customer_name'), c('debtor_category_code', 'text', 'f', 'from the request'), c('control_ledger_code', 'text', 'f', 'copied from the category at opening; never a group'),
+      s('what the invoice reads, copied from the request'),
+      c('customer_type_code', 'text'), c('resident_status', 'text'), c('export_customer', 'boolean'), c('sez_customer', 'boolean', 'n'), c('e_invoice_applicable', 'text', 'n'), c('tcs_applicability_confirmed', 'text', 'n'),
+      s('terms and billing instructions'),
+      c('credit_or_cash', 'text'), c('payment_terms_code', 'text', 'n'), c('credit_days', 'integer', 'n'), c('security_deposit_amount', 'numeric', 'n'), c('collection_owner_contact_id', 'uuid', 'n', 'pc.contact'), c('currency_code', 'text', '', "default 'INR'"), c('bill_wise_tracking', 'boolean'), c('po_reference_rule', 'text', 'n'), c('invoice_delivery_channel', 'text', 'n'), c('invoice_format_note', 'text', 'n'),
+      s('cross-border, only for an export customer'),
+      c('ad_bank_name', 'text', 'n'), c('export_category_code', 'text', 'n'), c('lut_number', 'text', 'n'), c('lut_valid_until', 'date', 'n'), c('realisation_mode_code', 'text', 'n'), c('firc_brc_tracking', 'boolean', 'n'), c('edpms_softex_reference', 'text', 'n'),
+      s('how it came to be'),
+      c('opened_from_request_id', 'uuid', 'f'), c('version_number', 'integer'), c('opened_at', 'timestamptz'), c('closed_at', 'timestamptz', 'n', 'empty means open'), c('recorded_at', 'timestamptz'), c('updated_at', 'timestamptz') ],
+    foot: ['never twice: UNIQUE (workspace_id, operated_party_id, party_id)', 'no balance column: a balance is the sum of posted entries'],
+    keys: ['PRIMARY KEY (debtor_account_id)', 'UNIQUE (workspace_id, debtor_account_id)', 'UNIQUE (workspace_id, operated_party_id, party_id) — one account per party per company', 'UNIQUE (workspace_id, operated_party_id, customer_code)'],
+    checks: ['closed ⇔ closed_at is set', 'account_name not blank', 'credit_days >= 0'],
+    indexes: ['(workspace_id, party_id)', '(workspace_id, operated_party_id) WHERE closed_at IS NULL', '(workspace_id, control_ledger_code)'],
+    writes: [['OpenDebtorAccount', 'AM approval', 'inserts the row from the approved request with the control ledger copied from the category; posts nothing']] },
+  { id: 'fin.debtor_account_history', schema: 'fin', name: 'debtor_account_history', kind: 'history · append-only',
+    note: 'One snapshot per version of the account. The twin of fin.creditor_account_history.',
+    cols: [ c('history_id', 'uuid', 'p'), c('workspace_id', 'text'), c('debtor_account_id', 'uuid', 'f'), c('version_number', 'integer'), c('operation', 'text', '', 'open | change | close'),
+      c('row_snapshot', 'jsonb'), c('performer_contact_id', 'uuid', 'n'), c('acting_on_event_id', 'uuid', 'n'), c('reason', 'text', 'n'), c('recorded_at', 'timestamptz') ],
+    keys: ['PRIMARY KEY (history_id)', 'UNIQUE (workspace_id, debtor_account_id, version_number)'],
+    checks: ["operation IN ('open', 'change', 'close')", 'performer_contact_id or acting_on_event_id is set'] },
+  { id: 'fin.debtor_tax_registration', schema: 'fin', name: 'debtor_tax_registration', kind: 'tax determination · the account\'s view of each GSTIN',
+    note: 'One row per GSTIN of the customer, pointing at the identifier row Parties holds. The twin of fin.creditor_tax_registration.',
+    cols: [ c('debtor_tax_registration_id', 'uuid', 'p'), c('workspace_id', 'text'), c('debtor_account_id', 'uuid', 'f'), c('party_identifier_id', 'uuid', 'f', 'the IN_GST row in pc.party_identifier'),
+      c('registration_type', 'text'), c('is_default', 'boolean', '', 'the default billing GSTIN'), c('remarks', 'text', 'n'), c('recorded_at', 'timestamptz'), c('updated_at', 'timestamptz') ],
+    keys: ['PRIMARY KEY (debtor_tax_registration_id)', 'UNIQUE (workspace_id, debtor_account_id, party_identifier_id)', 'one default per account: UNIQUE (workspace_id, debtor_account_id) WHERE is_default'],
+    writes: [['OpenDebtorAccount', 'AM approval', 'one row per identifier id returned by RegisterCustomer']] },
+  { id: 'fin.debtor_billing_location', schema: 'fin', name: 'debtor_billing_location', kind: 'customer only · where we bill',
+    note: 'Which place of the customer we bill, and under which GSTIN. Parties links a GSTIN to the party, not to a place, so Finance holds this link. Vendors have no twin: we bill customers, while vendors bill us. A GSTIN with no address has no row here until the address comes. The GST link is nullable here because a customer without GST still has to be billed; the customer page does not show that case.',
+    cols: [ c('debtor_billing_location_id', 'uuid', 'p'), c('workspace_id', 'text'), c('debtor_account_id', 'uuid', 'f'), c('business_location_id', 'uuid', 'f', 'the place in pc.business_location'), c('debtor_tax_registration_id', 'uuid', 'fn', 'the GSTIN used for this place'),
+      c('is_primary', 'boolean'), c('since', 'date', 'n'), c('until', 'date', 'n'), c('recorded_at', 'timestamptz'), c('updated_at', 'timestamptz') ],
+    keys: ['PRIMARY KEY (debtor_billing_location_id)', 'UNIQUE (workspace_id, debtor_account_id, business_location_id)'],
+    checks: ['since < until'],
+    writes: [['OpenDebtorAccount', 'AM approval', 'one row per place that has both an address and a GSTIN']] },
+  { id: 'fin.debtor_credit_limit', schema: 'fin', name: 'debtor_credit_limit', kind: 'customer only · dated credit limit',
+    note: 'How much credit we allow, with dates, never overwritten: a new limit closes the old row and adds another. With the Accounts Manager approving everything (5 Nov), approved_by_contact_id is the Accounts Manager.',
+    cols: [ c('debtor_credit_limit_id', 'uuid', 'p'), c('workspace_id', 'text'), c('debtor_account_id', 'uuid', 'f'), c('credit_limit_amount', 'numeric'), c('currency_code', 'text'), c('effective_from', 'date'), c('effective_until', 'date', 'n', 'empty: the current limit'),
+      c('approved_by_contact_id', 'uuid', '', 'pc.contact of the AM'), c('source_request_id', 'uuid', 'f', 'the request that set it'), c('recorded_at', 'timestamptz') ],
+    keys: ['PRIMARY KEY (debtor_credit_limit_id)', 'one current limit per account: UNIQUE (workspace_id, debtor_account_id) WHERE effective_until IS NULL', 'FK (workspace_id, approved_by_contact_id) → pc.contact (not drawn)'],
+    checks: ['credit_limit_amount >= 0', 'effective_from < effective_until'],
+    writes: [['OpenDebtorAccount', 'AM approval', 'one row when the request carries a credit limit']] },
+  { id: 'fin.debtor_category', schema: 'fin', name: 'debtor_category', kind: 'configuration · the Debtor Category Master',
+    note: "The CA's 16 debtor categories, the twin of fin.creditor_category. It names the control ledger and holds the CA's words that the form shows as suggestions. Only the first category has been seen so far; the other 15 come from the CA's customer workbook.",
+    cols: [ c('debtor_category_code', 'text', 'p', "'DOMESTIC_B2B_REGULAR'"), c('display_name', 'text'), c('ledger_account_code', 'text', 'f', 'the control account; never a group'), c('customer_type_code', 'text'), c('international', 'boolean'), c('related_party', 'boolean'),
+      c('gst_treatment_note', 'text', 'n'), c('tcs_section_code', 'text', 'n'), c('credit_period_note', 'text', 'n'), c('default_credit_days', 'integer', 'n'), c('sort_order', 'integer'), c('since', 'date', 'n'), c('until', 'date', 'n') ],
+    keys: ['PRIMARY KEY (debtor_category_code)', 'FK ledger_account_code → fin.ledger_account'],
+    checks: ['display_name not blank'],
+    writes: [['Seed', 'migration', "the CA's 16 rows, once the workbook is available"]] },
+];
+const CUSTOMER = /customer_request|debtor_/, VENDOR = /vendor_request|creditor_|party_bank_account/;
+TABLES.forEach(t => { t.side = CUSTOMER.test(t.id) ? 'customer' : VENDOR.test(t.id) ? 'vendor' : 'shared'; });
+
+// relations: from (child, FK column) → to (parent, key column)
+// route: 'z' (side to side), 'u' (same column, loop on the right), 'lane' (over the top)
+// dx: x of the vertical segment, measured from the right edge of the left-hand table
+const RELS = [
+  { from: 'fin.vendor_request_history', fc: 'request_id', to: 'fin.vendor_request', tc: 'request_id', kind: 'fin', name: 'vendor_request_history_request_fkey', dx: 125 },
+  { from: 'fin.vendor_request', fc: 'operated_party_id', to: 'pc.operated_party', tc: 'operated_party_id', kind: 'pc', name: 'vendor_request_operated_party_fkey', dx: 60 },
+  { from: 'fin.vendor_request', fc: 'party_id', to: 'pc.party', tc: 'party_id', kind: 'later', name: 'vendor_request_party_fkey', dx: 95, when: 'set by the approval, from RegisterSupplier' },
+  { from: 'fin.vendor_request', fc: 'creditor_category_code', to: 'fin.creditor_category', tc: 'creditor_category_code', kind: 'fin', name: 'vendor_request_creditor_category_fkey', dx: 165 },
+  { from: 'fin.vendor_request', fc: 'creditor_account_id', to: 'fin.creditor_account', tc: 'creditor_account_id', kind: 'later', name: 'pointer, no FK declared (it would be circular with opened_from_request_id)', route: 'lane', dxS: 200, dxT: 30, lane: 54, when: 'set by the approval, from OpenCreditorAccount' },
+  { from: 'fin.creditor_account', fc: 'opened_from_request_id', to: 'fin.vendor_request', tc: 'request_id', kind: 'fin', name: 'creditor_account_request_fkey', route: 'lane', dxS: 178, dxT: 30, lane: 32 },
+  { from: 'fin.creditor_account', fc: 'operated_party_id', to: 'pc.operated_party', tc: 'operated_party_id', kind: 'pc', name: 'creditor_account_operated_party_fkey', dx: 148 },
+  { from: 'fin.creditor_account', fc: 'party_id', to: 'pc.party', tc: 'party_id', kind: 'pc', name: 'creditor_account_party_fkey', dx: 172 },
+  { from: 'fin.creditor_account', fc: 'party_standing_id', to: 'pc.party_standing', tc: 'party_standing_id', kind: 'later', name: 'creditor_account_standing_fkey', dx: 196, when: 'once pc.party_standing is in the engine' },
+  { from: 'fin.creditor_account', fc: 'creditor_category_code', to: 'fin.creditor_category', tc: 'creditor_category_code', kind: 'fin', name: 'creditor_account_creditor_category_fkey', dx: 244 },
+  { from: 'fin.creditor_account_history', fc: 'creditor_account_id', to: 'fin.creditor_account', tc: 'creditor_account_id', kind: 'fin', name: 'creditor_account_history_account_fkey', dx: 100 },
+  { from: 'fin.creditor_account', fc: 'payment_bank_account_id', to: 'fin.party_bank_account', tc: 'party_bank_account_id', kind: 'fin', name: 'creditor_account_payment_bank_fkey', dx: 150 },
+  { from: 'fin.party_bank_account', fc: 'party_id', to: 'pc.party', tc: 'party_id', kind: 'pc', name: 'party_bank_account_party_fkey', route: 'lane', laneY: 24, dxS: 46, dxT: 60 },
+  { from: 'fin.creditor_tax_registration', fc: 'creditor_account_id', to: 'fin.creditor_account', tc: 'creditor_account_id', kind: 'fin', name: 'creditor_tax_registration_account_fkey', dx: 200 },
+  { from: 'fin.creditor_tax_registration', fc: 'party_identifier_id', to: 'pc.party_identifier', tc: 'party_identifier_id', kind: 'pc', name: 'creditor_tax_registration_identifier_fkey', route: 'lane', laneY: 12, dxS: 30, dxT: 80 },
+  { from: 'pc.operated_party', fc: 'party_id', to: 'pc.party', tc: 'party_id', kind: 'pc', name: 'operated_party_party_fkey', route: 'u', dx: 28 },
+  { from: 'pc.party_standing', fc: 'party_id', to: 'pc.party', tc: 'party_id', kind: 'pc', name: 'party_standing_party_fkey', route: 'u', dx: 46 },
+  { from: 'pc.party_standing', fc: 'operated_party_id', to: 'pc.operated_party', tc: 'operated_party_id', kind: 'pc', name: 'party_standing_operated_party_fkey', route: 'u', dx: 64 },
+  { from: 'fin.creditor_category', fc: 'ledger_account_code', to: 'fin.ledger_account', tc: 'account_code', kind: 'fin', name: 'creditor_category_ledger_fkey', route: 'u', dx: 82 },
+  { from: 'fin.ledger_account', fc: 'parent_account_code', to: 'fin.ledger_account', tc: 'account_code', kind: 'fin', name: 'ledger_account_parent_fkey', route: 'u', dx: 16 },
+  { from: 'fin.creditor_account', fc: 'control_ledger_code', to: 'fin.ledger_account', tc: 'account_code', kind: 'fin', name: 'creditor_account_ledger_fkey', dx: 220 },
+  { from: 'pc.party_identifier', fc: 'party_id', to: 'pc.party', tc: 'party_id', kind: 'pc', name: 'party_identifier_party_fkey', route: 'u', dx: 100 },
+  { from: 'pc.party', fc: 'party_id', to: 'pc.private_anchor', tc: 'anchor_id', kind: 'pc', name: 'party_is_its_anchor_and_agrees_on_kind', route: 'u', dx: 12 },
+  { from: 'pc.party_trade_name', fc: 'party_id', to: 'pc.party', tc: 'party_id', kind: 'pc', name: 'party_trade_name_party_fkey', route: 'u', dx: 136 },
+  { from: 'pc.party_standing', fc: 'trade_name_id', to: 'pc.party_trade_name', tc: 'trade_name_id', kind: 'pc', name: 'party_standing_trade_name_fkey', route: 'u', dx: 160 },
+  { from: 'pc.contact', fc: 'contact_id', to: 'pc.private_anchor', tc: 'anchor_id', kind: 'pc', name: 'contact_is_its_anchor_and_agrees_on_kind', dx: 215 },
+  { from: 'pc.contact', fc: 'accountable_party_id', to: 'pc.party', tc: 'party_id', kind: 'pc', name: 'contact_accountable_party_fkey', dx: 190 },
+  { from: 'pc.contact_party_association', fc: 'contact_id', to: 'pc.contact', tc: 'contact_id', kind: 'pc', name: 'contact_party_association_contact_fkey', route: 'u', dx: 30 },
+  { from: 'pc.contact_party_association', fc: 'party_id', to: 'pc.party', tc: 'party_id', kind: 'pc', name: 'contact_party_association_party_fkey', dx: 240 },
+  { from: 'pc.business_location', fc: 'party_id', to: 'pc.party', tc: 'party_id', kind: 'pc', name: 'business_location_party_fkey', dx: 265 },
+  { from: 'pc.contact_point', fc: 'contact_id', to: 'pc.contact', tc: 'contact_id', kind: 'pc', name: 'contact_point_contact_fkey', dx: 60 },
+  { from: 'pc.contact_point', fc: 'business_location_id', to: 'pc.business_location', tc: 'business_location_id', kind: 'pc', name: 'contact_point_business_location_fkey', dx: 90 },
+  { from: 'pc.record_history', fc: 'performer_contact_id', to: 'pc.contact', tc: 'contact_id', kind: 'pc', name: 'record_history_performer_contact_fkey', dx: 30 },
+  { from: 'fin.customer_request_history', fc: 'request_id', to: 'fin.customer_request', tc: 'request_id', kind: 'fin', name: 'customer_request_history_request_fkey' },
+  { from: 'fin.customer_request', fc: 'operated_party_id', to: 'pc.operated_party', tc: 'operated_party_id', kind: 'pc', name: 'customer_request_operated_party_fkey' },
+  { from: 'fin.customer_request', fc: 'party_id', to: 'pc.party', tc: 'party_id', kind: 'later', name: 'customer_request_party_fkey', when: 'set by the approval, new or reused' },
+  { from: 'fin.customer_request', fc: 'debtor_category_code', to: 'fin.debtor_category', tc: 'debtor_category_code', kind: 'fin', name: 'customer_request_debtor_category_fkey' },
+  { from: 'fin.customer_request', fc: 'debtor_account_id', to: 'fin.debtor_account', tc: 'debtor_account_id', kind: 'later', name: 'pointer, no FK declared (it would be circular with opened_from_request_id)', when: 'set by the approval, from OpenDebtorAccount' },
+  { from: 'fin.debtor_account', fc: 'opened_from_request_id', to: 'fin.customer_request', tc: 'request_id', kind: 'fin', name: 'debtor_account_request_fkey' },
+  { from: 'fin.debtor_account', fc: 'operated_party_id', to: 'pc.operated_party', tc: 'operated_party_id', kind: 'pc', name: 'debtor_account_operated_party_fkey' },
+  { from: 'fin.debtor_account', fc: 'party_id', to: 'pc.party', tc: 'party_id', kind: 'pc', name: 'debtor_account_party_fkey' },
+  { from: 'fin.debtor_account', fc: 'party_standing_id', to: 'pc.party_standing', tc: 'party_standing_id', kind: 'later', name: 'debtor_account_standing_fkey', when: 'once pc.party_standing is in the engine' },
+  { from: 'fin.debtor_account', fc: 'debtor_category_code', to: 'fin.debtor_category', tc: 'debtor_category_code', kind: 'fin', name: 'debtor_account_debtor_category_fkey' },
+  { from: 'fin.debtor_account', fc: 'control_ledger_code', to: 'fin.ledger_account', tc: 'account_code', kind: 'fin', name: 'debtor_account_ledger_fkey' },
+  { from: 'fin.debtor_account_history', fc: 'debtor_account_id', to: 'fin.debtor_account', tc: 'debtor_account_id', kind: 'fin', name: 'debtor_account_history_account_fkey' },
+  { from: 'fin.debtor_tax_registration', fc: 'debtor_account_id', to: 'fin.debtor_account', tc: 'debtor_account_id', kind: 'fin', name: 'debtor_tax_registration_account_fkey' },
+  { from: 'fin.debtor_tax_registration', fc: 'party_identifier_id', to: 'pc.party_identifier', tc: 'party_identifier_id', kind: 'pc', name: 'debtor_tax_registration_identifier_fkey' },
+  { from: 'fin.debtor_billing_location', fc: 'debtor_account_id', to: 'fin.debtor_account', tc: 'debtor_account_id', kind: 'fin', name: 'debtor_billing_location_account_fkey' },
+  { from: 'fin.debtor_billing_location', fc: 'business_location_id', to: 'pc.business_location', tc: 'business_location_id', kind: 'pc', name: 'debtor_billing_location_place_fkey' },
+  { from: 'fin.debtor_billing_location', fc: 'debtor_tax_registration_id', to: 'fin.debtor_tax_registration', tc: 'debtor_tax_registration_id', kind: 'fin', name: 'debtor_billing_location_registration_fkey' },
+  { from: 'fin.debtor_credit_limit', fc: 'debtor_account_id', to: 'fin.debtor_account', tc: 'debtor_account_id', kind: 'fin', name: 'debtor_credit_limit_account_fkey' },
+  { from: 'fin.debtor_credit_limit', fc: 'source_request_id', to: 'fin.customer_request', tc: 'request_id', kind: 'fin', name: 'debtor_credit_limit_request_fkey' },
+  { from: 'fin.debtor_category', fc: 'ledger_account_code', to: 'fin.ledger_account', tc: 'account_code', kind: 'fin', name: 'debtor_category_ledger_fkey' },
+];
+RELS.forEach(r => { r.composite = !['ledger_account_code', 'control_ledger_code', 'parent_account_code'].includes(r.fc) && !r.name.startsWith('pointer'); });
+
+// initial layout: columns left → right, stacked top → bottom
+const COLUMNS = [
+  ['fin.vendor_request', 'fin.vendor_request_history'],
+  ['fin.creditor_account', 'fin.creditor_account_history', 'fin.creditor_tax_registration'],
+  ['fin.creditor_category', 'fin.party_bank_account'],
+  ['fin.ledger_account', 'pc.operated_party', 'pc.party_standing', 'pc.party_identifier', 'fin.gst_state_code'],
+  ['pc.private_anchor', 'pc.party', 'pc.party_trade_name', 'pc.business_location'],
+  ['pc.contact', 'pc.contact_party_association', 'pc.contact_point', 'pc.record_history'],
+  ['fin.debtor_category', 'fin.debtor_billing_location', 'fin.debtor_credit_limit'],
+  ['fin.debtor_account', 'fin.debtor_account_history', 'fin.debtor_tax_registration'],
+  ['fin.customer_request', 'fin.customer_request_history'],
+];
+const GAP_X = 300, GAP_Y = 64, TOP = 110, LEFT = 60;
+
+const showLater = document.getElementById('showLater');
+// ───────────────────────────── geometry ─────────────────────────────
+const HH = 40, RH = 22, SH = 20, FH = 18;
+const byId = Object.fromEntries(TABLES.map(t => [t.id, t]));
+const meas = document.createElement('canvas').getContext('2d');
+const tw = (txt, font) => { meas.font = font; return meas.measureText(txt).width; };
+const FN = '13px "Segoe UI", system-ui, sans-serif', FT = '12px Consolas, "Cascadia Mono", ui-monospace, monospace', FH1 = 'bold 14px Consolas, ui-monospace, monospace', FK = '11px "Segoe UI", system-ui, sans-serif';
+let showTypes = true;
+
+function measure(t) {
+  let w = 250, y = HH + 4;
+  w = Math.max(w, tw(t.schema + '.' + t.name, FH1) + tw(t.kind, FK) + 40);
+  t.cols.forEach(r => {
+    r.y = y;
+    if (r.sec) { y += SH; w = Math.max(w, tw(r.sec, FK) + 30); }
+    else { y += RH; w = Math.max(w, 48 + tw(r.n, FN) + 18 + (showTypes ? tw(r.t, FT) : 0) + (r.nul ? 28 : 0) + 14); }
+  });
+  if (t.foot) { y += 6; t.footY = y; y += t.foot.length * FH; t.foot.forEach(f => w = Math.max(w, tw(f, FK) + 24)); }
+  t.w = Math.ceil(w); t.h = y + 8;
+}
+function layout() {
+  TABLES.forEach(measure);
+  let x = LEFT;
+  COLUMNS.forEach(col => {
+    const cw = Math.max(...col.map(id => byId[id].w));
+    let y = TOP;
+    col.forEach(id => { const t = byId[id]; t.w = cw; t.x = x; t.y = y; y += t.h + GAP_Y; });
+    x += cw + GAP_X;
+  });
+}
+const rowOf = (t, n) => t.cols.find(r => r.n === n);
+const rowY = (t, n) => { const r = rowOf(t, n); return t.y + (r ? r.y + RH / 2 : HH / 2); };
+const right = t => t.x + t.w;
+
+let view = 'all';
+const isVis = t => view === 'all' || t.side === 'shared' || t.side === view;
+const relVis = r => isVis(byId[r.from]) && isVis(byId[r.to]) && (r.kind !== 'later' || showLater.checked);
+const MARGIN = 36;
+function gapAfter(x, vis) { const n = vis.filter(t => t.x >= x).map(t => t.x); return { start: x, end: n.length ? Math.min(...n) : x + GAP_X }; }
+function gapBefore(x, vis) { const p = vis.filter(t => right(t) <= x).map(right); return { start: p.length ? Math.max(...p) : x - GAP_X, end: x }; }
+function computeRoutes() {
+  const vis = TABLES.filter(isVis), plans = new Map(), gaps = new Map();
+  const ask = (gap, sortY) => { const key = Math.round(gap.start); if (!gaps.has(key)) gaps.set(key, { gap, asks: [] }); const a = { sortY, x: 0 }; gaps.get(key).asks.push(a); return a; };
+  RELS.forEach((r, i) => {
+    if (!relVis(r)) return;
+    const s = byId[r.from], t = byId[r.to], sy = rowY(s, r.fc), ty = rowY(t, r.tc);
+    const overlap = s.x < right(t) && t.x < right(s);
+    if (overlap) {                                   // same column: loop out on the outer side, then back
+      const left = s.side === 'customer';
+      const gap = left ? gapBefore(Math.min(s.x, t.x), vis) : gapAfter(Math.max(right(s), right(t)), vis);
+      plans.set(i, { u: true, left, s, t, sy, ty, lane: ask(gap, Math.min(sy, ty)) });
+    } else {
+      const goRight = right(s) <= t.x, sx = goRight ? right(s) : s.x, tx = goRight ? t.x : right(t);
+      const gapS = goRight ? gapAfter(sx, vis) : gapBefore(sx, vis), gapT = goRight ? gapBefore(tx, vis) : gapAfter(tx, vis);
+      const laneS = ask(gapS, sy), same = Math.round(gapS.start) === Math.round(gapT.start);
+      plans.set(i, { goRight, s, t, sx, tx, sy, ty, laneS, laneT: same ? laneS : ask(gapT, ty), same });
+    }
+  });
+  gaps.forEach(({ gap, asks }) => {
+    asks.sort((a, b) => a.sortY - b.sortY);
+    const w = Math.max(gap.end - gap.start - 2 * MARGIN, 20);
+    asks.forEach((a, n) => a.x = gap.start + MARGIN + (n + .5) * w / asks.length);
+  });
+  const used = [], out = new Map(), yMax = Math.max(...vis.map(t => t.y + t.h)) + 60, yMin = Math.min(...vis.map(t => t.y)) - 50;
+  plans.forEach((p, i) => {
+    if (p.u) {
+      out.set(i, { pts: [[p.left ? p.s.x : right(p.s), p.sy], [p.lane.x, p.sy], [p.lane.x, p.ty], [p.left ? p.t.x : right(p.t), p.ty]], sS: p.left ? 'L' : 'R', tS: p.left ? 'L' : 'R' });
+      return;
+    }
+    const sS = p.goRight ? 'R' : 'L', tS = p.goRight ? 'L' : 'R';
+    if (p.same) { out.set(i, { pts: [[p.sx, p.sy], [p.laneS.x, p.sy], [p.laneS.x, p.ty], [p.tx, p.ty]], sS, tS }); return; }
+    const x1 = Math.min(p.laneS.x, p.laneT.x), x2 = Math.max(p.laneS.x, p.laneT.x);
+    const between = vis.filter(t => t.x < x2 && right(t) > x1);
+    const free = y => between.every(t => y < t.y - 12 || y > t.y + t.h + 12) && used.every(u => Math.abs(u.y - y) > 9 || u.x2 < x1 || u.x1 > x2);
+    let cy = free(p.sy) ? p.sy : free(p.ty) ? p.ty : null;
+    if (cy === null) {
+      const mid = (p.sy + p.ty) / 2;
+      for (let d = 0; d < 6000 && cy === null; d += 10) { if (mid - d > yMin && free(mid - d)) cy = mid - d; else if (mid + d < yMax && free(mid + d)) cy = mid + d; }
+      if (cy === null) cy = yMin - 20;
+    }
+    used.push({ y: cy, x1, x2 });
+    out.set(i, { pts: [[p.sx, p.sy], [p.laneS.x, p.sy], [p.laneS.x, cy], [p.laneT.x, cy], [p.laneT.x, p.ty], [p.tx, p.ty]], sS, tS });
+  });
+  return out;
+}
+function pathOf(pts, rad = 9) {
+  let d = `M${pts[0][0]} ${pts[0][1]}`;
+  for (let i = 1; i < pts.length - 1; i++) {
+    const p = pts[i - 1], q = pts[i], n = pts[i + 1];
+    const d1 = Math.hypot(q[0] - p[0], q[1] - p[1]), d2 = Math.hypot(n[0] - q[0], n[1] - q[1]);
+    if (d1 < 0.5 || d2 < 0.5) { d += ` L${q[0]} ${q[1]}`; continue; }
+    const rr = Math.min(rad, d1 / 2, d2 / 2);
+    const a = [q[0] + (p[0] - q[0]) / d1 * rr, q[1] + (p[1] - q[1]) / d1 * rr];
+    const b = [q[0] + (n[0] - q[0]) / d2 * rr, q[1] + (n[1] - q[1]) / d2 * rr];
+    d += ` L${a[0]} ${a[1]} Q${q[0]} ${q[1]} ${b[0]} ${b[1]}`;
+  }
+  const l = pts[pts.length - 1]; return d + ` L${l[0]} ${l[1]}`;
+}
+// crow's foot (child end) and one / zero-or-one (parent end); d = +1 when the line leaves the table to the right
+const many = (x, y, d) => `<path d="M${x + 16 * d} ${y}L${x} ${y - 6}M${x + 16 * d} ${y}L${x} ${y}M${x + 16 * d} ${y}L${x} ${y + 6}"/><circle cx="${x + 24 * d}" cy="${y}" r="4"/>`;
+const one = (x, y, d, optional) => optional
+  ? `<path d="M${x + 12 * d} ${y - 6}V${y + 6}"/><circle cx="${x + 22 * d}" cy="${y}" r="4"/>`
+  : `<path d="M${x + 11 * d} ${y - 6}V${y + 6}M${x + 17 * d} ${y - 6}V${y + 6}"/>`;
+
+// ───────────────────────────── render ─────────────────────────────
+const svg = document.getElementById('svg'), world = document.getElementById('world');
+const gT = document.getElementById('tables'), gR = document.getElementById('rels');
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+
+const hue = t => t.side === 'vendor' ? 'creditor' : t.side === 'customer' ? 'debtor' : t.schema === 'pc' ? 'pc' : 'shared-fin';
+function tableSVG(t) {
+  const hc = `var(--${hue(t)})`;
+  let h = `<g class="tbl" data-id="${t.id}" transform="translate(${t.x},${t.y})">
+    <rect class="box" width="${t.w}" height="${t.h}" rx="8"/>
+    <g class="hd"><path d="M0 ${HH}V8a8 8 0 0 1 8-8H${t.w - 8}a8 8 0 0 1 8 8V${HH}Z" fill="${hc}"/>
+      <text x="12" y="25" style="font:bold 14px Consolas,ui-monospace,monospace"><tspan opacity=".7">${t.schema}.</tspan>${esc(t.name)}</text>
+      <text x="${t.w - 12}" y="25" text-anchor="end" style="font:11px 'Segoe UI',system-ui,sans-serif" opacity=".85">${esc(t.kind)}</text></g>`;
+  t.cols.forEach((r, i) => {
+    if (r.sec) { h += `<rect class="sec" x="1" y="${r.y}" width="${t.w - 2}" height="${SH}"/><text class="sect" x="12" y="${r.y + 14}">${esc(r.sec)}</text>`; return; }
+    const yb = r.y + RH / 2;
+    if (r.pk && r.fk) h += `<rect x="9" y="${yb - 7}" width="30" height="14" rx="3" fill="var(--pk-bg)"/><text class="bd" x="24" y="${yb + 3.5}" text-anchor="middle" fill="var(--pk)">PK FK</text>`;
+    else if (r.pk) h += `<rect x="12" y="${yb - 7}" width="22" height="14" rx="3" fill="var(--pk-bg)"/><text class="bd" x="23" y="${yb + 3.5}" text-anchor="middle" fill="var(--pk)">PK</text>`;
+    else if (r.fk) h += `<rect x="12" y="${yb - 7}" width="22" height="14" rx="3" fill="var(--fk-bg)"/><text class="bd" x="23" y="${yb + 3.5}" text-anchor="middle" fill="var(--fk)">FK</text>`;
+    h += `<text class="nm" x="46" y="${yb + 4.5}" ${r.pk ? 'font-weight="600"' : ''}>${esc(r.n)}</text>`;
+    let rx = t.w - 12;
+    if (r.nul) { h += `<text class="nl" x="${rx}" y="${yb + 4}" text-anchor="end">null</text>`; rx -= 30; }
+    if (showTypes) h += `<text class="ty" x="${rx}" y="${yb + 4.5}" text-anchor="end">${esc(r.t)}</text>`;
+    const nx = t.cols[i + 1];
+    if (r.pk && nx && !nx.pk && !nx.sec) h += `<path d="M1 ${r.y + RH}H${t.w - 1}" stroke="#e5e7eb"/>`;
+  });
+  if (t.foot) {
+    h += `<path d="M1 ${t.footY - 3}H${t.w - 1}" stroke="#e5e7eb"/>`;
+    t.foot.forEach((f, i) => h += `<text class="ft" x="12" y="${t.footY + 13 + i * FH}">${esc(f)}</text>`);
+  }
+  return h + '</g>';
+}
+function renderTables() { gT.innerHTML = TABLES.filter(isVis).map(tableSVG).join(''); }
+const BANDS = [['vendor', 'VENDOR', 'var(--creditor)', 'var(--creditor-band)'], ['shared', 'SHARED', 'var(--pc)', 'var(--shared-band)'], ['customer', 'CUSTOMER', 'var(--debtor)', 'var(--debtor-band)']];
+function renderBands() {
+  document.getElementById('bands').innerHTML = BANDS.filter(([sd]) => view === 'all' || sd === 'shared' || sd === view).map(([sd, label, col, bg]) => {
+    const ts = TABLES.filter(t => t.side === sd), x = Math.min(...ts.map(t => t.x)) - 40, y = Math.min(...ts.map(t => t.y)) - 76, xe = Math.max(...ts.map(right)) + 40, ye = Math.max(...ts.map(t => t.y + t.h)) + 40;
+    return '<g class="band"><rect x="' + x + '" y="' + y + '" width="' + (xe - x) + '" height="' + (ye - y) + '" rx="14" style="fill:' + bg + ';stroke:' + col + '" stroke-opacity=".45"/><text x="' + (x + 18) + '" y="' + (y + 44) + '" style="fill:' + col + '">' + label + '</text></g>';
+  }).join('');
+}
+function renderRels() {
+  renderBands();
+  const routes = computeRoutes();
+  gR.innerHTML = RELS.map((r, i) => {
+    if (!routes.has(i)) return '';
+    const { pts, sS, tS } = routes.get(i), d = pathOf(pts);
+    const s = pts[0], e = pts[pts.length - 1];
+    const optional = rowOf(byId[r.from], r.fc).nul;
+    return `<g class="rel ${r.kind}" data-i="${i}">
+      <path class="l" d="${d}"/>
+      <g class="sym">${many(s[0], s[1], sS === 'R' ? 1 : -1)}${one(e[0], e[1], tS === 'R' ? 1 : -1, optional)}</g>
+      <path class="hit" d="${d}"/></g>`;
+  }).join('');
+}
+function moveTable(t) { gT.querySelector(`[data-id="${t.id}"]`).setAttribute('transform', `translate(${t.x},${t.y})`); }
+
+// ───────────────────────────── pan / zoom ─────────────────────────────
+const canvas = document.getElementById('canvas');
+let k = 1, tx = 0, ty = 0;
+// pan / zoom work is batched to one paint per animation frame; only the cheap parts run on each tick
+let rafRels = 0;
+function scheduleRels() {            // while a table is dragged: re-route lines once per frame
+  if (rafRels) return;
+  rafRels = requestAnimationFrame(() => { rafRels = 0; renderRels(); applyHighlight(); drawMini(); });
+}
+const zoomPct = document.getElementById('zoomPct');
+let raf = 0;
+function apply() {
+  if (raf) return;
+  raf = requestAnimationFrame(() => {
+    raf = 0;
+    world.setAttribute('transform', `translate(${tx},${ty}) scale(${k})`);
+    zoomPct.textContent = Math.round(k * 100) + '%';
+    const g = k < 0.5 ? 48 * k : 24 * k;               // dotted grid lives in CSS, not in the SVG
+    canvas.style.backgroundSize = `${g}px ${g}px`;
+    canvas.style.backgroundPosition = `${tx}px ${ty}px`;
+    miniView();
+  });
+}
+function bounds() {
+  const v = TABLES.filter(isVis), xs = v.map(t => t.x), ys = v.map(t => t.y - 76), xe = v.map(right), ye = v.map(t => t.y + t.h);
+  return { x: Math.min(...xs) - 60, y: Math.min(...ys) - 20, w: Math.max(...xe) - Math.min(...xs) + 120, h: Math.max(...ye) - Math.min(...ys) + 80 };
+}
+function fit() {
+  const b = bounds(), cw = canvas.clientWidth, ch = canvas.clientHeight;
+  k = Math.min(cw / b.w, ch / b.h, 1.4);
+  tx = (cw - b.w * k) / 2 - b.x * k; ty = (ch - b.h * k) / 2 - b.y * k; apply();
+}
+function zoomAt(f, cx, cy) {
+  const nk = Math.max(0.12, Math.min(4, k * f)); f = nk / k;
+  tx = cx - (cx - tx) * f; ty = cy - (cy - ty) * f; k = nk; apply();
+}
+function centerOn(t) {
+  const cw = canvas.clientWidth, ch = canvas.clientHeight;
+  k = Math.max(k, 0.8);
+  tx = cw / 2 - (t.x + t.w / 2) * k;
+  ty = t.h * k > ch - 80 ? 40 - t.y * k : ch / 2 - (t.y + t.h / 2) * k;
+  apply();
+}
+canvas.addEventListener('wheel', e => {
+  e.preventDefault();
+  const r = canvas.getBoundingClientRect();
+  zoomAt(Math.exp(-e.deltaY * (e.ctrlKey ? 0.006 : 0.0011)), e.clientX - r.left, e.clientY - r.top);
+}, { passive: false });
+
+let drag = null;
+svg.addEventListener('pointerdown', e => {
+  const g = e.target.closest('.tbl');
+  svg.setPointerCapture(e.pointerId);
+  if (g) { const t = byId[g.dataset.id]; drag = { t, x: e.clientX, y: e.clientY, ox: t.x, oy: t.y, moved: false }; gT.appendChild(g); }
+  else { drag = { pan: true, x: e.clientX, y: e.clientY, otx: tx, oty: ty, moved: false, hitRel: e.target.closest('.rel') }; canvas.classList.add('panning'); }
+});
+svg.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true;
+  if (drag.pan) { tx = drag.otx + dx; ty = drag.oty + dy; apply(); }
+  else { drag.t.x = Math.round(drag.ox + dx / k); drag.t.y = Math.round(drag.oy + dy / k); moveTable(drag.t); scheduleRels(); }
+});
+svg.addEventListener('pointerup', e => {
+  if (!drag) return;
+  if (!drag.moved) { if (drag.pan) { if (drag.hitRel) select(null, +drag.hitRel.dataset.i); else select(null); } else select(drag.t.id); }
+  canvas.classList.remove('panning'); drag = null;
+});
+
+// ───────────────────────────── selection / details ─────────────────────────────
+let selT = null, selR = null;
+function applyHighlight() {
+  const tbls = gT.querySelectorAll('.tbl'), rels = gR.querySelectorAll('.rel');
+  if (selT === null && selR === null) { tbls.forEach(g => g.classList.remove('dim', 'sel')); rels.forEach(g => g.classList.remove('dim', 'hl')); return; }
+  const near = new Set(), hot = new Set();
+  if (selT) { near.add(selT); RELS.forEach((r, i) => { if (r.from === selT || r.to === selT) { hot.add(i); near.add(r.from); near.add(r.to); } }); }
+  else { const r = RELS[selR]; hot.add(selR); near.add(r.from); near.add(r.to); }
+  tbls.forEach(g => { g.classList.toggle('dim', !near.has(g.dataset.id)); g.classList.toggle('sel', g.dataset.id === selT); });
+  rels.forEach(g => { const h = hot.has(+g.dataset.i); g.classList.toggle('hl', h); g.classList.toggle('dim', !h); });
+  document.querySelectorAll('.tl').forEach(b => b.classList.toggle('on', b.dataset.id === selT));
+}
+const selbar = document.getElementById('selbar');
+function select(id, ri) {
+  selT = id || null; selR = (ri === undefined) ? null : ri;
+  applyHighlight(); renderDetails();
+  if (selT) { selbar.innerHTML = `<code>${esc(selT)}</code> · details below ↓`; selbar.style.display = 'block'; }
+  else if (selR !== null) { selbar.innerHTML = `<code>${esc(RELS[selR].from)}.${esc(RELS[selR].fc)}</code> → <code>${esc(RELS[selR].to)}</code> · details below ↓`; selbar.style.display = 'block'; }
+  else selbar.style.display = 'none';
+}
+selbar.onclick = () => det.scrollIntoView({ behavior: 'smooth', block: 'start' });
+const det = document.getElementById('details');
+const kindPill = t => `<span class="kind" style="background:var(--${hue(t)}-soft);color:var(--${hue(t)})">${t.acct ? 'Finance owns it · core accounting' : t.schema === 'fin' ? 'Finance owns it' : 'Parties & Contacts owns it'}</span>`;
+function tableHTML(t, withShow) {
+  const fks = RELS.filter(r => r.from === t.id), refs = RELS.filter(r => r.to === t.id);
+  return `${withShow ? `<button class="show" data-id="${t.id}">show on the diagram ↑</button>` : ''}
+    <h2>${esc(t.schema)}.${esc(t.name)}<small>${esc(t.kind)}</small></h2>
+    ${kindPill(t)}
+    <p>${esc(t.note)}</p>
+    <div class="cols2"><div>
+    <h3>Keys</h3><ul>${t.keys.map(x => `<li><code>${esc(x)}</code></li>`).join('')}</ul>
+    ${fks.length ? `<h3>References</h3><ul>${fks.map(r => `<li><code>${esc(r.fc)}</code> → <code>${esc(r.to)}</code>${r.kind === 'later' ? ' <i style="color:var(--later)">(later)</i>' : ''}</li>`).join('')}</ul>` : ''}
+    ${refs.length ? `<h3>Referenced by</h3><ul>${refs.map(r => `<li><code>${esc(r.from)}</code>.${esc(r.fc)}</li>`).join('')}</ul>` : ''}
+    ${t.checks ? `<h3>Checks</h3><ul>${t.checks.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+    ${t.indexes ? `<h3>Indexes</h3><ul>${t.indexes.map(x => `<li><code>${esc(x)}</code></li>`).join('')}</ul>` : ''}
+    ${t.writes ? `<h3>Who writes it</h3><table>${t.writes.map(w => `<tr><td>${esc(w[0])}</td><td class="t">${esc(w[1])}</td><td>${esc(w[2])}</td></tr>`).join('')}</table>` : ''}
+    </div><div>
+    <h3>Columns</h3><table>${t.cols.filter(r => !r.sec).map(r => `<tr><td>${r.pk ? '<span class="b pk">PK</span>' : ''}${r.fk ? '<span class="b fk">FK</span>' : ''}${esc(r.n)}</td><td class="t">${esc(r.t)}${r.nul ? ' <i>null</i>' : ''}</td><td>${esc(r.d || '')}</td></tr>`).join('')}</table>
+    </div></div>`;
+}
+function renderDetails() {
+  det.classList.toggle('sel', selT !== null || selR !== null);
+  if (selR !== null) {
+    const r = RELS[selR], s = byId[r.from], t = byId[r.to], opt = rowOf(s, r.fc).nul;
+    det.innerHTML = `<h2>${esc(r.from)}.${esc(r.fc)}<small>→ ${esc(r.to)}.${esc(r.tc)}</small></h2>
+      <span class="kind" style="background:${r.kind === 'pc' ? 'var(--pc-soft)' : r.kind === 'later' ? '#fef3c7' : 'var(--fin-soft)'};color:${r.kind === 'pc' ? 'var(--pc)' : r.kind === 'later' ? 'var(--later)' : 'var(--fin)'}">${r.kind === 'pc' ? 'foreign key into Parties & Contacts' : r.kind === 'later' ? 'set at the end of the process' : 'foreign key inside Finance'}</span>
+      <p><code>${esc(r.name)}</code></p>
+      <p>Many <code>${esc(s.name)}</code> rows can point at one <code>${esc(t.name)}</code> row. ${opt ? 'The column is nullable, so a row may point at nothing yet.' : 'The column is NOT NULL: every row points at exactly one.'}</p>
+      ${r.composite ? `<p>Declared on <code>(workspace_id, ${esc(r.fc)})</code> so a row can never reference another workspace.</p>` : ''}
+      ${r.when ? `<p><b>When it is filled:</b> ${esc(r.when)}.</p>` : ''}`;
+    return;
+  }
+  if (!selT) {
+    det.innerHTML = `<h2>Vendor and customer creation<small>what the diagram covers</small></h2>
+      <p>28 tables: 7 for the vendor side, 8 for the customer side, and 13 shared (11 in Parties &amp; Contacts, plus the chart of accounts and the GST state codes). Use <b>All / Vendor / Customer</b> at the top to see one side. Click a table for its keys, checks and who writes it; click a line for the relationship. Every table is also written out in full further down.</p>
+      <div class="cols2"><div>
+      <h3>The process, the same on both sides</h3>
+      <ul class="steps">
+        <li><b>Draft</b> — the Accounts Executive types the paper form into <code>vendor_request</code> or <code>customer_request</code>.</li>
+        <li><b>Submitted</b> — the request goes to the Accounts Manager's queue. The maker cannot be the decider.</li>
+        <li><b>Rejected · Sent back</b> — the Accounts Manager records the decision and the reason on the request.</li>
+        <li><b>Approved → Active, in one transaction</b> — Parties records who it is (RegisterSupplier or RegisterCustomer), Finance opens the account (OpenCreditorAccount or OpenDebtorAccount), and the request points at both. If any step stops, nothing is saved and the request stays submitted.</li>
+        <li><b>Returned</b> — the Accounts Executive hands the paper back with a reason; no decision happens.</li>
+      </ul>
+      <h3>The "already exists" check, on both sides</h3>
+      <ul>
+        <li>Both requests look up the party by PAN and GSTIN.</li>
+        <li>No party: create one.</li>
+        <li>A party with no account of this type in this company: reuse the party and add the standing and the account. This covers a vendor who is also a customer, and a vendor of a second company.</li>
+        <li>A party with an open account of this type in this company: stop, with ALREADY_OUR_VENDOR or ALREADY_OUR_CUSTOMER.</li>
+      </ul>
+      </div><div>
+      <h3>Decided on 5 Nov</h3>
+      <ul>
+        <li>The Accounts Manager approves both, so the customer page's <code>customer_request_approval</code> table, <code>submission_number</code> and <code>approved_values</code> are gone.</li>
+        <li>No <code>fin.outbox</code> on either side.</li>
+        <li>Contact people, phones and emails are lists on both requests.</li>
+        <li>No blocked columns on either account, and no <code>legacy</code> on <code>fin.gst_state_code</code>.</li>
+        <li>One shared <code>fin.ledger_account</code>. The vendor's bank account stays in <code>fin.party_bank_account</code>.</li>
+      </ul>
+      <h3>Still open</h3>
+      <ul>
+        <li>The CA's chart of accounts: the vendor ledger codes, and whether to seed the Indian GAAP or the Ind AS codes (107010 or 110010).</li>
+        <li>The CA's customer workbook: 15 of the 16 debtor categories.</li>
+        <li>The customer page was cut off in the paste, so keys and checks on the customer tables follow the vendor twins and the part that came through. Check them against the full page.</li>
+        <li>A GSTIN with no address: vendors still create a location row and customers don't. Both are drawn as they stand.</li>
+        <li>Paper form details: on <code>customer_request</code> but not yet on <code>vendor_request</code>, although the app holds them.</li>
+        <li>Column names still differ: <code>created_by</code> and <code>created_by_contact_id</code>, <code>legal_form_code</code> and <code>constitution_code</code>.</li>
+        <li>Seeds Parties needs: the 'supplier' and 'customer' standing types, the vendor_contact and customer_contact capacities, IN_UDYAM and the other legal forms.</li>
+        <li>The Credit Controller and Compliance Officer no longer check the customer's credit limit and tax, so the Accounts Manager carries both.</li>
+      </ul>
+      </div></div>`;
+    return;
+  }
+  det.innerHTML = tableHTML(byId[selT], false);
+}
+// every table, written out below the diagram
+function renderReference() {
+  const groups = [['vendor', 'Vendor tables', 'var(--creditor)'], ['customer', 'Customer tables', 'var(--debtor)'], ['shared', 'Shared tables', 'var(--pc)']];
+  document.getElementById('reference').innerHTML = groups.map(([sc, label, col]) => `<h2 class="sec"><i style="background:${col}"></i>${label}</h2>` +
+    TABLES.filter(t => t.side === sc).map(t => `<div class="d" id="ref-${t.id.replace('.', '-')}">${tableHTML(t, true)}</div>`).join('')).join('');
+  document.querySelectorAll('.show').forEach(b => b.onclick = () => { reveal(b.dataset.id); select(b.dataset.id); centerOn(byId[b.dataset.id]); canvas.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+}
+
+// tooltips on relations
+const tip = document.getElementById('tip');
+gR.addEventListener('pointerover', e => {
+  const g = e.target.closest('.rel'); if (!g) return;
+  const r = RELS[+g.dataset.i];
+  tip.innerHTML = `<code>${esc(r.from)}.${esc(r.fc)}</code> → <code>${esc(r.to)}.${esc(r.tc)}</code><br>${esc(r.name)}${r.when ? '<br><i>' + esc(r.when) + '</i>' : ''}`;
+  tip.style.display = 'block';
+});
+gR.addEventListener('pointermove', e => { const b = canvas.getBoundingClientRect(); tip.style.left = (e.clientX - b.left + 14) + 'px'; tip.style.top = (e.clientY - b.top + 14) + 'px'; });
+gR.addEventListener('pointerout', e => { if (!e.relatedTarget || !e.relatedTarget.closest || !e.relatedTarget.closest('.rel')) tip.style.display = 'none'; });
+
+// ───────────────────────────── table chips under the diagram ─────────────────────────────
+function renderList() {
+  const groups = [['vendor', 'Vendor', 'var(--creditor)'], ['customer', 'Customer', 'var(--debtor)'], ['shared', 'Shared', 'var(--pc)']];
+  document.getElementById('list').innerHTML =
+    `<div class="howto" style="width:100%"><b>Scroll</b> on the diagram to zoom at the pointer · <b>drag</b> the canvas to pan · <b>drag a table</b> to move it, the lines follow · <b>click</b> a table or a line and its details appear here · <b>Esc</b> clears · <b>F</b> fits · <b>0</b> is 100%</div>` +
+    groups.map(([sc, label, col]) => `<h4><i style="background:${col}"></i>${label}</h4>` +
+      TABLES.filter(t => t.side === sc).map(t => `<button class="tl" data-id="${t.id}">${esc(t.name)}<small>${t.cols.filter(r => !r.sec).length}</small></button>`).join('') + '<span class="sep"></span>').join('');
+  document.querySelectorAll('.tl').forEach(b => b.onclick = () => { reveal(b.dataset.id); select(b.dataset.id); centerOn(byId[b.dataset.id]); canvas.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+}
+
+// ───────────────────────────── minimap ─────────────────────────────
+const mini = document.getElementById('mini');
+let miniRect = null;
+function drawMini() {                      // full redraw: only when tables move or the layout resets
+  const b = bounds();
+  mini.setAttribute('viewBox', `${b.x} ${b.y} ${b.w} ${b.h}`);
+  mini.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+  mini.innerHTML = TABLES.filter(isVis).map(t => `<rect x="${t.x}" y="${t.y}" width="${t.w}" height="${t.h}" rx="12" fill="${{ creditor: '#93c5fd', debtor: '#fdba74', pc: '#99f6e4', 'shared-fin': '#cbd5e1' }[hue(t)]}"/>`).join('') +
+    `<rect id="miniRect" fill="rgba(79,70,229,.08)" stroke="#4f46e5"/>`;
+  miniRect = document.getElementById('miniRect');
+  miniView();
+}
+function miniView() {                      // cheap: only the viewport rectangle moves on pan / zoom
+  if (!miniRect) return;
+  miniRect.setAttribute('x', -tx / k); miniRect.setAttribute('y', -ty / k);
+  miniRect.setAttribute('width', canvas.clientWidth / k); miniRect.setAttribute('height', canvas.clientHeight / k);
+  miniRect.setAttribute('stroke-width', Math.max(2, 3 / Math.min(1, k)));
+}
+mini.addEventListener('click', e => {
+  const b = bounds(), r = mini.getBoundingClientRect(), sc = Math.min(r.width / b.w, r.height / b.h);
+  const ox = (r.width - b.w * sc) / 2, oy = (r.height - b.h * sc) / 2;
+  const wx = b.x + (e.clientX - r.left - ox) / sc, wy = b.y + (e.clientY - r.top - oy) / sc;
+  tx = canvas.clientWidth / 2 - wx * k; ty = canvas.clientHeight / 2 - wy * k; apply();
+});
+
+// ───────────────────────────── controls ─────────────────────────────
+function setView(v) {
+  view = v;
+  document.querySelectorAll('.views button').forEach(b => b.classList.toggle('on', b.dataset.view === v));
+  select(null); renderTables(); renderRels(); applyHighlight(); drawMini(); fit();
+}
+function reveal(id) { if (!isVis(byId[id])) setView('all'); }
+document.querySelectorAll('.views button').forEach(b => b.onclick = () => setView(b.dataset.view));
+document.getElementById('zoomIn').onclick = () => zoomAt(1.25, canvas.clientWidth / 2, canvas.clientHeight / 2);
+document.getElementById('zoomOut').onclick = () => zoomAt(0.8, canvas.clientWidth / 2, canvas.clientHeight / 2);
+document.getElementById('fit').onclick = fit;
+document.getElementById('one').onclick = () => zoomAt(1 / k, canvas.clientWidth / 2, canvas.clientHeight / 2);
+document.getElementById('reset').onclick = () => { layout(); renderTables(); renderRels(); applyHighlight(); drawMini(); fit(); };
+showLater.onchange = () => { renderRels(); applyHighlight(); };
+document.getElementById('showTypes').onchange = e => {
+  showTypes = e.target.checked;
+  TABLES.forEach(t => { const x = t.x, y = t.y; measure(t); t.x = x; t.y = y; });
+  COLUMNS.forEach(col => { const cw = Math.max(...col.map(id => byId[id].w)); col.forEach(id => byId[id].w = cw); });
+  renderTables(); renderRels(); applyHighlight(); drawMini();
+};
+window.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  if (e.key === '+' || e.key === '=') zoomAt(1.25, canvas.clientWidth / 2, canvas.clientHeight / 2);
+  else if (e.key === '-') zoomAt(0.8, canvas.clientWidth / 2, canvas.clientHeight / 2);
+  else if (e.key === '0') zoomAt(1 / k, canvas.clientWidth / 2, canvas.clientHeight / 2);
+  else if (e.key === 'f' || e.key === 'F') fit();
+  else if (e.key === 'Escape') select(null);
+});
+window.addEventListener('resize', drawMini);
+
+// ───────────────────────────── go ─────────────────────────────
+layout(); renderTables(); renderRels(); renderList(); renderDetails(); renderReference(); drawMini(); fit();
+</script>
+</body>
+</html>

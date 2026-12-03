@@ -1,0 +1,42 @@
+{
+  "event": "AE-EV-071",
+  "name": "Advance paid to vendor adjusted against bill",
+  "date": "2026-11-05",
+  "voucher_type": "Journal",
+  "narration": "AE-EV-071 Advance paid to vendor adjusted against bill",
+  "balanced": true,
+  "totals": {
+    "debit": 50000.0,
+    "credit": 50000.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Balaji Steels (Supplier)",
+      "group": "Sundry Creditors",
+      "check": true
+    },
+    {
+      "name": "Advance to Suppliers - Balaji Steels",
+      "group": "Loans & Advances (Asset)",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Balaji Steels (Supplier)",
+      "group": "Sundry Creditors",
+      "check": true,
+      "amount": 50000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Advance to Suppliers - Balaji Steels",
+      "group": "Loans & Advances (Asset)",
+      "check": true,
+      "amount": 50000.0
+    }
+  ],
+  "assumptions": []
+}

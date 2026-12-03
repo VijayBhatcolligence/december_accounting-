@@ -1,0 +1,42 @@
+{
+  "event": "AE-EV-045",
+  "name": "Cash received from customer against invoice",
+  "date": "2026-11-05",
+  "voucher_type": "Receipt",
+  "narration": "AE-EV-045 Cash received from customer against invoice",
+  "balanced": true,
+  "totals": {
+    "debit": 150000.0,
+    "credit": 150000.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Cash in Hand",
+      "group": "Cash-in-Hand",
+      "check": true
+    },
+    {
+      "name": "Kumar Traders (Customer)",
+      "group": "Sundry Debtors",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Cash in Hand",
+      "group": "Cash-in-Hand",
+      "check": true,
+      "amount": 150000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Kumar Traders (Customer)",
+      "group": "Sundry Debtors",
+      "check": true,
+      "amount": 150000.0
+    }
+  ],
+  "assumptions": []
+}

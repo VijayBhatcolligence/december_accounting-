@@ -1,0 +1,68 @@
+{
+  "event": "AE-EV-015",
+  "name": "Import of goods with customs duty and IGST [Conditional]",
+  "date": "2026-11-05",
+  "voucher_type": "Payment",
+  "narration": "AE-EV-015 Import of goods with customs duty and IGST [Conditional]",
+  "balanced": true,
+  "totals": {
+    "debit": 1309800.0,
+    "credit": 1309800.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Raw Material Purchase - Import",
+      "group": "Purchase Accounts",
+      "check": true
+    },
+    {
+      "name": "Input IGST",
+      "group": "Duties & Taxes",
+      "check": true
+    },
+    {
+      "name": "XYZ GmbH (Foreign Supplier)",
+      "group": "Indirect Expenses",
+      "check": true
+    },
+    {
+      "name": "HDFC Bank Current",
+      "group": "Bank Accounts",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Raw Material Purchase - Import",
+      "group": "Purchase Accounts",
+      "check": true,
+      "amount": 1110000.0
+    },
+    {
+      "side": "Dr",
+      "ledger": "Input IGST",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 199800.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "XYZ GmbH (Foreign Supplier)",
+      "group": "Indirect Expenses",
+      "check": true,
+      "amount": 1000000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "HDFC Bank Current",
+      "group": "Bank Accounts",
+      "check": true,
+      "amount": 309800.0
+    }
+  ],
+  "assumptions": [
+    "Assessable value Rs 10,00,000; BCD 10% = 1,00,000; SWS 10% of BCD = 10,000; IGST 18% on 11,10,000 = 1,99,800"
+  ]
+}

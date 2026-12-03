@@ -1,0 +1,42 @@
+{
+  "event": "AE-EV-059",
+  "name": "ECS/NACH payment of a utility bill",
+  "date": "2026-11-05",
+  "voucher_type": "Payment",
+  "narration": "AE-EV-059 ECS/NACH payment of a utility bill",
+  "balanced": true,
+  "totals": {
+    "debit": 4720.0,
+    "credit": 4720.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Bharti Airtel (Creditor for Expenses)",
+      "group": "Sundry Creditors",
+      "check": true
+    },
+    {
+      "name": "HDFC Bank Current",
+      "group": "Bank Accounts",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Bharti Airtel (Creditor for Expenses)",
+      "group": "Sundry Creditors",
+      "check": true,
+      "amount": 4720.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "HDFC Bank Current",
+      "group": "Bank Accounts",
+      "check": true,
+      "amount": 4720.0
+    }
+  ],
+  "assumptions": []
+}

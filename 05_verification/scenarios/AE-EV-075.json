@@ -1,0 +1,42 @@
+{
+  "event": "AE-EV-075",
+  "name": "Expense posted to wrong ledger - rectification",
+  "date": "2026-11-05",
+  "voucher_type": "Journal",
+  "narration": "AE-EV-075 Expense posted to wrong ledger - rectification",
+  "balanced": true,
+  "totals": {
+    "debit": 18000.0,
+    "credit": 18000.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Repairs & Maintenance - Building",
+      "group": "Fixed Assets",
+      "check": true
+    },
+    {
+      "name": "Repairs & Maintenance - Machinery",
+      "group": "Fixed Assets",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Repairs & Maintenance - Building",
+      "group": "Fixed Assets",
+      "check": true,
+      "amount": 18000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Repairs & Maintenance - Machinery",
+      "group": "Fixed Assets",
+      "check": true,
+      "amount": 18000.0
+    }
+  ],
+  "assumptions": []
+}

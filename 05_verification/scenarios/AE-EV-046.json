@@ -1,0 +1,42 @@
+{
+  "event": "AE-EV-046",
+  "name": "Cash deposited into bank",
+  "date": "2026-11-05",
+  "voucher_type": "Contra",
+  "narration": "AE-EV-046 Cash deposited into bank",
+  "balanced": true,
+  "totals": {
+    "debit": 45000.0,
+    "credit": 45000.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "HDFC Bank Current",
+      "group": "Bank Accounts",
+      "check": true
+    },
+    {
+      "name": "Cash in Hand",
+      "group": "Cash-in-Hand",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "HDFC Bank Current",
+      "group": "Bank Accounts",
+      "check": true,
+      "amount": 45000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Cash in Hand",
+      "group": "Cash-in-Hand",
+      "check": true,
+      "amount": 45000.0
+    }
+  ],
+  "assumptions": []
+}

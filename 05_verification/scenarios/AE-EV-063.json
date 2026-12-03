@@ -1,0 +1,66 @@
+{
+  "event": "AE-EV-063",
+  "name": "Payment gateway settlement net of fees [Conditional]",
+  "date": "2026-11-05",
+  "voucher_type": "Receipt",
+  "narration": "AE-EV-063 Payment gateway settlement net of fees [Conditional]",
+  "balanced": true,
+  "totals": {
+    "debit": 100000.0,
+    "credit": 100000.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "HDFC Bank Current",
+      "group": "Bank Accounts",
+      "check": true
+    },
+    {
+      "name": "Payment Gateway Charges",
+      "group": "Indirect Expenses",
+      "check": true
+    },
+    {
+      "name": "Input IGST",
+      "group": "Duties & Taxes",
+      "check": true
+    },
+    {
+      "name": "Online Customers (Control)",
+      "group": "Indirect Expenses",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "HDFC Bank Current",
+      "group": "Bank Accounts",
+      "check": true,
+      "amount": 98000.0
+    },
+    {
+      "side": "Dr",
+      "ledger": "Payment Gateway Charges",
+      "group": "Indirect Expenses",
+      "check": true,
+      "amount": 1695.0
+    },
+    {
+      "side": "Dr",
+      "ledger": "Input IGST",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 305.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Online Customers (Control)",
+      "group": "Indirect Expenses",
+      "check": true,
+      "amount": 100000.0
+    }
+  ],
+  "assumptions": []
+}

@@ -1,0 +1,42 @@
+{
+  "event": "AE-EV-051",
+  "name": "Vendor payment through RTGS (high value)",
+  "date": "2026-11-05",
+  "voucher_type": "Payment",
+  "narration": "AE-EV-051 Vendor payment through RTGS (high value)",
+  "balanced": true,
+  "totals": {
+    "debit": 1414800.0,
+    "credit": 1414800.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Balaji Steels (Supplier)",
+      "group": "Sundry Creditors",
+      "check": true
+    },
+    {
+      "name": "HDFC Bank Current",
+      "group": "Bank Accounts",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Balaji Steels (Supplier)",
+      "group": "Sundry Creditors",
+      "check": true,
+      "amount": 1414800.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "HDFC Bank Current",
+      "group": "Bank Accounts",
+      "check": true,
+      "amount": 1414800.0
+    }
+  ],
+  "assumptions": []
+}

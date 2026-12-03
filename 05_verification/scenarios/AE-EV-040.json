@@ -1,0 +1,54 @@
+{
+  "event": "AE-EV-040",
+  "name": "Payment of approved reimbursements in weekly batch",
+  "date": "2026-11-05",
+  "voucher_type": "Payment",
+  "narration": "AE-EV-040 Payment of approved reimbursements in weekly batch",
+  "balanced": true,
+  "totals": {
+    "debit": 16300.0,
+    "credit": 16300.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Employee Reimbursement Payable - Ravi Kumar",
+      "group": "Current Liabilities",
+      "check": true
+    },
+    {
+      "name": "Employee Reimbursement Payable - Anitha",
+      "group": "Current Liabilities",
+      "check": true
+    },
+    {
+      "name": "HDFC Bank Current",
+      "group": "Bank Accounts",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Employee Reimbursement Payable - Ravi Kumar",
+      "group": "Current Liabilities",
+      "check": true,
+      "amount": 14500.0
+    },
+    {
+      "side": "Dr",
+      "ledger": "Employee Reimbursement Payable - Anitha",
+      "group": "Current Liabilities",
+      "check": true,
+      "amount": 1800.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "HDFC Bank Current",
+      "group": "Bank Accounts",
+      "check": true,
+      "amount": 16300.0
+    }
+  ],
+  "assumptions": []
+}

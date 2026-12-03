@@ -1,0 +1,44 @@
+{
+  "event": "AE-EV-079",
+  "name": "Bad debt write-off",
+  "date": "2026-11-05",
+  "voucher_type": "Journal",
+  "narration": "AE-EV-079 Bad debt write-off",
+  "balanced": true,
+  "totals": {
+    "debit": 45000.0,
+    "credit": 45000.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Bad Debts Written Off",
+      "group": "Indirect Expenses",
+      "check": true
+    },
+    {
+      "name": "Star Retail (Customer)",
+      "group": "Sundry Debtors",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Bad Debts Written Off",
+      "group": "Indirect Expenses",
+      "check": true,
+      "amount": 45000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Star Retail (Customer)",
+      "group": "Sundry Debtors",
+      "check": true,
+      "amount": 45000.0
+    }
+  ],
+  "assumptions": [
+    "No provision for doubtful debts existed for this customer"
+  ]
+}

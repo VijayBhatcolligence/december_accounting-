@@ -1,0 +1,68 @@
+{
+  "event": "AE-EV-014",
+  "name": "Purchase attracting TDS on purchase of goods [Conditional]",
+  "date": "2026-11-05",
+  "voucher_type": "Journal",
+  "narration": "AE-EV-014 Purchase attracting TDS on purchase of goods [Conditional]",
+  "balanced": true,
+  "totals": {
+    "debit": 1416000.0,
+    "credit": 1416000.0
+  },
+  "needs_review": true,
+  "ledgers": [
+    {
+      "name": "Raw Material Purchase",
+      "group": "Stock-in-Hand",
+      "check": true
+    },
+    {
+      "name": "Input IGST",
+      "group": "Duties & Taxes",
+      "check": true
+    },
+    {
+      "name": "Balaji Steels (Supplier)",
+      "group": "Sundry Creditors",
+      "check": true
+    },
+    {
+      "name": "TDS Payable - Purchase of Goods (old 194Q)",
+      "group": "Duties & Taxes",
+      "check": true
+    }
+  ],
+  "lines": [
+    {
+      "side": "Dr",
+      "ledger": "Raw Material Purchase",
+      "group": "Stock-in-Hand",
+      "check": true,
+      "amount": 1200000.0
+    },
+    {
+      "side": "Dr",
+      "ledger": "Input IGST",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 216000.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "Balaji Steels (Supplier)",
+      "group": "Sundry Creditors",
+      "check": true,
+      "amount": 1414800.0
+    },
+    {
+      "side": "Cr",
+      "ledger": "TDS Payable - Purchase of Goods (old 194Q)",
+      "group": "Duties & Taxes",
+      "check": true,
+      "amount": 1200.0
+    }
+  ],
+  "assumptions": [
+    "Entire Rs 12 lakh is above the Rs 50 lakh threshold already crossed"
+  ]
+}
