@@ -34,7 +34,7 @@ See the newest note in [`daily/`](daily/) and the scoreboard [`02_events/event_r
 | [07_ux/](07_ux/) | UI designs and the screen formulas | Us |
 | [reference/](reference/) | Material shared with us by others. **Never edited** | Nobody |
 | [docs/parties_contacts/](docs/parties_contacts/) | P&C's schema, model and proposals, verbatim from their repo (`main` @ `60a7a50`) + the draft PR #57 "Branches are parties". Start with `00_pnc_what_we_have.md` | Copied, never edited (README ours) |
-| [deliverables/](deliverables/) | What we hand to others. `aryan/event-001/` is laid out exactly as the engine owner asked (03-Dec); `aryan/CHECKLIST.md` tracks every ask | Us |
+| [deliverables/](deliverables/) | What we hand to others. `aryan/event-001/` is laid out exactly as the engine owner asked (03-Dec); `aryan/CHECKLIST.md` tracks every ask. `shivaprasad/event-001/` lists what the Tally maker needs from P&C for Event 001 (04-Dec) | Us |
 | [daily/](daily/) | One note per day (plan, achieved with proof, not done) and the progress log, one line per day: [daily/README.md](daily/README.md) | `tools/daily.py` + us |
 | [tools/](tools/) | Scripts: register, daily note, Tally client, comparison, completeness map | Us |
 | [app/](app/) | **The Tally maker app**: server (modular monolith) + screens. S1 works end to end | Us |

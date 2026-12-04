@@ -2,8 +2,9 @@
 
 4 December 2026 · Tally maker app (Vijay) to Parties and Contacts · **Draft 1** · Event 001, the sales invoice · sample data only
 
-This lists what TallyPrime's screens use from Parties and Contacts (P&C) for Event 001, from our run of the invoice in
-the real TallyPrime. The engine handover is in `deliverables/aryan/event-001/`, and the Tally screenshots named below are
+This lists everything TallyPrime's screens use from Parties and Contacts (P&C) for Event 001, from our run of the
+invoice in the real TallyPrime: every field of the invoice, its sub-screens and the masters behind it was checked, and
+the ones that belong to a party, a person or a place are here. The engine handover is in `deliverables/aryan/event-001/`, and the Tally screenshots named below are
 in its `screens/tally/` folder.
 
 Sample data: the shared parties in `event-001-parties.md`: UAT Valves Private Limited (GSTIN 29AAECU0000U1Z1) and Ganesh
@@ -27,6 +28,7 @@ From Tally's customer ledger (Create > Ledger, under Sundry Debtors; `setup_07`)
 | Field on Tally's screen | Example (sample) | Used by | Notes |
 |---|---|---|---|
 | Party id | `dcd8f864-…` | every engine event | Have it |
+| Being our customer | Under **Sundry Debtors** | the customer list, Party A/c name on the invoice | The customer standing (PC-A). The account itself is the engine's |
 | Name (the ledger name) | Ganesh Engineering | every voucher, lists, reports | Unique in the company |
 | Alias | (empty) | search | Optional; another name to find the party by |
 | Mailing Name | Ganesh Engineering | Party Details, printed invoice | Usually the legal name |
@@ -59,8 +61,22 @@ From Tally's company (Create Company; `setup_01`) and its GST registration (`set
 | Address, State, Country, Pincode | Karnataka, India | prints; our state decides CGST + SGST or IGST |
 | Telephone, Mobile, E-mail, Website | (empty in the run) | prints |
 | GST registration: State, Registration type, GSTIN/UIN | Karnataka, Regular, 29AAECU0000U1Z1 | `seller_gstin`; Tally names it "Karnataka Registration", one per state |
+| PAN, CIN | (empty in the run) | Tally's "PAN/CIN Details" master; printed on invoices when filled |
+| Our dispatch place | the company address (Tally fills it as the e-Way Bill consignor) | e-Way Bill "Dispatch from"; the godown "Main Location" (below) |
 
-## 5. Not P&C (as agreed with Aryan)
+## 5. Other parties, people and places on the invoice
+
+All empty or defaulted in the Event 001 run, but on Tally's invoice screens.
+
+| Field on Tally's screen | Where | Example (sample) | Notes |
+|---|---|---|---|
+| Transporter Name, Transporter ID | e-Way Bill details (`invoice_04`) | None | The transporter is a party, with its GSTIN or a Transporter ID (question 6) |
+| Carrier Name/Agent | Dispatch Details (`invoice_02`) | (empty) | A party too: the carrier or agent. Tally keeps it as text |
+| Dispatch from, Ship to (Place of Party) | e-Way Bill details | (empty); Tally's XML fills our company address and the buyer's | Places: P&C addresses of ours and of the customer |
+| Godown | each item line (Tally's XML) | Main Location | A place of ours. The stock is inventory's; its address would be a P&C location (question 7) |
+| Made by, Approved by | not on Tally's screen; our app's maker and checker | Accounts Executive, Accounts Manager | People. Tally keeps no user on the voucher; the engine needs both (question 8) |
+
+## 6. Not P&C (as agreed with Aryan)
 
 | Field on Tally's customer ledger | Where it goes |
 |---|---|
@@ -68,7 +84,7 @@ From Tally's company (Create Company; `setup_01`) and its GST registration (`set
 | Provide bank details | Banking |
 | Under (Sundry Debtors); Opening balance | The engine (the customer's account) |
 
-## 6. Questions for P&C
+## 7. Questions for P&C
 
 | # | Question | Our suggestion |
 |---|---|---|
@@ -77,3 +93,6 @@ From Tally's company (Create Company; `setup_01`) and its GST registration (`set
 | 3 | Several addresses per customer (bill-to, ship-to), one the default? | Yes; the invoice picks the ship-to |
 | 4 | Mailing name: the legal name, or a trade name when there is one? | Legal name by default; trade name when P&C holds one |
 | 5 | Contact person, phone and e-mail of a customer? | Not needed for Event 001; later |
+| 6 | Transporters and carriers: parties in P&C, with their GSTIN or Transporter ID? | Yes, with the standing "transporter" |
+| 7 | Our godowns and dispatch places: locations of our company (or branch) in P&C? | Yes, as locations; the stock in them stays with inventory |
+| 8 | The people who make and approve (`made_by`, `approved_by`): ids from P&C contacts, or from the engine's users? | One person id from P&C, used by every app and the engine |
