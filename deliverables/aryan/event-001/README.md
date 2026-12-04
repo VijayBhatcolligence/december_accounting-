@@ -104,14 +104,15 @@ prefix row. On 1-Apr-27 Tally would give SI/26-27/0420 again unless a prefix row
 - The Day Book export carries the whole voucher (every tag), not only the Day Book lines. `extra/exports/tally_all_masters.xml` has the
   company's groups, ledgers, unit, stock item, voucher types and GST registration as Tally exported them.
 
-## The ids in `event.json`
+## The ids and the sample data
 
-Parties and Contacts has not given ids yet, so `book_id` and `customer_party_id` are the ids from our own reference
-backend for this run: `fin.book.book_id` c922b561-60fe-443d-9e28-ff67d5da005b (UAT Valves Private Limited) and
-`pc.party.party_id` e7154d24-5f3a-464b-85e2-a09f6d6a02f5 (Ganesh Engineering). Replace them with your sample ids when you
-send them. `made_by` and `approved_by` are our two users' role names (`tally.app_user.display_name`); their contact ids in
-this run are 9aac2bd6-cfcd-4567-8c93-9915341dcfe0 (Accounts Executive, `fin.sales_invoice.submitted_by_contact_id`) and
-b80460fa-ca41-4de3-adf7-b41ac6dba8f7 (Accounts Manager, `decided_by_contact_id`). Tell us whether you want names or ids.
+- `customer_party_id` is Ganesh Engineering's shared sample id from Parties and Contacts
+  (`dcd8f864-487a-52aa-81dd-35036b56a146`, `event-001-parties.md`), as all apps use.
+- `book_id` comes from the engine at set-up; we have not set up a book on the engine yet.
+- `made_by` and `approved_by` are our two users' role names. Tell us whether you want names or ids.
+- The Tally run used the customer details from our earlier S2 run (Ganesh's GSTIN 29AAPFG7315M1ZQ), made before the shared
+  sample data was agreed. The shared GSTIN is 29AAECG0000G1Z8. The buyer's GSTIN is not one of your facts, so `event.json`
+  and the entry are the same either way; only the Party Details screenshots show the older GSTIN.
 
 ## Differences between Tally and our app that remain
 
