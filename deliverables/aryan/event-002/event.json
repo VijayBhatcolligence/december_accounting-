@@ -1,0 +1,105 @@
+{
+  "book_id": "<not linked: the engine book of UAT Valves Private Limited>",
+  "entry_date": "2026-12-02",
+  "source_app": "tally_maker",
+  "source_key": "59111cdf-0df6-43c1-9cd3-57cb23ef7d2a",
+  "source_doc_type": "sales_invoice",
+  "source_doc_no": "SI/26-27/0421",
+  "source_refs": [],
+  "event_type": "invoice_approved",
+  "rule_version": 1,
+  "made_by": "accounts.executive",
+  "approved_by": null,
+  "facts": {
+    "invoice_no": "SI/26-27/0421",
+    "own_gstin": "29AAECU0000U1Z1",
+    "invoice_date": "2026-12-02",
+    "due_date": "2027-01-01",
+    "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+    "place_of_supply": "29",
+    "tax_type": "cgst_sgst",
+    "taxable_value": "520000.00",
+    "cgst": "46800.00",
+    "sgst": "46800.00",
+    "igst": "0.00",
+    "total": "613600.00"
+  },
+  "lines": [
+    {
+      "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+      "account": "Trade Receivables",
+      "side": "debit",
+      "amount": "613600.00",
+      "subledger_party_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+      "bill": {
+        "invoice_date": "2026-12-02",
+        "due_date": "2027-01-01",
+        "reference": "SI/26-27/0421"
+      }
+    },
+    {
+      "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+      "account": "Sales – Domestic",
+      "side": "credit",
+      "amount": "500000.00"
+    },
+    {
+      "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+      "account": "Service Income – Installation",
+      "side": "credit",
+      "amount": "20000.00"
+    },
+    {
+      "account": "Output CGST",
+      "side": "credit",
+      "amount": "46800.00"
+    },
+    {
+      "account": "Output SGST",
+      "side": "credit",
+      "amount": "46800.00"
+    }
+  ],
+  "app_extras": {
+    "sales": {
+      "items": [
+        {
+          "amount": "500000.00",
+          "item": "Hydraulic Valve",
+          "hsn": "8481",
+          "quantity": "100",
+          "unit": "NOS",
+          "rate": "5000.00",
+          "discount": "0.00",
+          "gst_rate": {
+            "cgst": "9",
+            "sgst": "9",
+            "igst": "18"
+          },
+          "godown": "Main Location",
+          "batch": "Primary Batch"
+        }
+      ],
+      "credit_period": "30 Days",
+      "ledger_lines": [
+        {
+          "amount": "20000.00",
+          "gst_rate": {
+            "cgst": "9",
+            "sgst": "9",
+            "igst": "18"
+          },
+          "ledger": "Service Income – Installation",
+          "sac": "9987"
+        }
+      ]
+    },
+    "app": {
+      "voucher_type": "Sales",
+      "sales_ledger_picked": "Sales – Domestic",
+      "nature_of_transaction": "Local Sales - Taxable",
+      "narration": "",
+      "revision_no": 0
+    }
+  }
+}

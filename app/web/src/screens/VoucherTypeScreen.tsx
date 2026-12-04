@@ -7,7 +7,7 @@ import { Done, Field, Panel, Problem, useLoad, useSave } from '../ui';
 type Restart = { applicableFrom: string; startingNumber: number; periodicity: 'daily' | 'weekly' | 'monthly' | 'yearly' | 'never' };
 type Text = { applicableFrom: string; particulars: string };
 interface Numbering {
-  code: string; name: string; method: string; behaviour: string; showUnusedNumbers: boolean; startingNumber: number; width: number; prefillWithZero: boolean;
+  code: string; name: string; method: string; behaviour: string; showUnusedNumbers: boolean; preventDuplicates: boolean; startingNumber: number; width: number; prefillWithZero: boolean;
   restart: Restart[]; prefix: Text[]; suffix: Text[];
 }
 
@@ -34,7 +34,7 @@ export function VoucherTypeScreen({ code = 'SALES' }: { code?: string }) {
   const from = n.restart[0]?.applicableFrom ?? n.prefix[0]?.applicableFrom ?? new Date().toISOString().slice(0, 10);
   const save = () =>
     s.save(() => post<Numbering>(`/api/voucher-types/${code}/numbering`, {
-      method: n.method, behaviour: n.behaviour, showUnusedNumbers: n.showUnusedNumbers, startingNumber: Number(n.startingNumber), width: Number(n.width),
+      method: n.method, behaviour: n.behaviour, showUnusedNumbers: n.showUnusedNumbers, preventDuplicates: n.preventDuplicates, startingNumber: Number(n.startingNumber), width: Number(n.width),
       prefillWithZero: n.prefillWithZero, restart: n.restart.map((r) => ({ ...r, startingNumber: Number(r.startingNumber) })), prefix: n.prefix, suffix: n.suffix,
     }), () => `Saved ${n.name}: the next voucher is numbered by these settings.`).then((r) => r && setN(r));
 
@@ -64,6 +64,11 @@ export function VoucherTypeScreen({ code = 'SALES' }: { code?: string }) {
         <Field label="Method of Voucher Numbering">
           <select value={n.method} onChange={(e) => set('method', e.target.value)}>{METHODS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
         </Field>
+        {(n.method === 'automatic_manual_override' || n.method === 'manual') && (
+          <Field label="Prevent creating duplicate Voucher Nos" note="As Tally: shown for Automatic (Manual Override) and Manual; default No">
+            <select value={n.preventDuplicates ? 'yes' : 'no'} onChange={(e) => set('preventDuplicates', e.target.value === 'yes')}><option value="no">No</option><option value="yes">Yes</option></select>
+          </Field>
+        )}
         <Field label="Numbering behaviour on insertion/deletion">
           <select value={n.behaviour} onChange={(e) => set('behaviour', e.target.value)}><option value="retain_original">Retain Original Voucher No.</option><option value="renumber">Renumber Vouchers</option></select>
         </Field>

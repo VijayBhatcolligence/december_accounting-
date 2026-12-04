@@ -234,6 +234,7 @@ export interface NumberingInput {
   method: 'automatic' | 'automatic_manual_override' | 'manual' | 'multi_user_auto' | 'none';
   behaviour: 'retain_original' | 'renumber';
   showUnusedNumbers: boolean;
+  preventDuplicates?: boolean; // Tally "Prevent creating duplicate Voucher Nos" (Manual Override, Manual); default No
   startingNumber: number;
   width: number;
   prefillWithZero: boolean;
@@ -244,7 +245,7 @@ export interface NumberingInput {
 
 export async function getVoucherNumbering(c: Tx, code: string) {
   const vt = (await c.query(
-    `SELECT voucher_type_code AS code, display_name AS name, numbering_method AS method, numbering_behaviour AS behaviour, show_unused_numbers AS "showUnusedNumbers",
+    `SELECT voucher_type_code AS code, display_name AS name, numbering_method AS method, numbering_behaviour AS behaviour, show_unused_numbers AS "showUnusedNumbers", prevent_duplicates AS "preventDuplicates",
             starting_number AS "startingNumber", number_width AS width, prefill_with_zero AS "prefillWithZero", prefix AS "basePrefix"
        FROM tally.voucher_type WHERE workspace_id = $1 AND voucher_type_code = $2`,
     [WS, code],
@@ -280,9 +281,11 @@ export async function setVoucherNumbering(c: Tx, code: string, n: NumberingInput
     }
   }
   await c.query(
-    `UPDATE tally.voucher_type SET numbering_method = $3, numbering_behaviour = $4, show_unused_numbers = $5, starting_number = $6, number_width = $7, prefill_with_zero = $8
+    `UPDATE tally.voucher_type SET numbering_method = $3, numbering_behaviour = $4, show_unused_numbers = $5, starting_number = $6, number_width = $7, prefill_with_zero = $8,
+            prevent_duplicates = $9
       WHERE workspace_id = $1 AND voucher_type_code = $2`,
-    [WS, code, n.method, n.behaviour, n.showUnusedNumbers, n.startingNumber, n.width, n.prefillWithZero],
+    // The field is on Tally's screen only for Automatic (Manual Override) and Manual (r07); for the others it is off.
+    [WS, code, n.method, n.behaviour, n.showUnusedNumbers, n.startingNumber, n.width, n.prefillWithZero, ['automatic_manual_override', 'manual'].includes(n.method) && !!n.preventDuplicates],
   );
   await c.query(`DELETE FROM tally.voucher_numbering_row WHERE workspace_id = $1 AND voucher_type_code = $2`, [WS, code]);
   for (const r of n.restart)

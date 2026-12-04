@@ -4,7 +4,7 @@ import type { Tx } from '../../db/pool';
 
 export const INSPECTABLE = [
   'pc.party', 'pc.operated_party', 'pc.party_identifier', 'pc.business_location', 'pc.contact',
-  'tally.app_user', 'tally.voucher_type', 'tally.voucher_numbering_row', 'tally.ledger_profile',
+  'tally.app_user', 'tally.voucher_type', 'tally.voucher_numbering_row', 'tally.engine_link', 'tally.ledger_profile',
   'fin.fiscal_year', 'fin.book', 'fin.book_setting', 'fin.branch', 'fin.ledger_account',
   'fin.customer_request', 'fin.customer_request_history', 'fin.customer_request_approval',
   'fin.debtor_account', 'fin.debtor_account_history', 'fin.debtor_tax_registration', 'fin.debtor_location',

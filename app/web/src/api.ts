@@ -36,6 +36,7 @@ async function call<T>(method: string, url: string, body?: unknown): Promise<T> 
 }
 export const get = <T>(url: string) => call<T>('GET', url);
 export const post = <T>(url: string, body: unknown = {}) => call<T>('POST', url, body);
+export const put = <T>(url: string, body: unknown = {}) => call<T>('PUT', url, body);
 
 export const inr = (n: number) => n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 export function showDate(iso: string | null | undefined) {

@@ -7,8 +7,9 @@ import { listGroups, listLedgers, createLedger } from './chart/chart.service';
 import { autoApprover, createCompany, enableGst, findCompany, gstDetails, listFeatures, setFeatures, listVoucherTypes, activateVoucherType, getVoucherNumbering, setVoucherNumbering } from './company/company.service';
 import { createItem, createUnit, listItems, listUnits } from './inventory/inventory.service';
 import { approveCustomer, listCustomerRequests, rejectCustomer, submitCustomer } from './parties/parties.service';
-import { dayBook, ledgerBalances, setupStatus, trialBalance, profitAndLoss, chartOfAccounts } from './reports/reports.service';
-import { approveSalesVoucher, getSalesVoucher, listSalesVouchers, previewSalesVoucher, rejectSalesVoucher, submitSalesVoucher } from './sales/sales.service';
+import { dayBook, ledgerBalances, setupStatus, trialBalance, profitAndLoss, chartOfAccounts, stockItemVouchers } from './reports/reports.service';
+import { alterSalesVoucher, approveSalesVoucher, cancelSalesVoucher, getSalesVoucher, listSalesVouchers, previewSalesVoucher, rejectSalesVoucher, saveSalesDraft, submitSalesDraft, submitSalesVoucher } from './sales/sales.service';
+import { listLinks, readSalesEntry, setLink } from './engine/entry';
 import { tableRows } from './inspect/inspect.service';
 import { partySnapshot } from './vouchers/document_detail';
 import { approveVoucher, getVoucher, ledgerVouchers, listVouchers, pendingBills, recordVoucher, rejectVoucher, submitDebitNote } from './vouchers/vouchers.service';
@@ -112,6 +113,7 @@ export async function registerRoutes(app: FastifyInstance) {
   const voucher = z.object({
     date: isoDate, debtorAccountId: z.string().uuid(), invoiceNo: z.string().optional(), salesLedgerCode: z.string(), narration: z.string().optional(),
     items: z.array(z.object({ itemCode: z.string(), qty: z.number(), rate: z.number(), discount: z.number().optional() })).min(1),
+    ledgers: z.array(z.object({ ledgerCode: z.string(), amount: z.number() })).optional(),
     refs: z.array(z.object({ type: z.enum(['quotation', 'sales_order', 'delivery_note', 'sales_invoice', 'agreement', 'link']), id: z.string().uuid().optional(), no: z.string() })).optional(),
     details: details.optional(),
   });
@@ -124,6 +126,28 @@ export async function registerRoutes(app: FastifyInstance) {
     asUser(req, async (c, u) => {
       const v = await submitSalesVoucher(c, u, parse(voucher, req.body));
       return APPROVALS ? v : approveSalesVoucher(c, await autoApprover(c), v.id);
+    }));
+  // As Tally (03_tally/rules_check/2026-12-04): Optional vouchers (L), Alter of any voucher (posted too), Cancel (X).
+  app.post('/api/sales-vouchers/optional', (req) => asUser(req, (c, u) => saveSalesDraft(c, u, parse(voucher, req.body))));
+  app.put('/api/sales-vouchers/:id', (req) =>
+    asUser(req, async (c, u) => {
+      const v = await alterSalesVoucher(c, u, (req.params as { id: string }).id, parse(voucher, req.body));
+      return APPROVALS || v.stage !== 'submitted' ? v : approveSalesVoucher(c, await autoApprover(c), v.id);
+    }));
+  app.post('/api/sales-vouchers/:id/cancel', (req) =>
+    asUser(req, async (c, u) => cancelSalesVoucher(c, APPROVALS ? u : await autoApprover(c), (req.params as { id: string }).id, parse(z.object({ reason: z.string() }), req.body).reason)));
+  app.post('/api/sales-vouchers/:id/submit', (req) =>
+    asUser(req, async (c, u) => {
+      const v = await submitSalesDraft(c, u, (req.params as { id: string }).id);
+      return APPROVALS ? v : approveSalesVoucher(c, await autoApprover(c), v.id);
+    }));
+  // The Accounting Engine's common form v0.1: the entry queued on Approve (or what Approve would send), and our id links.
+  app.get('/api/sales-vouchers/:id/engine-entry', (req) => run((c) => readSalesEntry(c, (req.params as { id: string }).id)));
+  app.get('/api/engine-links', () => run((c) => listLinks(c)));
+  app.put('/api/engine-links', (req) =>
+    asUser(req, (c, u) => {
+      const b = parse(z.object({ kind: z.string(), localId: z.string(), engineId: z.string() }), req.body);
+      return setLink(c, u, b.kind, b.localId, b.engineId);
     }));
   app.get('/api/sales-vouchers', (req) => run((c) => listSalesVouchers(c, (req.query as { stage?: string }).stage)));
   app.get('/api/sales-vouchers/:id', (req) => run((c) => getSalesVoucher(c, (req.params as { id: string }).id)));
@@ -173,6 +197,10 @@ export async function registerRoutes(app: FastifyInstance) {
   app.get('/api/reports/ledger-vouchers', (req) => run((c) => ledgerVouchers(c, req.query as { ledgerCode?: string; debtorAccountId?: string; from?: string; to?: string })));
 
   // ---------------------------------------------------------------- reports (readers)
+  app.get('/api/reports/stock-item-vouchers', (req) => {
+    const q = req.query as { item?: string; from?: string; to?: string };
+    return run((c) => stockItemVouchers(c, q.item ?? '', q.from ?? '0001-01-01', q.to ?? '9999-12-31'));
+  });
   app.get('/api/reports/day-book', (req) => {
     const q = parse(z.object({ from: isoDate, to: isoDate }), req.query);
     return run((c) => dayBook(c, q.from, q.to));
@@ -187,7 +215,7 @@ export async function registerRoutes(app: FastifyInstance) {
   app.post('/api/voucher-types/:code/numbering', (req) =>
     run((c) => setVoucherNumbering(c, (req.params as { code: string }).code, parse(z.object({
       method: z.enum(['automatic', 'automatic_manual_override', 'manual', 'multi_user_auto', 'none']), behaviour: z.enum(['retain_original', 'renumber']),
-      showUnusedNumbers: z.boolean(), startingNumber: z.number().int(), width: z.number().int(), prefillWithZero: z.boolean(),
+      showUnusedNumbers: z.boolean(), preventDuplicates: z.boolean().optional(), startingNumber: z.number().int(), width: z.number().int(), prefillWithZero: z.boolean(),
       restart: z.array(z.object({ applicableFrom: isoDate, startingNumber: z.number().int(), periodicity: z.enum(['daily', 'weekly', 'monthly', 'yearly', 'never']) })),
       prefix: z.array(z.object({ applicableFrom: isoDate, particulars: z.string() })),
       suffix: z.array(z.object({ applicableFrom: isoDate, particulars: z.string() })),

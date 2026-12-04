@@ -196,6 +196,12 @@ describe('S2: Ganesh Engineering, new customer to fully paid (same as the Tally 
     expect(dn.lines[0]).toMatchObject({ ledger: 'Sales – Domestic', quantity: 100, rate: 5000 });
   });
 
+  it('the run typed its invoice number, so its Sales voucher type allows it: Automatic (Manual Override), as in Tally (r06, r09)', async () => {
+    const n = await ok('GET', '/api/voucher-types/SALES/numbering');
+    const { code: _c, name: _n, basePrefix: _b, ...rest } = n;
+    expect((await ok('POST', '/api/voucher-types/SALES/numbering', { ...rest, method: 'automatic_manual_override' })).method).toBe('automatic_manual_override');
+  });
+
   it('step 5: Sales No. 1 = SI/26-27/0420 from Delivery Note 1 (frames 657–745) → New Ref 5,90,000 due 2-Dec', async () => {
     const v = await ok('POST', '/api/sales-vouchers', {
       date: '2026-11-02', debtorAccountId: ganesh, invoiceNo: 'SI/26-27/0420', salesLedgerCode: L.sales, items: [{ itemCode: item, qty: 100, rate: 5000 }],

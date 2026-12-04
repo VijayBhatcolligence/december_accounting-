@@ -447,3 +447,8 @@ tr.carry td { color: var(--ink-2); }
 .confirm p { margin: 0 0 10px; }
 .row-actions label { display: inline-flex; gap: 8px; align-items: center; }
 .row-actions label input { width: auto; }
+
+/* Sales voucher: Save as draft / Leave alteration, under the form (engine decision 6) */
+.actions { margin: 12px 0 4px; display: flex; gap: 8px; }
+/* Approvals: the Accounting Engine entry (common form v0.1), as queued on Approve */
+.engine-entry { background: #f6f8f7; border: 1px solid #d5ddd9; border-radius: 6px; padding: 10px 12px; font-size: 12px; max-height: 420px; overflow: auto; white-space: pre; }

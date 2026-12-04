@@ -1,13 +1,18 @@
+import { useState } from 'react';
 import { get, inr, post, showDate, type UserCode } from '../api';
 import { Done, Panel, Problem, useLoad, useSave } from '../ui';
 
 /** Ours, not Tally's: what the maker saved waits here for the checker (maker-checker on masters and vouchers). */
 export function Approvals({ user }: { user: UserCode }) {
   const customers = useLoad(() => get<{ request_id: string; account_name: string; gstin: string | null; credit_days: number; submitted_at: string }[]>('/api/customers/requests?stage=submitted'));
-  const vouchers = useLoad(() => get<{ id: string; ref: string; invoice_no: string; document_type: string; date: string; party: string; total: number }[]>('/api/sales-vouchers?stage=submitted'));
+  const vouchers = useLoad(() => get<{ id: string; ref: string; invoice_no: string; document_type: string; date: string; party: string; total: number; revision_no: number }[]>('/api/sales-vouchers?stage=submitted'));
   const others = useLoad(() => get<{ id: string; no: string; typeName: string; date: string; party: string | null; amount: number }[]>('/api/vouchers?stage=submitted'));
+  const posted = useLoad(() => get<{ id: string; invoice_no: string; document_type: string; date: string; party: string; total: number }[]>('/api/sales-vouchers?stage=posted'));
+  const [entry, setEntry] = useState<{ id: string; status: string; json: string } | null>(null);
+  const showEntry = (id: string) =>
+    entry?.id === id ? setEntry(null) : get<{ status: string; entry: unknown }>(`/api/sales-vouchers/${id}/engine-entry`).then((r) => setEntry({ id, status: r.status, json: JSON.stringify(r.entry, null, 2) })).catch((e) => setEntry({ id, status: `could not be built: ${e.message}`, json: '' }));
   const s = useSave();
-  const act = (url: string, done: string, reload: () => void, body: unknown = {}) => s.save(() => post(url, body), () => done).then((r) => r && reload());
+  const act = (url: string, done: string, reload: () => void, body: unknown = {}) => s.save(() => post(url, body), () => done).then((r) => r && (reload(), posted.reload()));
   const reject = (url: string, reload: () => void) => {
     const reason = window.prompt('Why is it sent back?');
     if (reason) act(url, 'Sent back.', reload, { reason });
@@ -37,7 +42,7 @@ export function Approvals({ user }: { user: UserCode }) {
         <tbody>
           {vouchers.data?.map((v) => (
             <tr key={v.id}>
-              <td>{v.document_type === 'debit_note' ? 'Debit Note ' : ''}{v.invoice_no}</td><td>{showDate(v.date)}</td><td>{v.party}</td><td className="num">{inr(Number(v.total))}</td>
+              <td>{v.document_type === 'debit_note' ? 'Debit Note ' : ''}{v.invoice_no}{v.revision_no > 0 ? ' · alteration of the posted voucher' : ''}</td><td>{showDate(v.date)}</td><td>{v.party}</td><td className="num">{inr(Number(v.total))}</td>
               <td className="num">
                 {checker && <>
                   <button className="btn btn--primary" onClick={() => act(`/api/sales-vouchers/${v.id}/approve`, `${v.invoice_no} approved and posted to the books.`, vouchers.reload)}>Approve</button>{' '}
@@ -66,6 +71,19 @@ export function Approvals({ user }: { user: UserCode }) {
           {!others.data?.length && <tr><td className="muted empty" colSpan={5}>Nothing waiting</td></tr>}
         </tbody>
       </table>
+      <h2 className="side-title">Approved sales invoices · the Accounting Engine entry <span className="muted">(common form v0.1, built on Approve; sending it is next)</span></h2>
+      <table className="list list--queue">
+        <tbody>
+          {posted.data?.filter((v) => v.document_type === 'invoice').map((v) => (
+            <tr key={v.id}>
+              <td>{v.invoice_no}</td><td>{showDate(v.date)}</td><td>{v.party}</td><td className="num">{inr(Number(v.total))}</td>
+              <td className="num"><button className="btn" onClick={() => showEntry(v.id)}>{entry?.id === v.id ? 'Hide entry' : 'Engine entry'}</button></td>
+            </tr>
+          ))}
+          {!posted.data?.some((v) => v.document_type === 'invoice') && <tr><td className="muted empty" colSpan={5}>None approved yet</td></tr>}
+        </tbody>
+      </table>
+      {entry && <><p className="muted">Status: {entry.status}. Ids marked "not linked" have no engine or P&amp;C id yet.</p><pre className="engine-entry">{entry.json}</pre></>}
       <Problem error={s.error} />
       {s.ok && <Done>{s.ok}</Done>}
     </Panel>

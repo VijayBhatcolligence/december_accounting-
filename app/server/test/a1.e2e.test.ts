@@ -65,6 +65,12 @@ describe('S1: specimen A1 in our Tally maker', () => {
     expect(s.items.filter((i: { ready: boolean }) => !i.ready)).toEqual([]);
   });
 
+  it('the run typed its invoice number, so its Sales voucher type allows it: Automatic (Manual Override), as in Tally (r06, r09)', async () => {
+    const n = await ok('GET', '/api/voucher-types/SALES/numbering');
+    const { code: _c, name: _n, basePrefix: _b, ...rest } = n;
+    expect((await ok('POST', '/api/voucher-types/SALES/numbering', { ...rest, method: 'automatic_manual_override' })).method).toBe('automatic_manual_override');
+  });
+
   it('A1: the maker records TI/26-27/0101; the entry is worked out on the server', async () => {
     const body = { date: '2026-11-02', debtorAccountId: customerId, invoiceNo: 'TI/26-27/0101', salesLedgerCode: salesLedger, items: [{ itemCode, qty: 100, rate: 1000 }] };
     const preview = await ok('POST', '/api/sales-vouchers/preview', body);
@@ -77,7 +83,10 @@ describe('S1: specimen A1 in our Tally maker', () => {
     expect(v.lines.map((l: { side: string; ledger: string; amount: number }) => [l.side, l.ledger, l.amount])).toEqual([
       ['Dr', 'XYZ Traders', 118000], ['Cr', 'Sales – Domestic Goods', 100000], ['Cr', 'Output CGST', 9000], ['Cr', 'Output SGST', 9000],
     ]);
-    expect((await call('POST', '/api/sales-vouchers', body)).body.code).toBe('REFUSED_BY_DATABASE'); // the same invoice number twice: never
+    // Tally allows a repeated number unless the voucher type prevents duplicates (r07); for the same customer it warns (r11, r12)
+    const dup = await ok('POST', '/api/sales-vouchers', body);
+    expect(dup.warnings).toEqual(["'TI/26-27/0101' has been used earlier!"]);
+    await ok('POST', `/api/sales-vouchers/${dup.id}/reject`, { reason: 'entered twice' }, 'am');
   });
 
   it('A1: the checker approves → posted; balances equal the CA answer key; the journal cannot be edited', async () => {

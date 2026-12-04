@@ -10,19 +10,32 @@ import { todayLocal } from '../../shared/dates';
 export async function dayBook(c: Tx, from: string, to: string) {
   const { rows } = await c.query(
     `SELECT e.journal_entry_id AS id, e.posting_date AS date, e.voucher_type, e.source_ref_no AS voucher_no, e.narration,
-            l.line_no, l.debit, l.credit, coalesce(d.account_name, a.display_name) AS ledger
+            e.source_document_id AS doc_id, si.document_type AS doc_kind, tv.voucher_type AS tv_type, tv.voucher_no AS tv_no, l.line_no, l.debit, l.credit, coalesce(d.account_name, a.display_name) AS ledger
        FROM fin.journal_entry e JOIN fin.journal_line l ON l.journal_entry_id = e.journal_entry_id
        JOIN fin.ledger_account a ON a.account_code = l.ledger_account_code
        LEFT JOIN fin.debtor_account d ON d.debtor_account_id = l.debtor_account_id
-      WHERE e.workspace_id = $1 AND e.posting_date BETWEEN $2 AND $3 ORDER BY e.posting_date, e.posted_at, l.line_no`,
+       LEFT JOIN fin.sales_invoice si ON si.sales_invoice_id = e.source_document_id
+       LEFT JOIN tally.voucher tv ON tv.voucher_id = e.source_document_id
+      WHERE e.workspace_id = $1 AND e.posting_date BETWEEN $2 AND $3
+        AND e.reverses_journal_entry_id IS NULL -- Tally shows an altered or cancelled voucher once, as it is now: its old entry and the reversal are left out
+        AND NOT EXISTS (SELECT 1 FROM fin.sales_invoice x WHERE x.journal_entry_id = e.journal_entry_id AND x.stage IN ('amended', 'cancelled'))
+      ORDER BY e.posting_date, e.posted_at, l.line_no`,
     [WS, from, to],
   );
-  const entries = new Map<string, { id: string; date: string; voucherType: string; voucherNo: string | null; narration: string | null; lines: { ledger: string; debit: number; credit: number }[] }>();
+  const entries = new Map<string, { id: string; date: string; voucherType: string; voucherNo: string | null; narration: string | null; salesInvoiceId: string | null; cancelled?: boolean; lines: { ledger: string; debit: number; credit: number }[] }>();
   for (const r of rows) {
-    if (!entries.has(r.id)) entries.set(r.id, { id: r.id, date: r.date, voucherType: r.voucher_type, voucherNo: r.voucher_no, narration: r.narration, lines: [] });
+    // A credit note is shown as Tally does: Vch Type "Credit Note", Vch No. "1" (03_tally/event003, after_01)
+    if (!entries.has(r.id)) entries.set(r.id, { id: r.id, date: r.date, voucherType: r.tv_type ?? r.voucher_type, voucherNo: r.tv_type ? r.tv_no : r.voucher_no, narration: r.narration, salesInvoiceId: r.doc_kind === 'invoice' ? r.doc_id : null, lines: [] });
     entries.get(r.id)!.lines.push({ ledger: r.ledger, debit: r.debit, credit: r.credit });
   }
-  return [...entries.values()];
+  // Tally keeps a cancelled voucher in the Day Book, marked "(cancelled)", with no amount (03_tally/rules_check/2026-12-04, r18).
+  const cancelled = await c.query(
+    `SELECT sales_invoice_id AS id, posting_date AS date, invoice_no, narration, cancelled_at FROM fin.sales_invoice
+      WHERE workspace_id = $1 AND stage = 'cancelled' AND posting_date BETWEEN $2 AND $3`,
+    [WS, from, to],
+  );
+  const all = [...entries.values(), ...cancelled.rows.map((x) => ({ id: x.id, date: x.date, voucherType: 'sales', voucherNo: x.invoice_no, narration: x.narration, salesInvoiceId: null, cancelled: true, lines: [] }))];
+  return all.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
 }
 
 /** Closing balance of every ledger (debit-positive), a customer account counting as its own ledger, as Tally lists it. */
@@ -181,4 +194,31 @@ export async function profitAndLoss(c: Tx, asOf?: string) {
   const plTotal = Math.max(sum(plDr), sum(plCr));
 
   return { from, to, financialYear: fy?.label ?? null, trading: { debit: tradeDr, credit: tradeCr, total: tradeTotal }, pl: { debit: plDr, credit: plCr, total: plTotal }, nettProfit: nett };
+}
+
+/** Tally: Display More Reports > Stock Item Vouchers (03_tally/event003, after_02). Every voucher that moved the item:
+ *  a sale goes out (Outwards); a credit note's sales return is shown as a negative outward, "(-)5 NOS (-)25,000.00", as
+ *  Tally shows it; a delivery note moves the goods, so an invoice made from a delivery note does not move them again. */
+export async function stockItemVouchers(c: Tx, itemCode: string, from: string, to: string) {
+  const { rows } = await c.query(
+    `SELECT * FROM (
+       SELECT s.invoice_date AS date, d.account_name AS party, 'Sales' AS voucher_type, s.invoice_no AS voucher_no, l.quantity AS qty, l.amount AS value
+         FROM fin.sales_invoice s JOIN fin.sales_invoice_line l ON l.sales_invoice_id = s.sales_invoice_id
+         JOIN fin.debtor_account d ON d.debtor_account_id = s.debtor_account_id
+        WHERE s.workspace_id = $1 AND s.stage = 'posted' AND s.document_type = 'invoice' AND l.inventory_item_code = $2
+          AND NOT EXISTS (SELECT 1 FROM tally.document_reference r WHERE r.workspace_id = s.workspace_id AND r.from_type = 'sales_invoice' AND r.from_id = s.sales_invoice_id AND r.ref_type = 'delivery_note')
+       UNION ALL
+       SELECT v.voucher_date, d.account_name, CASE v.voucher_type WHEN 'credit_note' THEN 'Credit Note' ELSE 'Delivery Note' END, v.voucher_no,
+              CASE v.voucher_type WHEN 'credit_note' THEN -vl.quantity ELSE vl.quantity END,
+              CASE v.voucher_type WHEN 'credit_note' THEN -vl.amount ELSE vl.amount END
+         FROM tally.voucher v JOIN tally.voucher_line vl ON vl.voucher_id = v.voucher_id
+         LEFT JOIN fin.debtor_account d ON d.debtor_account_id = v.debtor_account_id
+        WHERE v.workspace_id = $1 AND vl.item_code = $2 AND v.voucher_type IN ('credit_note', 'delivery_note')
+          AND (v.stage = 'posted' OR (v.voucher_type = 'delivery_note' AND v.stage = 'recorded'))
+     ) m WHERE date BETWEEN $3 AND $4 ORDER BY date, voucher_no`,
+    [WS, itemCode, from, to],
+  );
+  const lines = rows.map((r) => ({ date: r.date, party: r.party, voucherType: r.voucher_type, voucherNo: r.voucher_no, outwardsQty: Number(r.qty), outwardsValue: r2(Number(r.value)) }));
+  const out = r2(lines.reduce((a, l) => a + l.outwardsQty, 0));
+  return { itemCode, from, to, lines, totals: { outwardsQty: out, outwardsValue: r2(lines.reduce((a, l) => a + l.outwardsValue, 0)), closingQty: -out } };
 }

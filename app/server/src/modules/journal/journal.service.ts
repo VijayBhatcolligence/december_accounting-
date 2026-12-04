@@ -21,6 +21,7 @@ export interface EntryInput {
   sourceRef?: string;
   narration?: string;
   postedBy: string; // contact id
+  reverses?: string; // the entry this one reverses (Tally's Alter or Cancel of a posted voucher)
   lines: EntryLine[];
 }
 
@@ -68,7 +69,7 @@ export async function postEntry(c: Tx, co: CompanyCtx, e: EntryInput) {
 
   const je = await insert(c, 'fin.journal_entry', {
     workspace_id: WS, operated_party_id: co.operatedPartyId, fiscal_year_id: fy, branch_id: co.branch.branchId, posting_date: e.date,
-    voucher_type: e.voucherType, source_document_id: e.sourceDocumentId ?? null, source_ref_no: e.sourceRef ?? null, narration: e.narration ?? null,
+    voucher_type: e.voucherType, source_document_id: e.sourceDocumentId ?? null, source_ref_no: e.sourceRef ?? null, reverses_journal_entry_id: e.reverses ?? null, narration: e.narration ?? null,
     posted_by_contact_id: e.postedBy,
   });
   let n = 0;
@@ -78,4 +79,16 @@ export async function postEntry(c: Tx, co: CompanyCtx, e: EntryInput) {
       branch_id: co.branch.branchId, debit: l.debit, credit: l.credit,
     });
   return je.journal_entry_id as string;
+}
+
+/** The mirror of a posted entry (every debit a credit), on the same date: the books lose its effect, the record stays. */
+export async function reverseEntry(c: Tx, co: CompanyCtx, journalEntryId: string, postedBy: string, narration: string) {
+  const je = (await c.query('SELECT * FROM fin.journal_entry WHERE workspace_id = $1 AND journal_entry_id = $2', [WS, journalEntryId])).rows[0];
+  if (!je) throw new AppError('ENTRY_NOT_FOUND', 'No such entry', 404);
+  const lines = (await c.query('SELECT * FROM fin.journal_line WHERE journal_entry_id = $1 ORDER BY line_no', [journalEntryId])).rows;
+  return postEntry(c, co, {
+    date: je.posting_date, voucherType: je.voucher_type, sourceDocumentId: je.source_document_id ?? undefined, sourceRef: je.source_ref_no ?? undefined,
+    narration, postedBy, reverses: journalEntryId,
+    lines: lines.map((l) => ({ ledgerCode: l.ledger_account_code, debtorAccountId: l.debtor_account_id, debit: Number(l.credit), credit: Number(l.debit) })),
+  });
 }

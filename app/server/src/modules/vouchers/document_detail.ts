@@ -172,8 +172,12 @@ export async function writeDetail(
   const snap = a.debtorAccountId ? await partySnapshot(c, a.debtorAccountId) : null;
   // Tally writes the e-Way Bill block on a Sales voucher with GST details: document type "Tax Invoice", sub type "Supply".
   const ewayOn = a.type === 'Sales' && d.provideGstDetails !== false;
+  // The voucher's record: an alteration of a posted sales voucher is a new row of the same record, with the same Tally number.
+  const recordId = a.sourceType === 'sales_invoice'
+    ? ((await c.query('SELECT original_sales_invoice_id FROM fin.sales_invoice WHERE sales_invoice_id = $1', [a.sourceId])).rows[0]?.original_sales_invoice_id ?? a.sourceId)
+    : a.sourceId;
   await insert(c, 'tally.document_detail', {
-    workspace_id: WS, source_type: a.sourceType, source_id: a.sourceId, tally_voucher_type: a.type, tally_voucher_no: a.tallyNo, tally_no_period: a.tallyNoPeriod ?? null, tally_voucher_number: a.tallyNumber ?? null,
+    workspace_id: WS, source_type: a.sourceType, source_id: a.sourceId, record_id: recordId, tally_voucher_type: a.type, tally_voucher_no: a.tallyNo, tally_no_period: a.tallyNoPeriod ?? null, tally_voucher_number: a.tallyNumber ?? null,
     voucher_mode: d.voucherMode ?? null,
     order_no: t(d.orderNo), terms_of_payment: t(d.termsOfPayment), other_references: t(d.otherReferences), terms_of_delivery: t(d.termsOfDelivery),
     dispatch_doc_no: t(x.dispatchDocNo), dispatched_through: t(x.dispatchedThrough), destination: t(x.destination), carrier_name: t(x.carrierName),

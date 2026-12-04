@@ -466,6 +466,8 @@ export async function ledgerVouchers(c: Tx, q: { ledgerCode?: string; debtorAcco
        LEFT JOIN tally.document_detail dd ON dd.source_type = 'sales_invoice' AND dd.source_id = si.sales_invoice_id
       WHERE l.workspace_id = $1 AND (($2::text IS NOT NULL AND l.ledger_account_code = $2 AND l.debtor_account_id IS NULL) OR ($3::uuid IS NOT NULL AND l.debtor_account_id = $3))
         AND ($4::date IS NULL OR e.posting_date >= $4) AND ($5::date IS NULL OR e.posting_date <= $5)
+        AND e.reverses_journal_entry_id IS NULL -- Tally shows an altered or cancelled voucher once, as it is now: its old entry and the reversal are left out
+        AND NOT EXISTS (SELECT 1 FROM fin.sales_invoice x WHERE x.journal_entry_id = e.journal_entry_id AND x.stage IN ('amended', 'cancelled'))
       ORDER BY e.posting_date, e.posted_at, l.line_no`,
     [WS, q.ledgerCode ?? null, q.debtorAccountId ?? null, q.from ?? null, q.to ?? null],
   );

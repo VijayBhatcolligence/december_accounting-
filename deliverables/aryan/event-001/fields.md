@@ -18,25 +18,26 @@ in `screens/app/`. The column "Seen on" names the screenshot where each field ca
 
 ## Your facts, and the screen each one comes from
 
-Every fact of the common form (envelope and `facts`), the field on the screen it is read from, and where to see it.
+Every field of the common form v0.1 (header, `facts`, `lines`), the field on the screen it is read from, and where to see it.
+(Updated 4 December: renamed fields, the record UUID as `source_key`, `rule_version`, and the four lines.)
 
 | Your fact | Value in event.json | Field on Tally's screen | Seen in Tally | Field on our app's screen | Seen in our app |
 |---|---|---|---|---|---|
-| `event_type` | `invoice_approved` | Voucher type **Sales** (F8) | `invoice_07` (top left) | Sales (F8), then Approve | `app_04` (title), `app_07` (approved) |
+| `event_type`, `rule_version` | `invoice_approved`, `1` | Voucher type **Sales** (F8) | `invoice_07` (top left) | Sales (F8), then Approve | `app_04` (title), `app_07` (approved) |
 | `source_app` | `tally_maker` | none (our app's name) | – | none | – |
-| `source_key` | `tally_maker/invoice/SI/26-27/0420` | built from the No. | – | built from the Invoice no. | – |
+| `source_key` | `0c97a047-8eab-4af4-be20-d18aecc78f32` | none: Tally's voucher has its own internal id | – | not shown: the invoice record's id | – |
 | `source_doc_type` | `sales_invoice` | Voucher type Sales | `invoice_07` | Sales voucher | `app_04` |
 | `source_doc_no` | `SI/26-27/0420` | **No.** | `invoice_07`, `after_02` (Vch No.) | Invoice no. (given on save) | `app_05`, `app_08` (Vch No.) |
 | `source_refs` | `[]` | Delivery Note No(s) (empty here); Order No(s) (hidden by F12) | `invoice_02`; `invoice_06` | Delivery note no(s) (None) | `app_04` |
 | `book_id` | our book's id | the company: **UAT Valves Private Limited** (screen header) | `invoice_07` (header) | company in the top bar | every `app_*` (top bar) |
-| `event_date` | `2026-12-02` | **Date** 2-Dec-26 | `invoice_07` (top right) | Date | `app_04` |
-| `made_by` | `Accounts Executive` | none: Tally keeps no maker | – | the maker who saves (role bar: Accounts Executive) | `app_05` |
-| `approved_by` | `Accounts Manager` | none: Tally has no approval | – | the checker who approves | `app_06`, `app_07` |
+| `entry_date` | `2026-12-02` | **Date** 2-Dec-26 | `invoice_07` (top right) | Date | `app_04` |
+| `made_by` | `accounts.executive` | none: Tally keeps no maker | – | the maker who saves (role bar: Accounts Executive) | `app_05` |
+| `approved_by` | `null` | none: Tally has no approval | – | none: our app follows Tally (no approval) | – |
 | `invoice_no` | `SI/26-27/0420` | **No.** | `invoice_07` | Invoice no. | `app_05`, `app_08` |
-| `seller_gstin` | `29AAECU0000U1Z1` | not on the invoice screen: the company's GST registration | `setup_03` (GSTIN/UIN) | top bar "GSTIN 29AAECU0000U1Z1" | every `app_*` (top bar) |
+| `own_gstin` | `29AAECU0000U1Z1` | not on the invoice screen: the company's GST registration | `setup_03` (GSTIN/UIN) | top bar "GSTIN 29AAECU0000U1Z1" | every `app_*` (top bar) |
 | `invoice_date` | `2026-12-02` | **Date** | `invoice_07` | Date | `app_04` |
 | `due_date` | `2027-01-01` | Bill-wise Details: **Due Date, or Credit Days** "30 Days (1-Jan-27)" | `invoice_05` | entry heading "due 1-Jan-2027"; Pending bills | `app_04`, `app_10` |
-| `customer_party_id` | Ganesh's party id | **Party A/c name** Ganesh Engineering (and Party Details) | `invoice_07`, `invoice_03` | Party A/c name (and Party Details) | `app_04` |
+| `counterparty_id` | Ganesh's party id | **Party A/c name** Ganesh Engineering (and Party Details) | `invoice_07`, `invoice_03` | Party A/c name (and Party Details) | `app_04` |
 | `place_of_supply` | `29` | Party Details: **Place of Supply** Karnataka | `invoice_03` | Party Details: Place of Supply | `app_04` |
 | `tax_type` | `cgst_sgst` | heading **Local Sales - Taxable**; tax lines CGST + SGST | `invoice_04`, `invoice_07` | "same state: CGST + SGST"; heading Local Sales - Taxable | `app_04` |
 | `taxable_value` | `500000.00` | item line **Amount** 5,00,000.00 | `invoice_07` | item Amount; entry Sales – Domestic Cr | `app_04` |
@@ -44,6 +45,9 @@ Every fact of the common form (envelope and `facts`), the field on the screen it
 | `sgst` | `45000.00` | ledger line **Output SGST** 45,000.00 | `invoice_07` | entry Output SGST Cr | `app_04` |
 | `igst` | `0.00` | no IGST line | `invoice_07` | no IGST line | `app_04` |
 | `total` | `590000.00` | **Total** 5,90,000.00 (bottom right) | `invoice_07` | entry Total | `app_04` |
+| line 1: Trade Receivables Dr | `590000.00`, Ganesh, bill SI/26-27/0420 due 1-Jan-27 | the party ledger and its **Bill-wise Details** (New Ref) | `invoice_05`, `after_02` | entry Ganesh Engineering Dr; Pending bills | `app_04`, `app_10` |
+| line 2: Sales – Domestic Cr | `500000.00` | **Sales ledger** picked in the header (F12 common ledger = Yes) | `invoice_07` | Sales ledger picker | `app_04` |
+| lines 3-4: Output CGST, Output SGST Cr | `45000.00` each | the tax ledger lines | `invoice_07` | entry Output CGST, Output SGST Cr | `app_04` |
 
 After posting, the same numbers in the books: Tally `after_02` (Day Book), `after_05` (Trial Balance); our app `app_08`,
 `app_09`.
@@ -55,9 +59,9 @@ After posting, the same numbers in the books: Tally `after_02` (Day Book), `afte
 | Voucher type | Tally: invoice_07 (top left "Sales") · App: app_04 (title "Sales (F8)") | Sales | yes | `event_type` = `invoice_approved` (with `source_doc_type` `sales_invoice`) | ENG | `tally.voucher_type` SALES; `fin.sales_invoice.document_type` invoice | F8. Tally's voucher type is how it knows the event. |
 | Voucher mode | Tally: invoice_00 (Ctrl+H list), invoice_01 · App: app_04 (subtitle "Item Invoice") | Item Invoice | auto | none | APP | `tally.document_detail.voucher_mode` | Ctrl+H: Item Invoice / Accounting Invoice / As Voucher (`invoice_00`). XML `VCHENTRYMODE`, `PERSISTEDVIEW`. See README. |
 | No. | Tally: invoice_07, after_02 (Vch No.) · App: app_05 (number given on save), app_08 (Vch No.) | SI/26-27/0420 | auto | `invoice_no`, `source_doc_no`, part of `source_key` | ENG | `fin.sales_invoice.invoice_no`; `tally.document_detail.tally_voucher_number` **(0010)** and its numerical part 420 in `tally_voucher_no` | From the Sales voucher type's numbering (`setup_10b`). XML `VOUCHERNUMBER`, `NUMBERINGSTYLE` Auto Retain. |
-| Date | Tally: invoice_07 (top right) · App: app_04 (Date) | 2-Dec-26 | yes | `invoice_date`, `event_date` | ENG | `fin.sales_invoice.invoice_date`, `posting_date` | F2. XML `DATE` 20261202; also `EFFECTIVEDATE` (same here). |
+| Date | Tally: invoice_07 (top right) · App: app_04 (Date) | 2-Dec-26 | yes | `invoice_date`, `entry_date` | ENG | `fin.sales_invoice.invoice_date`, `posting_date` | F2. XML `DATE` 20261202; also `EFFECTIVEDATE` (same here). |
 | Day | Tally: invoice_07 (under the date) · App: not on screen | Wednesday | shown | none | APP | derived | Printed under the date. |
-| Party A/c name | Tally: invoice_07 · App: app_04 | Ganesh Engineering | yes | `customer_party_id` | PNC (the id goes to ENG) | `fin.sales_invoice.debtor_account_id` → `fin.debtor_account.party_id` → `pc.party` | A ledger under **Sundry Debtors** (= your Trade Receivables). XML `PARTYLEDGERNAME`, `PARTYNAME`. |
+| Party A/c name | Tally: invoice_07 · App: app_04 | Ganesh Engineering | yes | `counterparty_id` | PNC (the id goes to ENG) | `fin.sales_invoice.debtor_account_id` → `fin.debtor_account.party_id` → `pc.party` | A ledger under **Sundry Debtors** (= your Trade Receivables). XML `PARTYLEDGERNAME`, `PARTYNAME`. |
 | Current balance (party) | Tally: after_03 · App: not on screen (Ledger Vouchers app_10 shows the balance) | 5,90,000.00 Dr after posting; blank before | shown | none | ENG (read) | computed from the journal | `after_03`. |
 | Sales ledger | Tally: invoice_07 · App: app_04 | Sales – Domestic | yes (Item Invoice) | **none** | ENG | `fin.sales_invoice_line.ledger_account_code` | A ledger under **Sales Accounts**. The user picks the revenue account on the screen; the form has no fact for it. See README "did not fit" 1. |
 | Current balance (sales ledger) | Tally: after_03 · App: not on screen | 5,00,000.00 Cr after posting | shown | none | ENG (read) | computed | |
@@ -93,7 +97,7 @@ copies them from P&C at issue too.
 
 | Field on your screen | Seen on (Tally · our app) | Value in this run | Mandatory? | Our fact (or "none") | Where it belongs | Our app | Notes |
 |---|---|---|---|---|---|---|---|
-| Buyer (Bill to) | Tally: invoice_03 · App: app_04 (Party Details) | Ganesh Engineering | auto | (`customer_party_id`) | PNC | `tally.document_detail.buyer_name` | XML `BASICBUYERNAME`. |
+| Buyer (Bill to) | Tally: invoice_03 · App: app_04 (Party Details) | Ganesh Engineering | auto | (`counterparty_id`) | PNC | `tally.document_detail.buyer_name` | XML `BASICBUYERNAME`. |
 | Mailing Name | Tally: invoice_03 · App: app_04 (Party Details) | Ganesh Engineering | auto | none | PNC | `…buyer_mailing_name` | XML `PARTYMAILINGNAME`. |
 | Address | Tally: invoice_03 · App: app_04 (Party Details) | 12, 3rd Main, Rajajinagar Industrial Estate / Bengaluru | auto | none | PNC | `…buyer_address_lines` | XML `ADDRESS.LIST`, `BASICBUYERADDRESS.LIST`. |
 | State | Tally: invoice_03 · App: app_04 (Party Details) | Karnataka | auto | none | PNC | `…buyer_state_gst_code` 29 | XML `STATENAME`. |
@@ -162,7 +166,7 @@ they decide what the screen above shows. Mandatory does not apply.
 
 | XML tag (path) | Seen on (Tally · our app) | Value in this run | Our fact (or "none") | Where it belongs | Our app | Notes |
 |---|---|---|---|---|---|---|
-| `CMPGSTIN`, `GSTREGISTRATION` (TAXREGISTRATION) | Tally: setup_03 (GST registration; not on the invoice screen) · App: top bar of every app screenshot ("GSTIN 29AAECU0000U1Z1") | 29AAECU0000U1Z1, "Karnataka Registration" | `seller_gstin` | ENG | `fin.branch.gst_identifier_id` → `pc.party_identifier.value` (company GST Details) | Our GSTIN as printed. The registration's name is Tally's "tax unit". |
+| `CMPGSTIN`, `GSTREGISTRATION` (TAXREGISTRATION) | Tally: setup_03 (GST registration; not on the invoice screen) · App: top bar of every app screenshot ("GSTIN 29AAECU0000U1Z1") | 29AAECU0000U1Z1, "Karnataka Registration" | `own_gstin` | ENG | `fin.branch.gst_identifier_id` → `pc.party_identifier.value` (company GST Details) | Our GSTIN as printed. The registration's name is Tally's "tax unit". |
 | `CMPGSTSTATE`, `CMPGSTREGISTRATIONTYPE` | Tally: not on screen (XML only) · App: not on screen | Karnataka, Regular | none | PNC | `fin.branch`, `tally.gst_registration_detail` | |
 | `GUID`, `REMOTEID` | Tally: not on screen (XML only) · App: not on screen | 3cf4836c-…-00000001 | candidate for `source_key` | ENG | our `fin.sales_invoice.sales_invoice_id` | Tally's own unique id of the voucher. |
 | `MASTERID`, `ALTERID`, `VOUCHERKEY`, `VOUCHERRETAINKEY` | Tally: not on screen (XML only) · App: not on screen | 1, 1, 199101798940680, 1 | none | APP | not kept (ours: `version_number`) | ALTERID goes up on every change: needed if invoices can be amended after the event (README "did not fit" 7). |
@@ -185,4 +189,4 @@ they decide what the screen above shows. Mandatory does not apply.
 | Field | Seen on (Tally · our app) | Value in this run | Our fact | Where it belongs | Our app | Notes |
 |---|---|---|---|---|---|---|
 | Made by | Tally: not on screen (Tally has no maker) · App: app_05 (saved by the Accounts Executive; role bar) | Tally: not recorded. Our app: Accounts Executive | `made_by` | ENG | `fin.sales_invoice.submitted_by_contact_id` | The XML has no user tag (`ISSECURITYONWHENENTERED` No). Answer to question 1 in the README. |
-| Approved by | Tally: not on screen (Tally has no approval) · App: app_06, app_07 (Accounts Manager approves) | Tally: no approval step. Our app: Accounts Manager | `approved_by` | ENG | `fin.sales_invoice.decided_by_contact_id` | Our app refuses an approval by the person who saved it. |
+| Approved by | Tally: not on screen (Tally has no approval) · App: none (follows Tally; app_06, app_07 show the optional maker-checker mode) | none | `approved_by` (null) | ENG | – | Our app follows Tally: no approval step. |

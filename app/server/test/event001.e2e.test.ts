@@ -11,11 +11,11 @@ import { closeDb } from '../src/db/pool';
 import { numberingPeriodStart } from '../src/modules/vouchers/document_detail';
 
 let app: FastifyInstance;
-const call = async (method: 'GET' | 'POST', url: string, body?: unknown, user = 'ae') => {
+const call = async (method: 'GET' | 'POST' | 'PUT', url: string, body?: unknown, user = 'ae') => {
   const r = await app.inject({ method, url, payload: body as object, headers: { 'x-user': user } });
   return { status: r.statusCode, body: r.json() };
 };
-const ok = async (method: 'GET' | 'POST', url: string, body?: unknown, user = 'ae') => {
+const ok = async (method: 'GET' | 'POST' | 'PUT', url: string, body?: unknown, user = 'ae') => {
   const r = await call(method, url, body, user);
   if (r.status >= 300) throw new Error(`${method} ${url} → ${r.status} ${JSON.stringify(r.body)}`);
   return r.body;
@@ -75,9 +75,18 @@ describe('Event 001: Sales SI/26-27/0420, as in the TallyPrime run of 3-Dec-2026
     })).item_code;
   });
 
+  it('engine v0.1: our ids are linked to the engine\'s and P&C\'s (Ganesh dcd8f864-…, UAT Valves 852e36a7-…)', async () => {
+    const co = await ok('GET', '/api/company');
+    await ok('PUT', '/api/engine-links', { kind: 'counterparty', localId: ganesh, engineId: 'dcd8f864-487a-52aa-81dd-35036b56a146' }, 'am');
+    await ok('PUT', '/api/engine-links', { kind: 'own_party', localId: co.partyId, engineId: '852e36a7-7b30-5886-a207-813198a2f620' }, 'am');
+    expect((await call('PUT', '/api/engine-links', { kind: 'customer', localId: ganesh, engineId: 'x' }, 'am')).body.code).toBe('KIND_NOT_VALID');
+    expect((await call('PUT', '/api/engine-links', { kind: 'counterparty', localId: ganesh, engineId: 'x' }, 'ae')).status).toBe(403); // not the maker
+    expect((await ok('GET', '/api/engine-links')).map((r: { kind: string }) => r.kind).sort()).toEqual(['counterparty', 'own_party']);
+  });
+
   it('setup_10a: the Sales voucher type ships with Tally\'s numbering defaults', async () => {
     expect(await ok('GET', '/api/voucher-types/SALES/numbering')).toEqual({
-      code: 'SALES', name: 'Sales', method: 'automatic', behaviour: 'retain_original', showUnusedNumbers: true, startingNumber: 1, width: 0, prefillWithZero: false,
+      code: 'SALES', name: 'Sales', method: 'automatic', behaviour: 'retain_original', showUnusedNumbers: true, preventDuplicates: false, startingNumber: 1, width: 0, prefillWithZero: false,
       basePrefix: '', restart: [], prefix: [], suffix: [],
     });
   });
@@ -137,11 +146,121 @@ describe('Event 001: Sales SI/26-27/0420, as in the TallyPrime run of 3-Dec-2026
     });
   });
 
-  it('invoice_09: the next Sales is SI/26-27/0421, as Tally offered; a typed GST invoice number is kept as typed', async () => {
+  it('invoice_09: the next Sales is SI/26-27/0421, as Tally offered; with Automatic the number cannot be typed (r09, r10)', async () => {
     const base = { date: '2026-12-02', debtorAccountId: ganesh, salesLedgerCode: L.sales, items: [{ itemCode: item, qty: 1, rate: 100 }] };
     expect(await ok('POST', '/api/sales-vouchers', base)).toMatchObject({ invoiceNo: 'SI/26-27/0421', tallyNo: 421 });
-    expect(await ok('POST', '/api/sales-vouchers', { ...base, invoiceNo: 'TI/26-27/0101' })).toMatchObject({ invoiceNo: 'TI/26-27/0101', tallyNo: 422 });
+    expect((await call('POST', '/api/sales-vouchers', { ...base, invoiceNo: 'TI/26-27/0101' })).body.code).toBe('NUMBER_IS_AUTOMATIC');
+    expect(await ok('POST', '/api/sales-vouchers', base)).toMatchObject({ invoiceNo: 'SI/26-27/0422', tallyNo: 422 });
     expect((await call('POST', '/api/sales-vouchers', { ...base, details: { eway: { billDate: '2-12-26' } } })).status).toBe(400);
+  });
+
+  it('engine v0.1: Approve queues the entry; it equals deliverables/aryan/event-001/event.json', async () => {
+    const q = await ok('GET', `/api/sales-vouchers/${invId}/engine-entry`);
+    expect(q.status).toBe('queued');
+    expect(q.entry.source_key).toBe(invId); // the record's UUID, never the number
+    expect(q.entry.book_id).toMatch(/^<not linked: /); // no engine book yet: shown, never guessed
+    const { book_id: _b, source_key: _k, ...rest } = q.entry;
+    expect(rest).toEqual({
+      entry_date: '2026-12-02', source_app: 'tally_maker', source_doc_type: 'sales_invoice', source_doc_no: 'SI/26-27/0420', source_refs: [],
+      event_type: 'invoice_approved', rule_version: 1, made_by: 'accounts.executive', approved_by: 'accounts.manager',
+      facts: {
+        invoice_no: 'SI/26-27/0420', own_gstin: '29AAECU0000U1Z1', invoice_date: '2026-12-02', due_date: '2027-01-01',
+        counterparty_id: 'dcd8f864-487a-52aa-81dd-35036b56a146', place_of_supply: '29', tax_type: 'cgst_sgst',
+        taxable_value: '500000.00', cgst: '45000.00', sgst: '45000.00', igst: '0.00', total: '590000.00',
+      },
+      lines: [
+        {
+          account: 'Trade Receivables', side: 'debit', amount: '590000.00', subledger_party_id: 'dcd8f864-487a-52aa-81dd-35036b56a146',
+          counterparty_id: 'dcd8f864-487a-52aa-81dd-35036b56a146', bill: { reference: 'SI/26-27/0420', invoice_date: '2026-12-02', due_date: '2027-01-01' },
+        },
+        { account: 'Sales – Domestic', side: 'credit', amount: '500000.00', counterparty_id: 'dcd8f864-487a-52aa-81dd-35036b56a146' },
+        { account: 'Output CGST', side: 'credit', amount: '45000.00' },
+        { account: 'Output SGST', side: 'credit', amount: '45000.00' },
+      ],
+      app_extras: {
+        sales: {
+          items: [{
+            item: 'Hydraulic Valve', hsn: '8481', quantity: '100', unit: 'NOS', rate: '5000.00', discount: '0.00', amount: '500000.00',
+            gst_rate: { cgst: '9', sgst: '9', igst: '18' }, godown: 'Main Location', batch: 'Primary Batch',
+          }],
+          credit_period: '30 Days',
+        },
+        app: { voucher_type: 'Sales', sales_ledger_picked: 'Sales – Domestic', nature_of_transaction: 'Local Sales - Taxable', narration: '', revision_no: 0 },
+      },
+    });
+  });
+
+  it('Tally Optional (L) and Alter: number fixed with Automatic numbering; a posted voucher is altered, then cancelled (X)', async () => {
+    const base = { date: '2026-12-03', debtorAccountId: ganesh, salesLedgerCode: L.sales, items: [{ itemCode: item, qty: 2, rate: 5000 }] };
+    const d = await ok('POST', '/api/sales-vouchers/optional', base);
+    expect(d).toMatchObject({ stage: 'draft', invoiceNo: 'SI/26-27/0423', tallyNo: 423 });
+    expect((await call('POST', `/api/sales-vouchers/${d.id}/approve`, {}, 'am')).body.code).toBe('NOT_WAITING'); // Optional: not in the books
+    expect((await ok('GET', `/api/sales-vouchers/${d.id}/engine-entry`)).status).toMatch(/^not approved yet/);
+    // r03: with Method Automatic, Tally's No. is not reachable on Alter
+    expect((await call('PUT', `/api/sales-vouchers/${d.id}`, { ...base, invoiceNo: 'SI/26-27/0499' })).body.code).toBe('NUMBER_IS_AUTOMATIC');
+    expect((await call('PUT', `/api/sales-vouchers/${d.id}`, base, 'am')).status).toBe(403);
+    expect(await ok('PUT', `/api/sales-vouchers/${d.id}`, { ...base, items: [{ itemCode: item, qty: 3, rate: 5000 }] })).toMatchObject({ id: d.id, stage: 'draft', invoiceNo: 'SI/26-27/0423' });
+    expect((await ok('POST', `/api/sales-vouchers/${d.id}/submit`)).stage).toBe('submitted');
+    expect((await call('PUT', `/api/sales-vouchers/${d.id}`, base)).body.code).toBe('WAITING_FOR_APPROVAL');
+    await ok('POST', `/api/sales-vouchers/${d.id}/reject`, { reason: 'quantity is 2' }, 'am');
+    expect(await ok('PUT', `/api/sales-vouchers/${d.id}`, base)).toMatchObject({ id: d.id, stage: 'draft', decisionReason: null });
+    await ok('POST', `/api/sales-vouchers/${d.id}/submit`);
+    expect((await ok('POST', `/api/sales-vouchers/${d.id}/approve`, {}, 'am')).stage).toBe('posted');
+
+    // r01, r02: Tally alters a posted voucher. Ours: the alteration waits for the checker, then replaces the posted one.
+    const a0 = await ok('PUT', `/api/sales-vouchers/${d.id}`, { ...base, items: [{ itemCode: item, qty: 4, rate: 5000 }] });
+    expect(a0).toMatchObject({ stage: 'submitted', amendsId: d.id, originalId: d.id, revisionNo: 1, invoiceNo: 'SI/26-27/0423' });
+    expect((await call('PUT', `/api/sales-vouchers/${d.id}`, base)).body.code).toBe('ALTERATION_WAITING');
+    await ok('POST', `/api/sales-vouchers/${a0.id}/reject`, { reason: 'not 4' }, 'am'); // a rejected alteration: the posted one stays
+    const a = await ok('PUT', `/api/sales-vouchers/${d.id}`, { ...base, items: [{ itemCode: item, qty: 4, rate: 5000 }] });
+    expect(a).toMatchObject({ stage: 'submitted', revisionNo: 2, ref: `${d.ref}/A2` });
+    expect((await ok('POST', `/api/sales-vouchers/${a.id}/approve`, {}, 'am')).stage).toBe('posted');
+    expect((await ok('GET', `/api/sales-vouchers/${d.id}`)).stage).toBe('amended');
+    expect((await ok('GET', `/api/sales-vouchers/${a.id}`)).tallyNo).toBe(423); // the Tally number moved to the current version
+    const e = await ok('GET', `/api/sales-vouchers/${a.id}/engine-entry`);
+    expect(e.entry).toMatchObject({ source_key: d.id, source_doc_no: 'SI/26-27/0423', facts: { total: '23600.00' }, app_extras: { app: { revision_no: 2 } } });
+    const dayBook = await ok('GET', '/api/reports/day-book?from=2026-12-03&to=2026-12-03');
+    expect(dayBook.map((x: { voucherNo: string; lines: { debit: number }[] }) => [x.voucherNo, x.lines[0].debit])).toEqual([['SI/26-27/0423', 23600]]); // once, as altered
+    expect((await ok('GET', `/api/customers/${ganesh}/pending-bills`)).map((b: { billName: string; pending: number }) => [b.billName, b.pending])).toEqual([['SI/26-27/0420', 590000], ['SI/26-27/0423', 23600]]);
+
+    // r14–r19: a receipt against the bill does not stop the cancel; it stays against the bill name, as a credit
+    const rc = await ok('POST', '/api/vouchers', { type: 'receipt', date: '2026-12-04', lines: [{ side: 'Dr', ledgerCode: '108010', amount: 10000 }, { side: 'Cr', debtorAccountId: ganesh, amount: 10000, bills: [{ type: 'agst_ref', name: 'SI/26-27/0423', amount: 10000 }] }] });
+    await ok('POST', `/api/vouchers/${rc.id}/approve`, {}, 'am');
+    // r01: X Cancel Vch. The entry is reversed; the number stays used.
+    expect((await call('POST', `/api/sales-vouchers/${a.id}/cancel`, { reason: 'order withdrawn' }, 'ae')).status).toBe(403);
+    expect((await call('POST', `/api/sales-vouchers/${a.id}/cancel`, { reason: ' ' }, 'am')).body.code).toBe('NO_REASON_GIVEN');
+    expect((await ok('POST', `/api/sales-vouchers/${a.id}/cancel`, { reason: 'order withdrawn' }, 'am')).stage).toBe('cancelled');
+    expect((await call('PUT', `/api/sales-vouchers/${a.id}`, base)).body.code).toBe('NOT_CURRENT');
+    expect((await ok('GET', `/api/customers/${ganesh}/pending-bills`)).map((b: { billName: string; pending: number }) => [b.billName, b.pending])).toEqual([['SI/26-27/0420', 590000], ['SI/26-27/0423', -10000]]);
+    // r18: Tally keeps it in the Day Book as "(cancelled)", with no amount
+    expect((await ok('GET', '/api/reports/day-book?from=2026-12-03&to=2026-12-03')).map((x: { voucherNo: string; cancelled?: boolean; lines: unknown[] }) => [x.voucherNo, x.cancelled, x.lines.length])).toEqual([['SI/26-27/0423', true, 0]]);
+    expect((await ok('GET', '/api/reports/trial-balance')).totals).toEqual({ debit: 590000, credit: 590000, agree: true });
+    expect((await ok('GET', `/api/sales-vouchers/${a.id}/engine-entry`)).cancel).toMatchObject({ reverse: { source_key: d.id }, body: { reason: 'order withdrawn' } });
+    expect((await rows('fin.sales_invoice_history')).filter((h) => h.sales_invoice_id === d.id).map((h) => h.operation)).toEqual(
+      ['save_draft', 'alter', 'submit', 'decide', 'alter', 'submit', 'decide', 'amended'],
+    );
+  });
+
+  it('Tally numbering r06, r07: Manual Override lets the number change; repeats allowed unless Prevent duplicates', async () => {
+    const n = {
+      method: 'automatic_manual_override', behaviour: 'retain_original', showUnusedNumbers: true, preventDuplicates: false, startingNumber: 420, width: 4, prefillWithZero: true,
+      restart: [{ applicableFrom: '2026-04-01', startingNumber: 420, periodicity: 'yearly' }], prefix: [{ applicableFrom: '2026-04-01', particulars: 'SI/26-27/' }], suffix: [],
+    };
+    await ok('POST', '/api/voucher-types/SALES/numbering', n);
+    const base = { date: '2026-12-04', debtorAccountId: ganesh, salesLedgerCode: L.sales, items: [{ itemCode: item, qty: 1, rate: 100 }] };
+    const req = await ok('POST', '/api/customers', {
+      name: 'Lakeside Pumps', alias: '', mailingName: 'Lakeside Pumps', billWise: true, creditDays: 0, checkCreditDays: false,
+      addressLines: ['Whitefield', 'Bengaluru'], stateGstCode: '29', pin: '560066', pan: '', registrationType: 'unregistered', gstin: '',
+    });
+    const lakeside = (await ok('POST', `/api/customers/requests/${req.requestId}/approve`, {}, 'am')).debtorAccountId;
+    const v = await ok('POST', '/api/sales-vouchers/optional', { ...base, debtorAccountId: lakeside });
+    const other = { ...base, debtorAccountId: lakeside };
+    expect((await ok('PUT', `/api/sales-vouchers/${v.id}`, { ...base, invoiceNo: 'SI/26-27/0420' })).warnings).toEqual(["'SI/26-27/0420' has been used earlier!"]); // r11: Tally warns and goes on
+    expect(await ok('PUT', `/api/sales-vouchers/${v.id}`, { ...other, invoiceNo: 'SI/26-27/0420' })).toMatchObject({ invoiceNo: 'SI/26-27/0420' }); // Tally default: No
+    expect((await ok('POST', '/api/voucher-types/SALES/numbering', { ...n, preventDuplicates: true })).preventDuplicates).toBe(true);
+    expect((await call('PUT', `/api/sales-vouchers/${v.id}`, { ...other, invoiceNo: 'SI/26-27/0420' })).body.code).toBe('DUPLICATE_INVOICE');
+    expect(await ok('PUT', `/api/sales-vouchers/${v.id}`, { ...other, invoiceNo: 'SI/26-27/0500' })).toMatchObject({ invoiceNo: 'SI/26-27/0500' });
+    expect((await ok('POST', '/api/voucher-types/SALES/numbering', { ...n, method: 'automatic', preventDuplicates: true })).preventDuplicates).toBe(false); // not on Tally's screen for Automatic
   });
 
   it('Restart Numbering periods follow Tally: counted from Applicable From', () => {

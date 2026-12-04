@@ -6,6 +6,7 @@ import { useLoad } from './ui';
 import { Approvals } from './screens/Approvals';
 import { CompanyScreen, FeaturesScreen, GstScreen } from './screens/CompanyScreen';
 import { CreateMenu } from './screens/CreateMenu';
+import { StockItemVouchers } from './screens/StockItemVouchers';
 import { DayBook } from './screens/DayBook';
 import { LedgerVouchers, OtherVoucher, type OtherType } from './screens/OtherVouchers';
 import { ItemScreen, UnitScreen } from './screens/Inventory';
@@ -16,7 +17,7 @@ import { TrialBalance } from './screens/TrialBalance';
 import { VoucherTypeScreen } from './screens/VoucherTypeScreen';
 import { ChartOfAccounts, ProfitAndLoss } from './screens/Reports';
 
-export type Screen = 'gateway' | 'create' | 'company' | 'features' | 'gst' | 'ledger' | 'unit' | 'item' | 'sales' | 'approvals' | 'daybook' | 'tb' | 'setup' | 'lv' | 'pl' | 'coa' | 'vouchertype' | OtherType;
+export type Screen = 'gateway' | 'create' | 'company' | 'features' | 'gst' | 'ledger' | 'unit' | 'item' | 'sales' | 'approvals' | 'daybook' | 'tb' | 'setup' | 'lv' | 'pl' | 'coa' | 'vouchertype' | 'stockvch' | OtherType;
 const OTHERS: OtherType[] = ['receipt', 'journal', 'credit_note', 'debit_note', 'sales_order', 'delivery_note'];
 export type Go = (s: Screen) => void;
 
@@ -29,12 +30,13 @@ const GATEWAY: { section: string; items: { key: string; label: string; screen: S
     { key: 'B', label: 'Bill raise: Debit Note (Alt+F5)', screen: 'debit_note' }, { key: 'D', label: 'Day Book', screen: 'daybook' },
   ] },
   { section: 'Control (ours, not in Tally)', items: [{ key: 'A', label: 'Approvals', screen: 'approvals' }, { key: 'S', label: 'Setup chain', screen: 'setup' }] },
-  { section: 'Reports', items: [{ key: 'P', label: 'Profit & Loss A/c', screen: 'pl' }, { key: 'T', label: 'Trial Balance', screen: 'tb' }, { key: 'L', label: 'Ledger Vouchers', screen: 'lv' }] },
+  { section: 'Reports', items: [{ key: 'P', label: 'Profit & Loss A/c', screen: 'pl' }, { key: 'T', label: 'Trial Balance', screen: 'tb' }, { key: 'L', label: 'Ledger Vouchers', screen: 'lv' }, { key: 'K', label: 'Stock Item Vouchers', screen: 'stockvch' }] },
 ];
 
 export function App() {
   const [stack, setStack] = useState<Screen[]>(['gateway']);
   const [user, setU] = useState<UserCode>(currentUser());
+  const [alterId, setAlterId] = useState<string | null>(null); // Day Book → Enter: Alter opens the Sales voucher with it
   const screen = stack[stack.length - 1];
   const company = useLoad(() => get<Company | null>('/api/company'), [screen]);
   const mode = useLoad(() => get<{ approvals: boolean }>('/api/mode'));
@@ -104,9 +106,10 @@ export function App() {
         {screen === 'unit' && <UnitScreen />}
         {screen === 'item' && <ItemScreen />}
         {screen === 'vouchertype' && <VoucherTypeScreen code="SALES" />}
-        {screen === 'sales' && <SalesVoucher user={approvals ? user : 'ae'} />}
+        {screen === 'sales' && <SalesVoucher user={approvals ? user : 'ae'} alterId={alterId} onAltered={() => setAlterId(null)} />}
         {screen === 'approvals' && <Approvals user={user} />}
-        {screen === 'daybook' && <DayBook />}
+        {screen === 'stockvch' && <StockItemVouchers />}
+        {screen === 'daybook' && <DayBook user={approvals ? user : 'ae'} approvals={!!approvals} onAlter={(id) => (setAlterId(id), go('sales'))} />}
         {screen === 'tb' && <TrialBalance />}
         {screen === 'pl' && <ProfitAndLoss />}
         {screen === 'coa' && <ChartOfAccounts />}
