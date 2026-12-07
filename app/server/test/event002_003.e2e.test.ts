@@ -104,6 +104,9 @@ describe('Events 002 and 003, as in the TallyPrime runs of 4-Dec-2026', () => {
   });
 
   it('invoice_01–07: Sales in Item Invoice mode, no number typed → SI/26-27/0420; entry as Tally posted it', async () => {
+    // invoice_01: Tally shows the No. before saving; peeking twice uses no number
+    expect(await ok('GET', '/api/sales-vouchers/next-number?date=2026-12-02')).toEqual({ text: 'SI/26-27/0420' });
+    expect(await ok('GET', '/api/sales-vouchers/next-number?date=2026-12-02')).toEqual({ text: 'SI/26-27/0420' });
     const v = await ok('POST', '/api/sales-vouchers', {
       date: '2026-12-02', debtorAccountId: ganesh, salesLedgerCode: L.sales, items: [{ itemCode: item, qty: 100, rate: 5000 }],
       details: { provideGstDetails: true, dispatch: {}, eway: {} },

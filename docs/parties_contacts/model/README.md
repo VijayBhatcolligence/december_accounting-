@@ -19,6 +19,14 @@ The governing architecture and approved logical model are authoritative at their
 | [`logical-model-explained.html`](logical-model-explained.html) | The approved model record by record — every logical field with its meaning and an example, four entity diagrams, the eight foundation rules, the facet table, and a map of where the pre-recharter concepts went |
 | [`logical-model-by-scenario.html`](logical-model-by-scenario.html) | The approved model walked against the core-challenge sub-problems of C1–C7 and C10, one at a time, with the records each one produces |
 
+## Changes under discussion
+
+These are drafts. They are **not** part of the approved model, and nothing is built from them until `logical-model.md` itself is updated.
+
+| File | What it records |
+|---|---|
+| [`../docs/proposals/2026-11-25-branches-are-parties.md`](../docs/proposals/2026-11-25-branches-are-parties.md) | Review of 2026-11-25: every branch we transact with is a party, another company's and our own |
+
 ## How to read it
 
 `logical-model.md` is written to be precise rather than easy. Two presentations sit beside it for anyone who needs a way in:

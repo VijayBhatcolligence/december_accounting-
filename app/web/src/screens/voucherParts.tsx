@@ -25,17 +25,19 @@ export function OrderDetailsPart({ v, on, withOrderNo, readOnly }: { v: OrderDet
 }
 
 /** Tally's Dispatch Details. The Sales Order has no "Dispatch Doc No." (frame 493); the delivery note and invoice do (620). */
-export function DispatchPart({ v, on, withDocNo = true }: { v: Dispatch; on: (v: Dispatch) => void; withDocNo?: boolean }) {
+export function DispatchPart({ v, on, withDocNo = true, deliveryNoteNextPart = false }: { v: Dispatch; on: (v: Dispatch) => void; withDocNo?: boolean; deliveryNoteNextPart?: boolean }) {
   const set = (k: keyof Dispatch) => (e: { target: { value: string } }) => on({ ...v, [k]: e.target.value });
   return (
     <fieldset className="subscreen">
       <legend>Dispatch Details</legend>
+      {/* Tally shows it here (invoice_02); Event 001 has no delivery note: next part (decision/event-001) */}
+      {deliveryNoteNextPart && <Field label="Delivery Note No(s)" note="next part"><input value="" readOnly /></Field>}
       {withDocNo && <Field label="Dispatch Doc No."><input value={v.dispatchDocNo} onChange={set('dispatchDocNo')} /></Field>}
       <Field label="Dispatched through"><input value={v.dispatchedThrough} onChange={set('dispatchedThrough')} /></Field>
       <Field label="Destination"><input value={v.destination} onChange={set('destination')} /></Field>
       <Field label="Carrier Name/Agent"><input value={v.carrierName} onChange={set('carrierName')} /></Field>
       <Field label="Bill of Lading/LR-RR No."><input value={v.billOfLadingNo} onChange={set('billOfLadingNo')} /></Field>
-      <Field label="Bill of Lading date"><input type="date" value={v.billOfLadingDate} onChange={set('billOfLadingDate')} /></Field>
+      <Field label="Date" note="of the Bill of Lading/LR-RR"><input type="date" value={v.billOfLadingDate} onChange={set('billOfLadingDate')} /></Field>
       <Field label="Motor Vehicle No."><input value={v.motorVehicleNo} onChange={set('motorVehicleNo')} /></Field>
     </fieldset>
   );
@@ -46,7 +48,8 @@ type Snapshot = {
   buyer_registration_type: string | null; buyer_gstin: string | null; place_of_supply_gst_code: string | null; buyer_pincode: string | null; buyer_pan: string | null;
 };
 
-/** Party Details as Tally fills them from the party ledger. Copied by the server at issue; shown here, not typed. */
+/** Party Details as Tally fills them from the party ledger (invoice_03: no Pincode, no PAN on the screen). Copied by the
+ *  server at issue; shown here, not typed. */
 export function PartyDetailsPart({ debtorAccountId }: { debtorAccountId: string }) {
   const p = useLoad(() => (debtorAccountId ? get<Snapshot>(`/api/customers/${debtorAccountId}/party-details`) : Promise.resolve(null)), [debtorAccountId]);
   const states = useLoad(() => get<{ gst_code: string; display_name: string }[]>('/api/states'));
@@ -60,11 +63,9 @@ export function PartyDetailsPart({ debtorAccountId }: { debtorAccountId: string 
       <Field label="Mailing Name"><output>{d.buyer_mailing_name ?? ''}</output></Field>
       <Field label="Address"><output>{(d.buyer_address_lines ?? []).join(', ')}</output></Field>
       <Field label="State"><output>{st(d.buyer_state_gst_code)}</output></Field>
-      <Field label="Pincode"><output>{d.buyer_pincode ?? ''}</output></Field>
       <Field label="Country"><output>{d.buyer_country_code === 'IN' ? 'India' : (d.buyer_country_code ?? '')}</output></Field>
       <Field label="GST Registration type"><output>{d.buyer_registration_type === 'regular' ? 'Regular' : (d.buyer_registration_type ?? '')}</output></Field>
       <Field label="GSTIN/UIN"><output>{d.buyer_gstin ?? ''}</output></Field>
-      <Field label="PAN/IT No."><output>{d.buyer_pan ?? ''}</output></Field>
       <Field label="Place of Supply"><output>{st(d.place_of_supply_gst_code)}</output></Field>
     </fieldset>
   );

@@ -7,20 +7,30 @@
 | | |
 |---|---|
 | **Repo** | https://forge.aikyat.com/aikyat/aikyat-parties-contacts |
-| **Branch · commit** | `main` · `60a7a507842c89f602a39bdcd0ac7618c92e09a9` (2-Dec-2026, PR #56) |
-| **Copied** | 2-Dec-2026, for `december_start` |
-| **Files** | 24 from `main` + 1 draft from PR #57 (below), verbatim, at the **same paths** as in the repo. Never edited here |
+| **Branch · commit** | `main` · `9f9e1a6fac` (03-Dec-2026, PR #59). Before: `60a7a50` (02-Dec-2026, PR #56) |
+| **Copied** | 02-Dec-2026, for `december_start`; refreshed 07-Dec-2026 |
+| **Files** | 25 from `main` (the draft PR #57 is now on `main`), verbatim, at the **same paths** as in the repo. Never edited here |
 | **Schema** | `pc`: **32 tables** (migrations 001–007); 008–010 change comments, the catalogue and the runtime role |
 
 ## Inputs
 
 | Date | Who | Input | Effect |
 |---|---|---|---|
+| 07-Dec-2026 | Vijay | "Pull from P&C and keep our doc updated." | Refreshed to `9f9e1a6`: PR #57 merged as a draft; `model/README.md` and `db/README.md` updated (section below) |
 | 2-Dec-2026 | Vijay | "Check again: he said he'll update a draft; it will help us." | Draft PR #57 added (section below) |
 | 2-Dec-2026 | Vijay | "Take the updated schema and put it in `december_start/docs`; mention the repo link." | This folder |
 | 30-Oct-2026 | Vijay | First copy (commit `8760abc`, 17 files) in `docs/business_core/` | Kept; our reading is `docs/business_core/01_parties_contacts_schema.md` |
 
-## What changed since our last copy (`8760abc`, 26-Oct-2026)
+## What changed on 07-Dec-2026 (`60a7a50` → `9f9e1a6`)
+
+- **Schema, model, architecture, m2-tally proposals: no change** (`git diff 60a7a50 9f9e1a6`). Still 32 tables.
+- **PR #57 merged** ("Branches are parties"), but **as a draft**: `model/README.md` now lists it under "Changes under discussion": *not part of the approved model; nothing is built from it until `logical-model.md` is updated*. Our copy of the draft is identical.
+- **PR #59:** `runtime/.../db/README.md` lists migration `010_api_runtime_role` in its file table (documentation only).
+- **PR #58:** production DNS record (deployment only; not copied).
+- **Not changed:** P1, P2 still proposals; the GST branch `codex/pnc-gst-onboarding-review` still unmerged, no new commits.
+- **Updated here:** `model/README.md`, `runtime/aikyat-parties-contacts-runtime/db/README.md`.
+
+## What changed at the first refresh (`8760abc`, 26-Oct-2026 → `60a7a50`)
 
 - **Schema, model, architecture, proposals: no change.** The files are identical (checked by `git diff 8760abc HEAD` and by comparing with `docs/business_core/aikyat-parties-contacts/`, ignoring line endings).
 - **28 newer commits** touch only deployment and CI: `deployments/` (staging, production cell), `.gitea/workflows`, `tools/`, product manifests, evals, and a 2-line comment in `runtime/.../main.py` (the in-cell route answers 404 through ingress).
@@ -29,14 +39,14 @@
   - `model/README.md`, `model/logical-model-explained.html`, `model/logical-model-by-scenario.html`.
 - **Still true:** the service has no `POST /parties` or party read API yet. These are proposals P1 and P2 (`docs/proposals/m2-tally/`).
 
-## Draft under discussion: "Branches are parties" (PR #57, not merged)
+## Draft under discussion: "Branches are parties" (PR #57, merged 03-Dec as a draft; not in the model)
 
 | | |
 |---|---|
-| **File** | `docs/proposals/2026-11-25-branches-are-parties.md` (copied from branch `docs/branches-are-parties`, commit `091a627`) |
-| **PR** | https://forge.aikyat.com/aikyat/aikyat-parties-contacts/pulls/57 · Shivaprasad Devadiga · 2-Dec-2026 · **draft** |
+| **File** | `docs/proposals/2026-11-25-branches-are-parties.md` (commit `091a627`; on `main` since 03-Dec-2026, unchanged) |
+| **PR** | https://forge.aikyat.com/aikyat/aikyat-parties-contacts/pulls/57 · Shivaprasad Devadiga · opened 02-Dec, merged 03-Dec-2026 · **still a draft** |
 | **Status** | Records the review of 25-Nov-2026. **Not in the model, nothing built.** Their rule: build against the approved model until `logical-model.md` is updated, then new migrations follow |
-| **Also in the PR** | `model/README.md` gets a "Changes under discussion" table pointing to it (not copied: our `model/README.md` stays the `main` version) |
+| **Also in the PR** | `model/README.md` gets a "Changes under discussion" table pointing to it (copied 07-Dec) |
 
 **The 9 rules, in short:**
 1. Anyone we transact with is a party.
@@ -91,5 +101,5 @@ Checkout fails on Windows (long paths). Clone without checkout, then read each f
 git clone --no-checkout https://forge.aikyat.com/aikyat/aikyat-parties-contacts pc_repo
 cd pc_repo
 git -c core.longpaths=true cat-file -p HEAD:model/logical-model.md > logical-model.md
-git diff --stat 60a7a50 HEAD -- architecture model docs/proposals runtime/aikyat-parties-contacts-runtime/db   # what changed since this copy
+git diff --stat 9f9e1a6 HEAD -- architecture model docs/proposals runtime/aikyat-parties-contacts-runtime/db   # what changed since this copy
 ```

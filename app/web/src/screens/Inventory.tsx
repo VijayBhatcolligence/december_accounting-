@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { get, post, type Item } from '../api';
 import { Done, Field, Panel, Problem, useLoad, useSave } from '../ui';
+import { LATER } from '../scope';
 
 /** Create > Unit: every field of Tally's Unit Creation (frame t_0400). */
 export function UnitScreen() {
@@ -18,7 +19,6 @@ export function UnitScreen() {
       <Field label="Number of decimal places"><input value={f.decimalPlaces} onChange={set('decimalPlaces')} inputMode="numeric" /></Field>
       <Problem error={s.error} />
       {s.ok && <Done>{s.ok}</Done>}
-      <p className="muted">Units: {units.data?.map((u) => `${u.unit_code} (${u.uqc ?? 'Not Applicable'})`).join(', ') || 'none yet'}</p>
     </Panel>
   );
 }
@@ -83,18 +83,17 @@ export function ItemScreen() {
               <Field label="Type of Supply"><select value={f.typeOfSupply} onChange={set('typeOfSupply')}><option value="goods">Goods</option><option value="services">Services</option><option value="capital_goods">Capital Goods</option></select></Field>
             </>
           )}
-          <Field label="Rate of Duty (eg 5)"><input value={f.rateOfDuty} onChange={set('rateOfDuty')} inputMode="decimal" /></Field>
+          <Field label="Rate of Duty (eg 5)" note={LATER ? undefined : 'next part'}><input value={f.rateOfDuty} onChange={set('rateOfDuty')} inputMode="decimal" readOnly={!LATER} /></Field>
         </div>
       </div>
-      <h2 className="side-title">Opening Balance</h2>
+      <h2 className="side-title">Opening Balance {!LATER && <span className="muted">(next part: no opening stock in Event 001)</span>}</h2>
       <div className="voucher-head">
-        <Field label="Quantity"><input value={f.openingQuantity} onChange={set('openingQuantity')} inputMode="decimal" /></Field>
-        <Field label="Rate"><input value={f.openingRate} onChange={set('openingRate')} inputMode="decimal" /></Field>
-        <Field label="Value"><input value={f.openingValue} onChange={set('openingValue')} inputMode="decimal" /></Field>
+        <Field label="Quantity"><input value={f.openingQuantity} onChange={set('openingQuantity')} inputMode="decimal" readOnly={!LATER} /></Field>
+        <Field label="Rate"><input value={f.openingRate} onChange={set('openingRate')} inputMode="decimal" readOnly={!LATER} /></Field>
+        <Field label="Value"><input value={f.openingValue} onChange={set('openingValue')} inputMode="decimal" readOnly={!LATER} /></Field>
       </div>
       <Problem error={s.error} />
       {s.ok && <Done>{s.ok}</Done>}
-      <p className="muted">Items: {items.data?.map((i) => `${i.display_name} (${i.gst_rate ?? 0}%)`).join(', ') || 'none yet'}</p>
     </Panel>
   );
 }

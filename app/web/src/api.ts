@@ -18,6 +18,25 @@ export function setUser(u: UserCode) {
   }
 }
 
+// The company open on this screen (Tally's current company): the database the server keeps it in. Empty = the first one.
+let companyDb: string = (() => {
+  try {
+    return localStorage.getItem('tm-company') ?? '';
+  } catch {
+    return '';
+  }
+})();
+export const currentCompanyDb = () => companyDb;
+export function setCompanyDb(d: string) {
+  companyDb = d;
+  try {
+    localStorage.setItem('tm-company', d);
+  } catch {
+    /* kept for this visit only */
+  }
+}
+export interface CompanyEntry { database: string; name: string; booksFrom: string; gstin: string | null }
+
 export class ApiError extends Error {
   constructor(public code: string, message: string, public field?: string) {
     super(message);
@@ -27,10 +46,15 @@ export class ApiError extends Error {
 async function call<T>(method: string, url: string, body?: unknown): Promise<T> {
   const r = await fetch(url, {
     method,
-    headers: { 'content-type': 'application/json', 'x-user': user },
+    headers: { 'content-type': 'application/json', 'x-user': user, ...(companyDb ? { 'x-company': companyDb } : {}) },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   const data = await r.json().catch(() => ({}));
+  // the remembered company is gone (for example after a reset): fall back to the first company and try again
+  if (r.status === 400 && data.code === 'NO_SUCH_COMPANY' && companyDb) {
+    setCompanyDb('');
+    return call<T>(method, url, body);
+  }
   if (!r.ok) throw new ApiError(data.code ?? 'ERROR', data.message ?? r.statusText, data.field);
   return data as T;
 }

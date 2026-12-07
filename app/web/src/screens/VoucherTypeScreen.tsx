@@ -1,7 +1,7 @@
 // Alter > Voucher Type > Sales: the numbering fields and "Set/Alter additional numbering details", as TallyPrime shows them
 // (Event 001 screenshots setup_10a and setup_10b). The server builds every voucher number from these.
 import { useEffect, useState } from 'react';
-import { get, post, showDate } from '../api';
+import { get, post } from '../api';
 import { Done, Field, Panel, Problem, useLoad, useSave } from '../ui';
 
 type Restart = { applicableFrom: string; startingNumber: number; periodicity: 'daily' | 'weekly' | 'monthly' | 'yearly' | 'never' };
@@ -15,13 +15,6 @@ const METHODS: [string, string][] = [['automatic', 'Automatic'], ['automatic_man
 const PERIODS: Restart['periodicity'][] = ['daily', 'monthly', 'never', 'weekly', 'yearly'];
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 
-/** The number Tally would give next, from the fields on this screen (shown, not saved). */
-function sample(n: Numbering, date: string, no: number) {
-  const inForce = <T extends { applicableFrom: string }>(xs: T[]) => [...xs].filter((x) => x.applicableFrom <= date).sort((a, b) => b.applicableFrom.localeCompare(a.applicableFrom))[0];
-  const digits = n.prefillWithZero ? String(no).padStart(n.width, '0') : String(no);
-  return `${inForce(n.prefix)?.particulars ?? ''}${digits}${inForce(n.suffix)?.particulars ?? ''}`;
-}
-
 export function VoucherTypeScreen({ code = 'SALES' }: { code?: string }) {
   const loaded = useLoad(() => get<Numbering>(`/api/voucher-types/${code}/numbering`), [code]);
   const s = useSave();
@@ -30,7 +23,6 @@ export function VoucherTypeScreen({ code = 'SALES' }: { code?: string }) {
   if (!n) return <Panel title="Voucher Type Alteration"><Problem error={loaded.error} /></Panel>;
 
   const set = <K extends keyof Numbering>(k: K, v: Numbering[K]) => setN({ ...n, [k]: v });
-  const firstNo = n.restart.length ? [...n.restart].sort((a, b) => a.applicableFrom.localeCompare(b.applicableFrom))[0].startingNumber : n.startingNumber;
   const from = n.restart[0]?.applicableFrom ?? n.prefix[0]?.applicableFrom ?? new Date().toISOString().slice(0, 10);
   const save = () =>
     s.save(() => post<Numbering>(`/api/voucher-types/${code}/numbering`, {
@@ -103,7 +95,6 @@ export function VoucherTypeScreen({ code = 'SALES' }: { code?: string }) {
         {textList('prefix', 'Prefix')}
         {textList('suffix', 'Suffix')}
       </div>
-      <p className="muted">First number from {showDate(from)} with these settings: <strong>{sample(n, from, firstNo)}</strong></p>
       <Problem error={s.error ?? loaded.error} />
       {s.ok && <Done>{s.ok}</Done>}
     </Panel>

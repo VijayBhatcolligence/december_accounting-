@@ -11,7 +11,8 @@ import { dayBook, ledgerBalances, setupStatus, trialBalance, profitAndLoss, char
 import { alterSalesVoucher, approveSalesVoucher, cancelSalesVoucher, getSalesVoucher, listSalesVouchers, previewSalesVoucher, rejectSalesVoucher, saveSalesDraft, submitSalesDraft, submitSalesVoucher } from './sales/sales.service';
 import { listLinks, readSalesEntry, setLink } from './engine/entry';
 import { tableRows } from './inspect/inspect.service';
-import { partySnapshot } from './vouchers/document_detail';
+import { listCompanies, newCompanyDatabase } from './company/companies';
+import { nextTallyNumber, partySnapshot } from './vouchers/document_detail';
 import { approveVoucher, getVoucher, ledgerVouchers, listVouchers, pendingBills, recordVoucher, rejectVoucher, submitDebitNote } from './vouchers/vouchers.service';
 
 const gstCode = z.string().regex(/^\d{2}$/, 'a GST state code like 29');
@@ -23,6 +24,9 @@ export async function registerRoutes(app: FastifyInstance) {
   app.get('/api/inspect/:table', (req) => run((c) => tableRows(c, (req.params as { table: string }).table)));
   // ---------------------------------------------------------------- company (kernel): SET-01 … SET-04
   app.get('/api/mode', () => ({ approvals: APPROVALS }));
+  // Tally's List of Companies (F3 / Alt+K > Change) and a place for another company (Alt+K > Create)
+  app.get('/api/companies', () => listCompanies());
+  app.post('/api/companies/new', () => newCompanyDatabase());
   app.get('/api/company', () => run((c) => findCompany(c)));
   app.post('/api/company', (req) =>
     run((c) => createCompany(c, parse(z.object({
@@ -117,6 +121,18 @@ export async function registerRoutes(app: FastifyInstance) {
     refs: z.array(z.object({ type: z.enum(['quotation', 'sales_order', 'delivery_note', 'sales_invoice', 'agreement', 'link']), id: z.string().uuid().optional(), no: z.string() })).optional(),
     details: details.optional(),
   });
+  // Tally shows the voucher No. before saving (invoice_01: SI/26-27/0420). Peek at the next number without using it up.
+  app.get('/api/sales-vouchers/next-number', (req) =>
+    run(async (c) => {
+      const date = (req.query as { date?: string }).date;
+      if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return { text: null };
+      const co = await findCompany(c);
+      if (!co) return { text: null };
+      await c.query('SAVEPOINT peek_number');
+      const n = await nextTallyNumber(c, co.operatedPartyId, 'Sales', date);
+      await c.query('ROLLBACK TO SAVEPOINT peek_number');
+      return { text: n.text };
+    }));
   app.post('/api/sales-vouchers/preview', (req) =>
     run(async (c) => {
       const p = await previewSalesVoucher(c, parse(voucher, req.body));

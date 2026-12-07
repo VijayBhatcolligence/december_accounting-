@@ -7,32 +7,33 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import pg from 'pg';
 import { DATABASE_URL, SAFE_DATABASE_URL } from '../config';
-import { closeDb, db } from './pool';
+import { closeDb, currentDb, db, urlFor } from './pool';
 
 const DIR = join(dirname(fileURLToPath(import.meta.url)), 'migrations');
 const SCHEMAS = ['pc', 'fin', 'inv', 'tally'];
 
-async function ensureDatabase() {
+async function ensureDatabase(name: string) {
   try {
-    const c = new pg.Client({ connectionString: DATABASE_URL });
+    const c = new pg.Client({ connectionString: urlFor(name) });
     await c.connect();
     await c.end();
   } catch (e) {
     if ((e as { code?: string }).code !== '3D000') throw e; // 3D000 = database does not exist
     const url = new URL(DATABASE_URL);
-    const name = decodeURIComponent(url.pathname.slice(1)).replace(/"/g, '');
     url.pathname = '/postgres';
     const c = new pg.Client({ connectionString: url.toString() });
     await c.connect();
-    await c.query(`CREATE DATABASE "${name}"`);
+    await c.query(`CREATE DATABASE "${name.replace(/"/g, '')}"`);
     await c.end();
     console.log(`database created: ${name}`);
   }
 }
 
-export async function migrate(opts: { reset?: boolean; quiet?: boolean } = {}) {
-  await ensureDatabase();
-  const c = await db().connect();
+/** Apply the migrations to one company's database (default: the request's company, else the main one). */
+export async function migrate(opts: { reset?: boolean; quiet?: boolean; database?: string } = {}) {
+  const name = opts.database ?? currentDb();
+  await ensureDatabase(name);
+  const c = await db(name).connect();
   try {
     if (opts.reset) await c.query(`DROP SCHEMA IF EXISTS ${SCHEMAS.join(', ')} CASCADE; DROP TABLE IF EXISTS public.schema_migration`);
     await c.query(`CREATE TABLE IF NOT EXISTS public.schema_migration (file text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())`);

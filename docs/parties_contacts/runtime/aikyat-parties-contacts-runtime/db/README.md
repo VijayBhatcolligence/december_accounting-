@@ -23,6 +23,7 @@ file that creates it says so and says why.
 | `007_evidence` | `claim` · `proposal` · `proposal_supporting_claim` · `record_history` |
 | `008_correct_standin_schema_comment` | none. Replaces the comment on the `standin` schema. **Supersedes the wording of 000** |
 | `009_restore_indian_legal_identity_catalogue` | none. Adds the approved Indian legal-form and identifier vocabulary |
+| `010_api_runtime_role` | none. The `aikyat_parties_contacts_api_runtime` role and every grant it holds |
 
 **32 tables, and the migration ledger.**
 

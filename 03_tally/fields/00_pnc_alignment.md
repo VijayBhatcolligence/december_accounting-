@@ -1,5 +1,7 @@
 # Our app against the real P&C (main @ 60a7a50, copied 2-Dec-2026)
 
+> **Checked 07-Dec-2026:** P&C `main` is now `9f9e1a6`. The schema, model and proposals are unchanged, so this note still holds. Only change: the draft PR #57 is merged as "under discussion" (not in the model).
+
 | Date | Who | Input | Effect |
 |---|---|---|---|
 | 02-Dec-2026 | Bijay | "In P&C some update is going to come … check once and understand and continue accordingly" | This note: what the update means for the Tally maker's backend, and what we change |

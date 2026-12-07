@@ -452,3 +452,14 @@ tr.carry td { color: var(--ink-2); }
 .actions { margin: 12px 0 4px; display: flex; gap: 8px; }
 /* Approvals: the Accounting Engine entry (common form v0.1), as queued on Approve */
 .engine-entry { background: #f6f8f7; border: 1px solid #d5ddd9; border-radius: 6px; padding: 10px 12px; font-size: 12px; max-height: 420px; overflow: auto; white-space: pre; }
+
+/* ---------- Tally menus: Alt+K Company, List of Masters, Display More Reports ---------- */
+.topbar__menu { background: none; border: 0; color: inherit; font: inherit; cursor: pointer; padding: 2px 6px; border-radius: 4px; }
+.topbar__menu:hover, .topbar__menu:focus-visible { background: rgba(255, 255, 255, .15); outline: none; }
+.topbar__menu u { text-decoration: none; font-weight: 700; }
+.gateway__empty { margin: 0 var(--s2) var(--s2); color: var(--ink-2); }
+.masters__group + .masters__group { margin-top: var(--s2); }
+.keys button.on { background: var(--focus); }
+.menu__item u { color: var(--hot); text-decoration: none; font-weight: 700; }
+.menu__key { margin-left: auto; font-size: var(--fs-sm); color: var(--ink-3); }
+.engine-sent { margin-top: var(--s2); }

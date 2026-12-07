@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { get, inr, post, showDate, type UserCode } from '../api';
 import { Done, Field, Panel, Problem, useLoad, useSave } from '../ui';
+import { LATER } from '../scope';
 
 const VOUCHER_NAME: Record<string, string> = { credit_note: 'Credit Note', sales: 'Sales', purchase: 'Purchase', payment: 'Payment', receipt: 'Receipt', contra: 'Contra', journal: 'Journal', opening: 'Opening' };
 
@@ -11,6 +12,9 @@ interface Entry { id: string; date: string; voucherType: string; voucherNo: stri
 export function DayBook({ user, approvals, onAlter }: { user: UserCode; approvals: boolean; onAlter: (salesInvoiceId: string) => void }) {
   const s = useSave();
   const [r, setR] = useState({ from: '2026-04-01', to: '2027-03-31' });
+  const [sent, setSent] = useState<{ id: string; no: string | null; status: string; json: string } | null>(null);
+  const showSent = (e: Entry) => (sent?.id === e.salesInvoiceId ? setSent(null) : get<{ status: string; entry: unknown }>(`/api/sales-vouchers/${e.salesInvoiceId}/engine-entry`)
+    .then((x) => setSent({ id: e.salesInvoiceId!, no: e.voucherNo, status: x.status, json: JSON.stringify(x.entry, null, 2) })));
   const d = useLoad(() => get<Entry[]>(`/api/reports/day-book?from=${r.from}&to=${r.to}`), [r.from, r.to]);
   const cancel = (e: Entry) => {
     const reason = window.prompt(`Cancel ${e.voucherNo}? Its entry is reversed; the number stays used. Why?`);
@@ -36,8 +40,10 @@ export function DayBook({ user, approvals, onAlter }: { user: UserCode; approval
                 <td>{i === 0 ? VOUCHER_NAME[e.voucherType] ?? e.voucherType : ''}</td><td>{i === 0 ? e.voucherNo : ''}</td>
                 <td className="num">{l.debit ? inr(l.debit) : ''}</td><td className="num">{l.credit ? inr(l.credit) : ''}</td>
                 <td className="num">{i === 0 && e.salesInvoiceId && <>
-                  {user === 'ae' && <button className="btn" onClick={() => onAlter(e.salesInvoiceId!)}>Alter</button>}{' '}
-                  {(user === 'am' || !approvals) && <button className="btn" onClick={() => cancel(e)}>Cancel Vch (X)</button>}
+                  {/* Alteration and cancellation are later events (a new version; a reversal): not in Event 001 (scope.ts) */}
+                  {LATER && user === 'ae' && <button className="btn" onClick={() => onAlter(e.salesInvoiceId!)}>Alter</button>}{' '}
+                  {LATER && (user === 'am' || !approvals) && <button className="btn" onClick={() => cancel(e)}>Cancel Vch (X)</button>}{' '}
+                  <button className="btn" onClick={() => showSent(e)}>{sent?.id === e.salesInvoiceId ? 'Hide event' : 'Engine event'}</button>
                 </>}</td>
               </tr>
             )),
@@ -45,6 +51,11 @@ export function DayBook({ user, approvals, onAlter }: { user: UserCode; approval
           {!d.data?.length && <tr><td colSpan={7} className="muted empty">No posted entries in these dates</td></tr>}
         </tbody>
       </table>
+      {sent && <section className="engine-sent" aria-label="Event for the Accounting Engine">
+        <h2 className="side-title">Event for the Accounting Engine · {sent.no}</h2>
+        <p className="muted">Not part of Tally's screen: the entry this app sends to the engine for this invoice, in the engine's common form v0.1 (status: {sent.status}). Field names and ids are being mapped to the engine's template; ids not linked yet are marked "not linked".</p>
+        <pre className="engine-entry">{sent.json}</pre>
+      </section>}
       <Problem error={s.error ?? d.error} />
       {s.ok && <Done>{s.ok}</Done>}
     </Panel>

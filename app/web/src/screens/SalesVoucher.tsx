@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { blankConsignee, blankDispatch, blankEway, ConsigneePart, consigneeBody, DispatchPart, dispatchBody, EwayPart, ewayBody, PartyDetailsPart, type Consignee, type Dispatch, type Eway } from './voucherParts';
 import { get, inr, post, put, showDate, type Item, type Ledger, type UserCode } from '../api';
 import { Done, Field, Panel, Problem, useLoad, useSave } from '../ui';
+import { LATER } from '../scope';
 
 type Row = Record<string, unknown>;
 interface Saved { id: string; ref: string; invoiceNo: string; stage: string; tallyNo: number | null; warnings?: string[] }
@@ -25,13 +26,12 @@ interface Preview {
 }
 
 /** Vouchers > F8 Sales (item invoice). The screen sends the invoice; the server works out the tax and the entry. */
-export function SalesVoucher({ user, alterId, onAltered }: { user: UserCode; alterId?: string | null; onAltered?: () => void }) {
+export function SalesVoucher({ user, alterId, onAltered, approvals = false }: { user: UserCode; alterId?: string | null; onAltered?: () => void; approvals?: boolean }) {
   const ledgers = useLoad(() => get<Ledger[]>('/api/ledgers'));
   const items = useLoad(() => get<Item[]>('/api/items'));
   const s = useSave();
   const numbering = useLoad(() => get<{ method: string }>('/api/voucher-types/SALES/numbering'));
   const typed = numbering.data ? !['automatic', 'multi_user_auto'].includes(numbering.data.method) : false; // r09, r10: with Automatic Tally's No. cannot be typed
-  const company = useLoad(() => get<{ name: string; branch: { gstin: string } | null }>('/api/company'));
   const drafts = useLoad(() => get<Waiting[]>('/api/sales-vouchers?stage=draft'));
   const rejected = useLoad(() => get<Waiting[]>('/api/sales-vouchers?stage=rejected'));
   const [editing, setEditing] = useState<{ id: string; invoiceNo: string; reason: string | null; stage: string } | null>(null);
@@ -40,8 +40,10 @@ export function SalesVoucher({ user, alterId, onAltered }: { user: UserCode; alt
   // Tally: ledgers typed below the items (Event 002: Service Income – Installation); income ledgers, not a party or a tax ledger
   const lineLedgers = ledgers.data?.filter((l) => ['SALES', 'DIRECT_INC', 'INDIRECT_INC'].includes(l.group_code)) ?? [];
   const [extra, setExtra] = useState<{ ledgerCode: string; amount: string }[]>([]);
+  const [sent, setSent] = useState<{ invoiceNo: string; status: string; json: string } | null>(null);
   const [keptRefs, setKeptRefs] = useState<{ type: 'quotation' | 'sales_order' | 'delivery_note' | 'sales_invoice' | 'agreement' | 'link'; id?: string; no: string }[]>([]); // references the screen does not show, kept on Alter
-  const [h, setH] = useState({ date: '2026-11-02', invoiceNo: '', debtorAccountId: '', salesLedgerCode: '', narration: '', dnId: '' });
+  // Tally's voucher date starts at the current date (F2); Event 001 was entered with F2 = 2-Dec-26
+  const [h, setH] = useState({ date: new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10), invoiceNo: '', debtorAccountId: '', salesLedgerCode: '', narration: '', dnId: '' });
   const dns = useLoad(() => get<{ id: string; no: string; date: string; debtor_account_id: string }[]>('/api/vouchers?type=delivery_note'));
   const partyDns = dns.data?.filter((d) => d.debtor_account_id === h.debtorAccountId) ?? [];
   const [rows, setRows] = useState<{ itemCode: string; qty: string; rate: string; discount?: number }[]>([{ itemCode: '', qty: '', rate: '' }]);
@@ -51,10 +53,21 @@ export function SalesVoucher({ user, alterId, onAltered }: { user: UserCode; alt
   const [eway, setEway] = useState(blankEway);
   const [preview, setPreview] = useState<Preview | null>(null);
   const [previewError, setPreviewError] = useState<unknown>(null);
+  // Tally's "Current balance" under the party and the sales ledger (invoice_07: blank before the first posting; after_03:
+  // 5,90,000.00 Dr). Event 001 contract: a read from the engine (R2); today from our stand-in books.
+  // Tally shows the No. before saving (invoice_01, invoice_07). Peeked from the server; nothing is used up.
+  const nextNo = useLoad(() => (typed || !h.date ? Promise.resolve({ text: null }) : get<{ text: string | null }>(`/api/sales-vouchers/next-number?date=${h.date}`)), [h.date, typed, s.ok]);
+  const shownNo = h.invoiceNo || (!editing && !typed ? nextNo.data?.text ?? '' : '');
+  const balances = useLoad(() => get<Record<string, { balance: number }>>(`/api/reports/ledger-balances?asOf=${h.date}`), [h.date, s.ok]);
+  const balanceOf = (name?: string) => {
+    const b = name ? balances.data?.[name]?.balance : undefined;
+    return b ? `${inr(Math.abs(b))} ${b > 0 ? 'Dr' : 'Cr'}` : '';
+  };
 
   useEffect(() => {
     if (!h.debtorAccountId && parties[0]) setH((x) => ({ ...x, debtorAccountId: parties[0].debtor_account_id! }));
-    if (!h.salesLedgerCode && salesLedgers[0]) setH((x) => ({ ...x, salesLedgerCode: salesLedgers[0].code }));
+    // Sales ledger: no default. Tally asks for it (invoice_07); taking the first one picked "Sales Returns" by mistake.
+    if (!h.salesLedgerCode && salesLedgers.length === 1) setH((x) => ({ ...x, salesLedgerCode: salesLedgers[0].code }));
     if (!rows[0].itemCode && items.data?.[0]) setRows((r) => [{ ...r[0], itemCode: items.data![0].item_code }, ...r.slice(1)]);
   }, [ledgers.data, items.data]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -92,7 +105,14 @@ export function SalesVoucher({ user, alterId, onAltered }: { user: UserCode; alt
         return post<Saved>(`/api/sales-vouchers/${editing.id}/submit`);
       },
       (r) => (r.warnings?.length ? `${r.warnings.join(' ')} ` : '') + (r.stage === 'posted' ? `Saved Sales ${r.tallyNo} (${r.invoiceNo}): posted to the books.` : editing?.stage === 'posted' ? `Alteration of ${r.invoiceNo} saved (${r.ref}). The posted voucher stays until the Accounts Manager approves it.` : `Saved ${r.invoiceNo} (${r.ref}). It waits for the Accounts Manager in Approvals.`),
-    ).then((r) => r && clear());
+    ).then((r) => {
+      if (!r) return;
+      clear();
+      // Not on Tally's screen: the event this app sends to the Accounting Engine when the voucher posts (common form v0.1)
+      if (r.stage === 'posted') get<{ status: string; entry: unknown }>(`/api/sales-vouchers/${r.id}/engine-entry`)
+        .then((e) => setSent({ invoiceNo: r.invoiceNo, status: e.status, json: JSON.stringify(e.entry, null, 2) }))
+        .catch(() => setSent(null));
+    });
   // Tally's Optional voucher (L): saved, not in the books, until it is made regular.
   const saveOptional = () =>
     s.save(
@@ -101,7 +121,7 @@ export function SalesVoucher({ user, alterId, onAltered }: { user: UserCode; alt
     ).then((r) => r && clear());
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
-      if (e.ctrlKey && (e.key === 'l' || e.key === 'L') && user === 'ae' && !s.busy && editing?.stage !== 'posted') (e.preventDefault(), saveOptional());
+      if (LATER && e.ctrlKey && (e.key === 'l' || e.key === 'L') && user === 'ae' && !s.busy && editing?.stage !== 'posted') (e.preventDefault(), saveOptional());
     };
     window.addEventListener('keydown', k);
     return () => window.removeEventListener('keydown', k);
@@ -125,55 +145,75 @@ export function SalesVoucher({ user, alterId, onAltered }: { user: UserCode; alt
   const open = [...(drafts.data ?? []), ...(rejected.data ?? [])].filter((v) => v.document_type === 'invoice');
 
   if (user !== 'ae')
-    return <Panel title="Accounting Voucher Creation: Sales"><p className="problem">The Accounts Executive records vouchers. Switch to the maker at the top, or approve in Approvals (A).</p></Panel>;
+    return <Panel title="Accounting Voucher Creation: Sales"><p className="problem">The Accounts Executive records vouchers. Switch to the maker at the top, or approve in Approvals (W).</p></Panel>;
 
   return (
-    <Panel title={editing ? 'Accounting Voucher Alteration' : 'Accounting Voucher Creation'} sub={editing ? `Sales (F8) · ${editing.invoiceNo} · ${editing.stage === 'posted' ? 'posted' : editing.stage === 'rejected' ? 'rejected' : 'Optional'}` : 'Sales (F8) · Item Invoice'} onSave={accept} saveLabel={editing?.stage === 'posted' ? 'Accept alteration (Ctrl+A)' : 'Accept and send for approval (Ctrl+A)'} busy={s.busy}>
+    <Panel title={editing ? 'Accounting Voucher Alteration' : 'Accounting Voucher Creation'} sub={editing ? `Sales (F8) · ${editing.invoiceNo} · ${editing.stage === 'posted' ? 'posted' : editing.stage === 'rejected' ? 'rejected' : 'Optional'}` : 'Sales (F8) · Item Invoice'} onSave={accept} saveLabel={editing?.stage === 'posted' ? 'Accept alteration (Ctrl+A)' : approvals ? 'Accept and send for approval (Ctrl+A)' : 'Accept (Ctrl+A)'} busy={s.busy}>
       {editing?.reason && <p className="problem">Rejected by the Accounts Manager: {editing.reason}. Alter it, then send it again.</p>}
       <div className="voucher-head">
-        <Field label="From" note="The company or branch the invoice comes from (Accounting Engine decision 10). This company has one GST registration, so one choice.">
-          <select value="own" disabled><option value="own">{company.data ? `${company.data.name}${company.data.branch ? ` · ${company.data.branch.gstin}` : ''}` : '…'}</option></select>
-        </Field>
-        <Field label="Date"><input type="date" value={h.date} onChange={(e) => setH({ ...h, date: e.target.value })} /></Field>
-        <Field label="Invoice no." note="Leave empty: the voucher type's numbering gives it (Tally: Alter > Voucher Type > Sales; here: Create menu > Voucher Type: Sales). Also the bill's name (New Ref). With Automatic numbering it cannot be changed on Alter, as in Tally (Automatic (Manual Override) allows it)"><input value={h.invoiceNo} onChange={(e) => setH({ ...h, invoiceNo: e.target.value })} placeholder="From the voucher type" readOnly={!typed} /></Field>
+        {/* Tally asks for the GST Registration only when a company has more than one; this company has one, so, as in
+            Tally, nothing is shown. The entry still carries it (own_gstin): the engine's "From" (decision 10). */}
+        <Field label="Date" note={h.date ? new Date(`${h.date}T00:00:00`).toLocaleDateString('en-GB', { weekday: 'long' }) : undefined}><input type="date" value={h.date} onChange={(e) => setH({ ...h, date: e.target.value })} /></Field>
+        <Field label="No."><input value={typed ? h.invoiceNo : shownNo} onChange={(e) => setH({ ...h, invoiceNo: e.target.value })} placeholder={typed ? '' : 'From the voucher type'} readOnly={!typed} /></Field>
         <Field label="Party A/c name">
           <select value={h.debtorAccountId} onChange={(e) => setH({ ...h, debtorAccountId: e.target.value })}>
             {!parties.length && <option value="">No customer yet: Create, then Ledger under Sundry Debtors</option>}
             {parties.map((p) => <option key={p.debtor_account_id!} value={p.debtor_account_id!}>{p.name}</option>)}
           </select>
         </Field>
-        <Field label="Delivery note no(s)" note="Kept as a reference on the entry (1-Dec meeting)">
-          <select value={h.dnId} onChange={(e) => setH({ ...h, dnId: e.target.value })}>
-            <option value="">None</option>
-            {partyDns.map((d) => <option key={d.id} value={d.id}>Delivery Note {d.no} · {showDate(d.date)}</option>)}
-          </select>
-        </Field>
+        <Field label="Current balance"><output>{balanceOf(parties.find((p) => p.debtor_account_id === h.debtorAccountId)?.name)}</output></Field>
+        {LATER && (
+          <Field label="Delivery note no(s)">
+            <select value={h.dnId} onChange={(e) => setH({ ...h, dnId: e.target.value })}>
+              <option value="">None</option>
+              {partyDns.map((d) => <option key={d.id} value={d.id}>Delivery Note {d.no} · {showDate(d.date)}</option>)}
+            </select>
+          </Field>
+        )}
         <Field label="Sales ledger">
           <select value={h.salesLedgerCode} onChange={(e) => setH({ ...h, salesLedgerCode: e.target.value })}>
-            {!salesLedgers.length && <option value="">No sales ledger yet</option>}
+            {!salesLedgers.length ? <option value="">No sales ledger yet</option> : !h.salesLedgerCode && <option value="">(pick the sales ledger)</option>}
             {salesLedgers.map((l) => <option key={l.code} value={l.code}>{l.name}</option>)}
           </select>
         </Field>
+        <Field label="Current balance"><output>{balanceOf(salesLedgers.find((l) => l.code === h.salesLedgerCode)?.name)}</output></Field>
       </div>
       <div className="subscreens">
-        <DispatchPart v={dispatch} on={setDispatch} />
+        <DispatchPart v={dispatch} on={setDispatch} deliveryNoteNextPart={!LATER} />
         {h.debtorAccountId && <PartyDetailsPart debtorAccountId={h.debtorAccountId} />}
-        <ConsigneePart v={consignee} on={setConsignee} />
+        {/* Tally's Party Details shows no consignee in Event 001 (invoice_03); the server copies the buyer, as Tally's XML does */}
+        {LATER && <ConsigneePart v={consignee} on={setConsignee} />}
       </div>
       <table className="grid">
-        <thead><tr><th>Name of item</th><th className="num">Quantity</th><th className="num">Rate</th><th className="num">Amount</th></tr></thead>
+        <thead><tr><th>Name of item</th><th className="num">Quantity</th><th className="num">Rate</th><th>per</th><th className="num">Amount</th></tr></thead>
         <tbody>
           {rows.map((r, i) => (
             <tr key={i}>
-              <td><select value={r.itemCode} onChange={(e) => setRow(i, 'itemCode', e.target.value)}>{items.data?.map((it) => <option key={it.item_code} value={it.item_code}>{it.display_name} ({it.gst_rate ?? 0}%)</option>)}</select></td>
+              <td><select value={r.itemCode} onChange={(e) => setRow(i, 'itemCode', e.target.value)}>{items.data?.map((it) => <option key={it.item_code} value={it.item_code}>{it.display_name}</option>)}</select></td>
               <td className="num"><input value={r.qty} onChange={(e) => setRow(i, 'qty', e.target.value)} inputMode="decimal" /></td>
               <td className="num"><input value={r.rate} onChange={(e) => setRow(i, 'rate', e.target.value)} inputMode="decimal" /></td>
+              <td>{items.data?.find((it) => it.item_code === r.itemCode)?.unit_code ?? ''}</td>
               <td className="num">{inr(Number(r.qty || 0) * Number(r.rate || 0))}</td>
             </tr>
           ))}
+          {/* Tally's ledger lines below the items: Output CGST, Output SGST, worked out (invoice_07). Read-only here */}
+          {preview?.lines.slice(1 + body().items.length + body().ledgers.length).map((l, i) => (
+            <tr key={`tax-${i}`}><td><b>{l.label}</b></td><td></td><td></td><td></td><td className="num">{inr(l.amount)}</td></tr>
+          ))}
         </tbody>
+        {preview && (
+          <tfoot>
+            <tr className="total">
+              <td></td>
+              <td className="num">{(() => { const q = rows.reduce((t, r) => t + Number(r.qty || 0), 0); const u = new Set(rows.map((r) => items.data?.find((it) => it.item_code === r.itemCode)?.unit_code)); return u.size === 1 ? `${q} ${[...u][0]}` : ''; })()}</td>
+              <td></td><td></td>
+              <td className="num">{inr(preview.calc.total)}</td>
+            </tr>
+          </tfoot>
+        )}
       </table>
       <button className="btn" onClick={() => setRows([...rows, { itemCode: items.data?.[0]?.item_code ?? '', qty: '', rate: '' }])}>+ Another item</button>
+      {LATER && <>
       <table className="grid">
         <thead><tr><th>Ledger below the items <span className="muted">(as Tally: e.g. Service Income – Installation; taxed at the ledger's GST rate; tax ledgers are worked out)</span></th><th className="num">Amount</th><th></th></tr></thead>
         <tbody>
@@ -187,8 +227,26 @@ export function SalesVoucher({ user, alterId, onAltered }: { user: UserCode; alt
         </tbody>
       </table>
       <button className="btn" onClick={() => setExtra([...extra, { ledgerCode: lineLedgers[0]?.code ?? '', amount: '' }])}>+ Ledger line</button>
+      </>}
       <Field label="Provide GST/e-Way Bill details"><select value={provideGst ? 'yes' : 'no'} onChange={(e) => setProvideGst(e.target.value === 'yes')}><option value="yes">Yes</option><option value="no">No</option></select></Field>
       {provideGst && <div className="subscreens"><EwayPart v={eway} on={setEway} nature={`${preview ? (preview.calc.intraState ? 'Local' : 'Interstate') : 'Local'} Sales - ${preview && preview.calc.cgst + preview.calc.sgst + preview.calc.igst === 0 ? 'Exempt' : 'Taxable'}`} /></div>}
+      {preview && (
+        <fieldset className="subscreen subscreen--readonly subscreen--wide">
+          {/* Tally's Bill-wise Details (invoice_05), filled by Tally and accepted as it is in Event 001. Event 001 contract: ENG (open bill) */}
+          <legend>Bill-wise Details for {parties.find((p) => p.debtor_account_id === h.debtorAccountId)?.name ?? ''} · Up to: ₹ {inr(preview.calc.total)} Dr</legend>
+          <table className="list">
+            <thead><tr><th>Type of Ref</th><th>Name</th><th>Due Date, or Credit Days (wef: {showDate(h.date)})</th><th className="num">Amount</th><th>Dr/Cr</th></tr></thead>
+            <tbody>
+              <tr>
+                <td>New Ref</td>
+                <td>{shownNo}</td>
+                <td>{Math.round((Date.parse(preview.dueDate) - Date.parse(h.date)) / 86400000)} Days ({showDate(preview.dueDate)})</td>
+                <td className="num">{inr(preview.calc.total)}</td><td>Dr</td>
+              </tr>
+            </tbody>
+          </table>
+        </fieldset>
+      )}
       <Field label="Narration"><input value={h.narration} onChange={(e) => setH({ ...h, narration: e.target.value })} /></Field>
 
       {preview && (
@@ -206,12 +264,21 @@ export function SalesVoucher({ user, alterId, onAltered }: { user: UserCode; alt
         </div>
       )}
       <div className="actions">
-        {editing?.stage !== 'posted' && <button className="btn" onClick={saveOptional} disabled={s.busy}>{editing ? 'Save as Optional (Ctrl+L)' : 'Optional (Ctrl+L)'}</button>}{' '}
+        {LATER && editing?.stage !== 'posted' && <button className="btn" onClick={saveOptional} disabled={s.busy}>{editing ? 'Save as Optional (Ctrl+L)' : 'Optional (Ctrl+L)'}</button>}{' '}
         {editing && <button className="btn" onClick={clear} disabled={s.busy}>Leave alteration</button>}
       </div>
       <Problem error={s.error ?? previewError} />
       {s.ok && <Done>{s.ok}</Done>}
+      {sent && (
+        <section className="engine-sent" aria-label="Event for the Accounting Engine">
+          <h2 className="side-title">Event for the Accounting Engine · {sent.invoiceNo}</h2>
+          <p className="muted">Not part of Tally's screen. This is the entry our app sends to the engine when the invoice posts, in the engine's common form v0.1 (status: {sent.status}). Field names and ids are being mapped to the engine's template; ids not linked yet are marked "not linked".</p>
+          <pre className="engine-entry">{sent.json}</pre>
+          <button className="btn" onClick={() => setSent(null)}>Hide</button>
+        </section>
+      )}
 
+      {LATER && <>
       <h2 className="side-title">Optional and rejected vouchers <span className="muted">(not in the books; alter them, then Accept to send for approval). Posted ones: Day Book → Alter</span></h2>
       <table className="list list--queue">
         <tbody>
@@ -225,6 +292,7 @@ export function SalesVoucher({ user, alterId, onAltered }: { user: UserCode; alt
           {!open.length && <tr><td className="muted empty" colSpan={6}>None</td></tr>}
         </tbody>
       </table>
+      </>}
     </Panel>
   );
 }

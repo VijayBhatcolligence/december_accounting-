@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { get, post, type Group, type Ledger } from '../api';
 import { Done, Field, Panel, Problem, useLoad, useSave } from '../ui';
+import { LATER } from '../scope';
 
 type State = { gst_code: string; display_name: string };
 const GST_GROUPS = ['SALES', 'PURCHASE', 'DIRECT_INC', 'INDIRECT_INC', 'DIRECT_EXP', 'INDIRECT_EXP'];
@@ -68,7 +69,7 @@ export function LedgerScreen() {
               bank: bank ? { accountHolderName: t(f.holder), accountNo: t(f.accountNo), ifsc: t(f.ifsc), swiftCode: t(f.swift), bankName: t(f.bankName), branch: t(f.branch) } : undefined,
               openingBalance: f.openingBalance ? Number(f.openingBalance) : undefined,
             }),
-      (r) => (party ? (r.stage === 'posted' ? `Ledger "${r.name}" created under Sundry Debtors.` : `"${r.name}" submitted. The Accounts Manager approves it in Approvals (A).`) : `Ledger "${r.name}" created.`),
+      (r) => (party ? (r.stage === 'posted' ? `Ledger "${r.name}" created under Sundry Debtors.` : `"${r.name}" submitted. The Accounts Manager approves it in Approvals (W).`) : `Ledger "${r.name}" created.`),
     ).then((r) => {
       if (r) {
         setF({ ...blank, groupCode: f.groupCode, stateGstCode: filled ? (company.data?.stateGstCode ?? '') : '', countryCode: filled ? 'IN' : '' });
@@ -89,7 +90,7 @@ export function LedgerScreen() {
         <div>
           <Field label="Name"><input autoFocus value={f.name} onChange={(e) => onName(e.target.value)} /></Field>
           <Field label="(alias)"><input value={f.alias} onChange={set('alias')} /></Field>
-          <Field label="Under" note={g ? `Our chart: ${g.core_head_name}` : undefined}>
+          <Field label="Under">
             <select value={f.groupCode} onChange={(e) => onGroup(e.target.value)}>
               {groups.data?.map((x) => <option key={x.group_code} value={x.group_code}>{x.parent_group_code ? '  ' : ''}{x.display_name}</option>)}
             </select>
@@ -103,7 +104,8 @@ export function LedgerScreen() {
             </>
           )}
 
-          {bank && (
+          {/* Bank ledgers are not in Event 001; their details' owner (banking) is open (decision/event-001) */}
+          {bank && LATER && (
             <>
               <h2 className="side-title">Bank Account Details</h2>
               <Field label="A/c Holder's Name"><input value={f.holder} onChange={set('holder')} /></Field>
@@ -162,7 +164,7 @@ export function LedgerScreen() {
           <h2 className="side-title">Mailing Details</h2>
           <Field label="Mailing Name"><input value={f.mailingName} onChange={(e) => { setMailingTouched(true); set('mailingName')(e); }} /></Field>
           <Field label="Address"><input value={f.address1} onChange={set('address1')} /></Field>
-          <Field label="Address line 2"><input value={f.address2} onChange={set('address2')} /></Field>
+          <Field label={'\u00a0'}><input aria-label="Address, second line" value={f.address2} onChange={set('address2')} /></Field>
           {showState && (
             <>
               <Field label="State"><select value={f.stateGstCode} onChange={set('stateGstCode')}><option value="">&nbsp;</option>{states.data?.map((x) => <option key={x.gst_code} value={x.gst_code}>{x.display_name}</option>)}</select></Field>
@@ -185,17 +187,12 @@ export function LedgerScreen() {
             <Field label="GSTIN/UIN"><input value={f.gstin} onChange={(e) => setF({ ...f, gstin: e.target.value.toUpperCase() })} maxLength={15} /></Field>
           )}
           {showRegistration && <Field label="Set/Alter additional GST details"><select defaultValue="no"><option value="no">No</option></select></Field>}
-          <Field label="Opening Balance" note="on the books-beginning date"><input value={f.openingBalance} onChange={set('openingBalance')} inputMode="decimal" /></Field>
+          {/* An opening entry is the engine's; Event 001 has none: next part (decision/event-001 S4–S6) */}
+          {LATER
+            ? <Field label="Opening Balance" note="on the books-beginning date"><input value={f.openingBalance} onChange={set('openingBalance')} inputMode="decimal" /></Field>
+            : <Field label="Opening Balance" note="next part"><input value="" readOnly /></Field>}
           <Problem error={s.error} />
           {s.ok && <Done>{s.ok}</Done>}
-          <h2 className="side-title">List of Ledgers</h2>
-          <table className="list">
-            <tbody>
-              {ledgers.data?.map((l) => (
-                <tr key={`${l.code}-${l.debtor_account_id ?? ''}`}><td>{l.name}</td><td className="muted">{l.group_name}</td></tr>
-              ))}
-            </tbody>
-          </table>
         </div>
       </div>
     </Panel>

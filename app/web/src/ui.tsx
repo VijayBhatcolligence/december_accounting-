@@ -63,15 +63,16 @@ export function useLoad<T>(fn: () => Promise<T>, deps: unknown[] = []) {
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState<unknown>(null);
   const [n, setN] = useState(0);
+  const [loaded, setLoaded] = useState(false); // false until the first answer: tells "nothing yet" from "nothing"
   useEffect(() => {
     let live = true;
-    fn().then((d) => live && (setData(d), setError(null))).catch((e) => live && setError(e));
+    fn().then((d) => live && (setData(d), setError(null), setLoaded(true))).catch((e) => live && setError(e));
     return () => {
       live = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [...deps, n]);
-  return { data, error, reload: () => setN((x) => x + 1) };
+  return { data, error, loaded, reload: () => setN((x) => x + 1) };
 }
 
 /** Run a save: busy while it runs, the server's refusal shown as it came. */

@@ -2,12 +2,13 @@
 
 | Date | Who | Input | Effect |
 |---|---|---|---|
+| 07-Dec-2026 | Vijay | "Pull from P&C and keep our doc updated." | Refreshed to `main` @ `9f9e1a6` (03-Dec): PR #57 merged as a draft; schema unchanged. §2, §7, §8, §9 updated |
 | 02-Dec-2026 | Vijay | "It's not a daily thing: a proper doc of what we have on P&C." | **This document** |
 | 02-Dec-2026 | Vijay | "Check again: he said he'll update a draft; it will help us." | §7 the draft PR #57 |
 | 02-Dec-2026 | Vijay | "Take the updated schema and put it in `december_start/docs`; mention the repo link." | The copy in this folder ([README.md](README.md)) |
 | 30-Oct / 2-Nov-2026 | Vijay | First reading of P&C at `8760abc`; rev 11 "one database, hand P&C the party, get `party_id` or an error" | Kept in [reference/parties_contacts/01_parties_contacts_schema.md](../../reference/parties_contacts/01_parties_contacts_schema.md) (Task 1 / Task 2 view). This document replaces it for `december_start` |
 
-**Source:** https://forge.aikyat.com/aikyat/aikyat-parties-contacts · `main` @ `60a7a50` (02-Dec-2026) + draft PR #57 + unmerged branch `codex/pnc-gst-onboarding-review`. **Their files win** over this reading. We follow P&C and never change it.
+**Source:** https://forge.aikyat.com/aikyat/aikyat-parties-contacts · `main` @ `9f9e1a6` (03-Dec-2026; read 07-Dec), which holds the draft PR #57, + unmerged branch `codex/pnc-gst-onboarding-review`. **Their files win** over this reading. We follow P&C and never change it.
 
 ---
 
@@ -17,7 +18,7 @@
 - **P&C owns no money:** no ledger, no terms, no credit limit, no bank, no MSME, no TDS. "Standing does not create the customer account, supplier account, … ledger … that another product owns" (DDL 003).
 - **The engine keeps only the ids** (`party_id`, `operated_party_id`) plus its own money facts.
 - **Built today:** 32 tables, 236 columns, schema `pc`. **The service** has one business read (people) and a daily sync. **There is no write API for parties yet.**
-- **Coming:** customers and vendors (`POST /parties`, proposal P2), our company (P1), GST registrations of our company (unmerged branch), and branches as parties (draft PR #57).
+- **Coming:** customers and vendors (`POST /parties`, proposal P2), our company (P1), GST registrations of our company (unmerged branch), and branches as parties (a draft, PR #57, on `main` but not in the model).
 
 ```text
   Control Plane, Identity       ┌────────────────────────────────────────┐      Accounting engine, Tally maker,
@@ -29,7 +30,7 @@
 
 ---
 
-## 2. What is built, proposed, or drafted (02-Dec-2026)
+## 2. What is built, proposed, or drafted (checked 07-Dec-2026)
 
 | Item | State | Where | What it gives us |
 |---|---|---|---|
@@ -39,8 +40,8 @@
 | Our company as an operated party (P1) | **Proposal** | `docs/proposals/m2-tally/p01-operated-company.html` | Tally's "Company" |
 | Customers and vendors, `POST /parties` (P2) | **Proposal** | `docs/proposals/m2-tally/p02-customers-vendors.html` | Tally's party ledgers under Sundry Debtors / Creditors |
 | `GET …/operated-parties` + `POST …/parties/{id}/gst-registrations` | **Unmerged branch** (piyushkumar, 05-Nov-2026), with migration `011_gst_onboarding_api_grants` | branch `codex/pnc-gst-onboarding-review` | Our company's PAN / GSTINs and locations; recording one approved GST registration (Tally F11 GST details) |
-| Branches are parties | **Draft** (PR #57, 02-Dec-2026) | `docs/proposals/2026-11-25-branches-are-parties.md` | Our branches and customers' outlets as parties (§7) |
-| The 28 commits since 26-Oct | Deployment and CI only | `deployments/`, `.gitea/`, `tools/` | Nothing for us |
+| Branches are parties | **Draft**, merged to `main` 03-Dec-2026 (PR #57) under "Changes under discussion". Not in the model, nothing built | `docs/proposals/2026-11-25-branches-are-parties.md` | Our branches and customers' outlets as parties (§7) |
+| The commits since 26-Oct (except PR #57, #59) | Deployment and CI only. PR #59 only adds migration 010 to the db README's file table | `deployments/`, `.gitea/`, `tools/` | Nothing for us |
 
 ---
 
@@ -116,7 +117,7 @@ From the build path, [02_events/completeness_map.html](../../02_events/completen
 
 ## 7. The draft: "Branches are parties" (PR #57)
 
-**Status:** draft by Shivaprasad Devadiga, 02-Dec-2026, from the review of 25-Nov-2026. **Not in the model, nothing built.** P&C's rule: build against the approved model until `logical-model.md` is updated; then new migrations follow. File: [docs/proposals/2026-11-25-branches-are-parties.md](docs/proposals/2026-11-25-branches-are-parties.md) · https://forge.aikyat.com/aikyat/aikyat-parties-contacts/pulls/57
+**Status:** draft by Shivaprasad Devadiga, from the review of 25-Nov-2026. Opened 02-Dec, **merged to `main` 03-Dec-2026 as a draft**: their `model/README.md` lists it under "Changes under discussion". **Still not in the model, nothing built.** P&C's rule: build against the approved model until `logical-model.md` is updated; then new migrations follow. File: [docs/proposals/2026-11-25-branches-are-parties.md](docs/proposals/2026-11-25-branches-are-parties.md) · https://forge.aikyat.com/aikyat/aikyat-parties-contacts/pulls/57
 
 | # | Rule |
 |---|---|
@@ -144,9 +145,9 @@ From the build path, [02_events/completeness_map.html](../../02_events/completen
 
 ## 8. What we need from P&C
 
-Carried from the 2-Nov reading (ids A1–A9 there); status checked on `main` @ `60a7a50`.
+Carried from the 2-Nov reading (ids A1–A9 there); status checked on `main` @ `9f9e1a6` (07-Dec-2026).
 
-| # | Ask | For | Status on 02-Dec-2026 |
+| # | Ask | For | Status on 07-Dec-2026 |
 |---|---|---|---|
 | A1 | The hand-over: give P&C a party, get `party_id` or an error | Step 3 onward | Still proposal P2 (`POST /parties`) |
 | A2 | Read rights on `pc` for the engine | Every read in §5 | Migration 010 grants only their API role (011 on the unmerged branch adds the GST API's grants) |
@@ -155,7 +156,7 @@ Carried from the 2-Nov reading (ids A1–A9 there); status checked on `main` @ `
 | A6 | Our company as an operated party | Step 1 | P1 proposal; the unmerged branch reads operated parties |
 | A7 | Add a standing to an existing party (customer becomes vendor) | Steps 3, 8 | Not built |
 | A9 | A check that writes nothing (validate before approval) | Party creation | Not built |
-| **New** | Answer on rule 8 of PR #57: account per company or per branch (D-9) | Steps 8, 10, 18 | Raise in their review |
+| **New** | Answer on rule 8 of PR #57: account per company or per branch (D-9) | Steps 8, 10, 18 | Open. The draft is merged, so raise it before `logical-model.md` is updated |
 
 ---
 
@@ -167,4 +168,4 @@ Carried from the 2-Nov reading (ids A1–A9 there); status checked on `main` @ `
 | 2 | The chart needs a company key | [GAP-004](../../06_gaps/GAP-004_one-company-per-database.md) |
 | 3 | Their papers say "API"; our 2-Nov rule says "same database, hand-over". Today the only P&C writes are API routes (unmerged branch) | To confirm with P&C |
 | 4 | The Tally concept map rows that depend on P1 / P2 | [concept_map.md](../../03_tally/mapping/concept_map.md) |
-| 5 | Refresh this copy when P1, P2, the GST branch or PR #57 merges | [README.md](README.md) "How to refresh" |
+| 5 | Refresh this copy when P1, P2 or the GST branch merges, or `logical-model.md` takes in PR #57 | [README.md](README.md) "How to refresh" |

@@ -2,7 +2,7 @@
 // (03_tally/fields/01_masters_field_map.md §1–3; frames t_0057, t_0083, t_0124). Where each field is stored is the
 // server's business; the screen only sends what was typed or picked.
 import { useState } from 'react';
-import { type Company, get, post } from '../api';
+import { type Company, currentCompanyDb, get, post, setCompanyDb } from '../api';
 import { Done, Field, Panel, Problem, useLoad, useSave } from '../ui';
 
 type State = { gst_code: string; display_name: string };
@@ -18,14 +18,25 @@ export function CompanyScreen({ onDone }: { onDone: () => void }) {
   const s = useSave();
   const states = useLoad(() => get<State[]>('/api/states'));
   const [f, setF] = useState({
-    name: '', mailingName: '', address1: '', address2: '', stateGstCode: '29', countryCode: 'IN', pin: '', telephone: '', mobile: '', fax: '', email: '', website: '',
+    name: '', mailingName: '', address1: '', address2: '', stateGstCode: '', countryCode: 'IN', pin: '', telephone: '', mobile: '', fax: '', email: '', website: '',
     baseCurrencySymbol: '₹', baseCurrencyCode: 'INR', financialYearFrom: '2026-04-01', booksFrom: '2026-04-01',
   });
   const [mailingTouched, setMailingTouched] = useState(false);
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value });
+  // Alt+K > Create: every company gets its own books (its own database on the server, as Tally's own data folder).
+  // If the company is refused, the company that was open stays open.
   const accept = () =>
     s.save(
-      () => post('/api/company', { ...f, mailingName: f.mailingName || f.name, addressLines: [f.address1, f.address2] }),
+      async () => {
+        const before = currentCompanyDb();
+        setCompanyDb((await post<{ database: string }>('/api/companies/new')).database);
+        try {
+          return await post('/api/company', { ...f, mailingName: f.mailingName || f.name, addressLines: [f.address1, f.address2] });
+        } catch (e) {
+          setCompanyDb(before);
+          throw e;
+        }
+      },
       () => 'Company created successfully. Enable the features as per your business needs (F11).',
     ).then((r) => r && setTimeout(onDone, 1200));
   return (
@@ -37,20 +48,23 @@ export function CompanyScreen({ onDone }: { onDone: () => void }) {
           </Field>
           <Field label="Mailing Name"><input value={f.mailingName} onChange={(e) => { setMailingTouched(true); set('mailingName')(e); }} /></Field>
           <Field label="Address"><input value={f.address1} onChange={set('address1')} /></Field>
-          <Field label="Address line 2"><input value={f.address2} onChange={set('address2')} /></Field>
+          <Field label={'\u00a0'}><input aria-label="Address, second line" value={f.address2} onChange={set('address2')} /></Field>
           <Field label="State">
             <select value={f.stateGstCode} onChange={set('stateGstCode')}>
+              <option value="">Not Applicable</option>
               {states.data?.map((x) => <option key={x.gst_code} value={x.gst_code}>{x.display_name}</option>)}
             </select>
           </Field>
           <Field label="Country"><select value={f.countryCode} onChange={set('countryCode')}><option value="IN">India</option></select></Field>
           <Field label="Pincode"><input value={f.pin} onChange={set('pin')} maxLength={6} inputMode="numeric" /></Field>
-          <Field label="Telephone"><input value={f.telephone} onChange={set('telephone')} /></Field>
-          <Field label="Mobile"><input value={f.mobile} onChange={set('mobile')} placeholder="+91" /></Field>
-          <Field label="Fax" note="No fax route in P&C yet: leave empty"><input value={f.fax} onChange={set('fax')} /></Field>
-          <Field label="E-mail"><input value={f.email} onChange={set('email')} /></Field>
-          <Field label="Website"><input value={f.website} onChange={set('website')} /></Field>
-          <Field label="Base Currency symbol"><input value={f.baseCurrencySymbol} onChange={set('baseCurrencySymbol')} /></Field>
+          {/* Telephone … Website: on Tally's screen (setup_01), empty in Event 001. Their owner is P&C (contact_point),
+              which is not in the engine's P&C slice yet, and P&C has no fax route: shown empty and locked, as the
+              contract says (deliverables/decision/event-001, S1 "next part"). */}
+          {['Telephone', 'Mobile', 'Fax', 'E-mail', 'Website'].map((l) => (
+            <Field key={l} label={l} note={l === 'Telephone' ? 'next part' : undefined}><input value={l === 'Mobile' ? '+91' : ''} readOnly /></Field>
+          ))}
+          {/* The book's currency (engine): Event 001 uses Tally's default, ₹ / INR */}
+          <Field label="Base Currency symbol"><input value={f.baseCurrencySymbol} readOnly /></Field>
           <Field label="Formal name"><input value={f.baseCurrencyCode} readOnly /></Field>
         </div>
         <div>
@@ -66,35 +80,49 @@ export function CompanyScreen({ onDone }: { onDone: () => void }) {
 
 type Feature = { code: string; section: string; label: string; supported: boolean; enabled: boolean | null };
 
-/** F11 Company Features: every Yes / No of Tally's screen. A feature not built yet can only be No. */
+// TallyPrime's F11 for a new Indian company opens with "Show more features: No" and these 7 rows, with these values
+// (03_tally/ui_check/2026-12-04/ui_04; event-001 setup_02). The other 21 rows ("Show more features: Yes", frame t_0100)
+// do nothing in this app yet, so they are not shown: they keep Tally's default (Browser Access Yes, the rest No) and
+// are listed in 06_gaps/ui_next_part.md.
+const SHOWN: { code: string; tally: boolean }[] = [
+  { code: 'maintain_accounts', tally: true }, { code: 'bill_wise_entry', tally: true },
+  { code: 'maintain_inventory', tally: true }, { code: 'integrate_accounts_inventory', tally: true },
+  { code: 'gst', tally: true }, { code: 'company_gst_rate', tally: false }, { code: 'tds', tally: false },
+];
+const HIDDEN_DEFAULT_YES = ['browser_access'];
+
+/** F11 Company Features, as TallyPrime shows it (Show more features: No). */
 export function FeaturesScreen({ onDone }: { onDone: () => void }) {
   const s = useSave();
   const list = useLoad(() => get<Feature[]>('/api/company/features'));
   const [v, setV] = useState<Record<string, boolean>>({});
-  const value = (x: Feature) => v[x.code] ?? x.enabled ?? ['maintain_accounts', 'bill_wise_entry', 'maintain_inventory', 'integrate_accounts_inventory'].includes(x.code);
-  const sections = [...new Set(list.data?.map((x) => x.section) ?? [])];
+  const tallyDefault = (code: string) => SHOWN.find((x) => x.code === code)?.tally ?? HIDDEN_DEFAULT_YES.includes(code);
+  const value = (x: Feature) => (x.supported ? v[x.code] ?? x.enabled ?? tallyDefault(x.code) : false);
+  const shown = SHOWN.map((r) => list.data?.find((x) => x.code === r.code)).filter((x): x is Feature => !!x);
   const accept = () =>
     s.save(
       () => post('/api/company/features', { features: Object.fromEntries((list.data ?? []).map((x) => [x.code, value(x)])) }),
       () => 'Company features saved.',
     ).then((r) => r && setTimeout(onDone, 1000));
+  const row = (x: Feature, indent = false) => (
+    <Field key={x.code} label={indent ? `\u00a0\u00a0${x.label}` : x.label} note={x.supported ? undefined : 'next part: No for now'}>
+      {x.supported ? yesNo(value(x), (b) => setV({ ...v, [x.code]: b }), x.label) : <input value="No" readOnly aria-label={x.label} />}
+    </Field>
+  );
   return (
-    <Panel title="Company Features" sub="F11 · Show all features" busy={s.busy} onSave={accept}>
+    <Panel title="Company Features" sub="F11 · Alt+K > Features" busy={s.busy} onSave={accept}>
+      <Field label="Show more features" note="next part: the other 21 rows (06_gaps/ui_next_part.md)"><input value="No" readOnly aria-label="Show more features" /></Field>
       <div className="split">
-        {[sections.filter((x) => ['Accounting', 'Inventory'].includes(x)), sections.filter((x) => !['Accounting', 'Inventory'].includes(x))].map((col, i) => (
-          <div key={i}>
-            {col.map((sec) => (
-              <div key={sec}>
-                <h2 className="side-title">{sec}</h2>
-                {list.data?.filter((x) => x.section === sec).map((x) => (
-                  <Field key={x.code} label={x.label} note={x.supported ? undefined : 'not built yet: No'}>
-                    {yesNo(value(x), (b) => setV({ ...v, [x.code]: b }))}
-                  </Field>
-                ))}
-              </div>
-            ))}
-          </div>
-        ))}
+        <div>
+          <h2 className="side-title">Accounting</h2>
+          {shown.filter((x) => x.section === 'Accounting').map((x) => row(x, x.code !== 'maintain_accounts'))}
+          <h2 className="side-title">Inventory</h2>
+          {shown.filter((x) => x.section === 'Inventory').map((x) => row(x, x.code !== 'maintain_inventory'))}
+        </div>
+        <div>
+          <h2 className="side-title">Taxation</h2>
+          {shown.filter((x) => x.section === 'Taxation').map((x) => row(x, x.code === 'company_gst_rate'))}
+        </div>
       </div>
       <Problem error={s.error} />
       {s.ok && <Done>{s.ok}</Done>}
@@ -120,7 +148,7 @@ export function GstScreen({ onDone }: { onDone: () => void }) {
       () => 'GST registration saved. The GSTIN is now the branch every voucher is kept under.',
     ).then((r) => r && setTimeout(onDone, 1200));
   return (
-    <Panel title="GST Details" sub="GST Registration · F11 > Enable GST" busy={s.busy} onSave={accept}>
+    <Panel title="GST Registration" sub="Create > Statutory Masters" busy={s.busy} onSave={accept}>
       <Field label="Registration status"><input value="Active" readOnly /></Field>
       <div className="split">
         <div>
@@ -151,7 +179,6 @@ export function GstScreen({ onDone }: { onDone: () => void }) {
           )}
         </div>
       </div>
-      <Field label="Create another GST Registration for the Company"><input value="No" readOnly /></Field>
       <Problem error={s.error} />
       {s.ok && <Done>{s.ok}</Done>}
     </Panel>
