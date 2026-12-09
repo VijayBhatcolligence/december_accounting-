@@ -205,3 +205,36 @@ export async function getCustomer(c: Tx, debtorAccountId: string) {
     usable: !r.closed_at && !r.sales_blocked && !r.posting_blocked,
   };
 }
+
+/** Correct a customer's GSTIN and PAN (Tally: Alter > Ledger, the two fields only). A correction of a wrong value, so the
+ *  P&C identifiers change in place; vouchers already saved keep the Party Details they copied (Tally does the same).
+ *  First use, 7-Dec-2026: Ganesh Engineering to P&C's shared sample values (Shivaprasad, Cliq 7-Dec). */
+export async function correctCustomerTaxIds(c: Tx, debtorAccountId: string, input: { gstin: string; pan: string }) {
+  await requireCompany(c);
+  const gstin = input.gstin.trim().toUpperCase();
+  const pan = input.pan.trim().toUpperCase();
+  const problem = gstinProblem(gstin);
+  if (problem === 'format') throw new AppError('GSTIN_NOT_VALID', 'GSTIN must look like 29AAECG0000G1Z8', 400, 'gstin');
+  if (problem === 'check_digit') throw new AppError('GSTIN_CHECK_DIGIT', `The last character of ${gstin} is not its check digit (should be ${gstinCheckChar(gstin.slice(0, 14))})`, 400, 'gstin');
+  if (!PAN_RE.test(pan)) throw new AppError('PAN_NOT_VALID', 'PAN must look like AAECG0000G', 400, 'pan');
+  if (panOfGstin(gstin) !== pan) throw new AppError('GSTIN_PAN_MISMATCH', `The GSTIN's PAN part (${panOfGstin(gstin)}) is not the PAN (${pan})`, 400, 'gstin');
+  const cur = (await c.query(
+    `SELECT d.party_id, i.party_identifier_id AS gst_id, i.value AS gstin
+       FROM fin.debtor_account d
+       LEFT JOIN fin.debtor_tax_registration r ON r.debtor_account_id = d.debtor_account_id AND r.is_default AND r.until IS NULL
+       LEFT JOIN pc.party_identifier i ON i.party_identifier_id = r.party_identifier_id
+      WHERE d.workspace_id = $1 AND d.debtor_account_id = $2`,
+    [WS, debtorAccountId],
+  )).rows[0];
+  if (!cur) throw notFound('Customer');
+  if (!cur.gst_id) throw new AppError('NO_GSTIN', 'This customer has no GSTIN to correct', 409);
+  if (stateOfGstin(gstin) !== String(cur.gstin).slice(0, 2)) throw new AppError('GSTIN_STATE_MISMATCH', `The new GSTIN is from state ${stateOfGstin(gstin)}, the customer's is ${String(cur.gstin).slice(0, 2)}`, 400, 'gstin');
+  await c.query(`UPDATE pc.party_identifier SET value = $2, updated_at = now() WHERE party_identifier_id = $1`, [cur.gst_id, gstin]);
+  const p = await c.query(
+    `UPDATE pc.party_identifier SET value = $3, updated_at = now() WHERE workspace_id = $1 AND party_id = $2 AND scheme_code = 'IN_PAN' AND until IS NULL`,
+    [WS, cur.party_id, pan],
+  );
+  if (!p.rowCount)
+    await insert(c, 'pc.party_identifier', { party_identifier_id: randomUUID(), workspace_id: WS, party_id: cur.party_id, scheme_code: 'IN_PAN', jurisdiction_scope_code: 'IN', value: pan, standing_code: null });
+  return { debtorAccountId, gstin, pan, was: cur.gstin };
+}

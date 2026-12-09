@@ -8,11 +8,11 @@ import { migrate } from '../src/db/migrate';
 import { closeDb } from '../src/db/pool';
 
 let app: FastifyInstance;
-const call = async (method: 'GET' | 'POST', url: string, body?: unknown, user = 'ae') => {
+const call = async (method: 'GET' | 'POST' | 'PUT', url: string, body?: unknown, user = 'ae') => {
   const r = await app.inject({ method, url, payload: body as object, headers: { 'x-user': user } });
   return { status: r.statusCode, body: r.json() };
 };
-const ok = async (method: 'GET' | 'POST', url: string, body?: unknown, user = 'ae') => {
+const ok = async (method: 'GET' | 'POST' | 'PUT', url: string, body?: unknown, user = 'ae') => {
   const r = await call(method, url, body, user);
   if (r.status >= 300) throw new Error(`${method} ${url} → ${r.status} ${JSON.stringify(r.body)}`);
   return r.body;
@@ -46,6 +46,12 @@ describe('S1: specimen A1 in our Tally maker', () => {
     expect((await call('POST', '/api/company/gst', { ...gst, gstin: '29AAACA1234A1Z5' })).body.code).toBe('GSTIN_CHECK_DIGIT');
     expect((await call('POST', '/api/company/gst', { ...gst, gstin: '27AAACA1234A1ZK' })).body.code).toBe('GSTIN_STATE_MISMATCH');
     await ok('POST', '/api/company/gst', { ...gst, gstin: '29AAACA1234A1ZG' });
+    // GST Registration Alteration (Tally opens the existing one, setup_03): details change, the GSTIN does not (next part)
+    expect((await call('POST', '/api/company/gst', { ...gst, gstin: '29AAACA1234A1ZG' })).body.code).toBe('GST_ALREADY_SET');
+    const altered = await ok('PUT', '/api/company/gst', { ...gst, gstin: '29AAACA1234A1ZG', gstr1Periodicity: 'quarterly', ewayBillApplicable: true, ewayBillFrom: '2026-04-01', ewayBillIntrastate: true });
+    expect(altered).toMatchObject({ gstin: '29AAACA1234A1ZG', gstr1_periodicity: 'quarterly', eway_bill_applicable: true, eway_bill_intrastate: true });
+    expect((await call('PUT', '/api/company/gst', { ...gst, gstin: '29AABCS4821K1Z5' })).body.code).toBe('GSTIN_CHANGE_NOT_BUILT');
+    expect((await ok('GET', '/api/company/gst')).gstr1_periodicity).toBe('quarterly');
     salesLedger = (await ok('POST', '/api/ledgers', { name: 'Sales – Domestic Goods', groupCode: 'SALES', gstApplicable: true, typeOfSupply: 'goods' })).code;
     await ok('POST', '/api/ledgers', { name: 'Output CGST', groupCode: 'DUTIES_TAXES', typeOfDuty: 'gst', taxType: 'central' });
     await ok('POST', '/api/ledgers', { name: 'Output SGST', groupCode: 'DUTIES_TAXES', typeOfDuty: 'gst', taxType: 'state' });

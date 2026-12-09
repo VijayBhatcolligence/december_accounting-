@@ -212,7 +212,7 @@ we run it locally as you asked, post Event 001 and read it back.
 | A3 | The customer: Trade Receivables plus the party tag, no account per customer (as agreed on 3-Dec)? | S6 Under | Yes; bill-by-bill = open items |
 | A4 | Do you refuse a repeated `invoice_no` in a book? | S10 No. | Yes, as the last check, even when a number is typed (Tally's manual methods) |
 | A5 | Lines or facts only? Your request of 3-Dec says facts; the form v0.1 and the 3-Dec meeting say the app sends rule-made lines | S10 Sales ledger, tax lines | Your choice. With facts only, add a `revenue_account` fact: Tally lets the user pick the sales ledger on every invoice |
-| A6 | Do you take the buyer's GSTIN as a fact? GSTR-1 needs it per invoice; it is not in the form v0.1. The GSTIN itself comes from P&C | S10 Party Details | Yes, `buyer_gstin`, for the GSTIN only |
+| A6 | Do you take the buyer's GSTIN as a fact (29AAECG0000G1Z8, P&C's sample)? GSTR-1 needs it per invoice; it is not in the form v0.1. The GSTIN itself comes from P&C | S10 Party Details | Yes, `buyer_gstin`, for the GSTIN only |
 | A7 | `approved_by`: null, since Tally has no approval step? Your question 1 suggested one | S10 (not on Tally's screen) | Null. Our app has an optional maker-checker mode if you want one |
 | A8 | Do you keep an account's tax attributes (GST applicability, HSN, rate, type of supply)? In Tally they sit on the ledger | S4 | Yes, as attributes of the account. Our app works the tax out from them and sends the amounts; you check the totals |
 | A9 | Do you keep the book's number series (Tally's voucher numbering), or does each app keep its own? | S9, S10 No. | You keep it per book and GSTIN (the core already has `fin.document_sequence`). Each app only shows and uses the next number |

@@ -31,3 +31,17 @@ export const WORKSPACE = env('WORKSPACE', 'tally-maker');
 export const APPROVALS = env('APPROVALS', 'off') === 'on';
 // The company's time zone: which calendar day "today" is for dated settings and defaults.
 export const BOOKS_TIMEZONE = env('BOOKS_TIMEZONE', 'Asia/Kolkata');
+
+// ENGINE_URL        Aryan's accounting engine (with its Parties and Contacts routes), e.g. http://localhost:8000.
+//                   Empty (default): the app keeps its own books only, as before. Set: approved sales invoices are also
+//                   sent to the engine's one write door, and the engine screens read from it.
+// ENGINE_WORKSPACE  the engine's workspace (header x-workspace-id); the engine's sample data lives in 'sales-uat'.
+// ENGINE_STANDIN    'on': our server also starts the TEST DOUBLE of the engine (test/fake_engine.ts) on 127.0.0.1:8765 and
+//                   uses it, to show the screens on the engine before the real one runs. Never the real engine.
+export const ENGINE_STANDIN = env('ENGINE_STANDIN', 'off') === 'on';
+export const ENGINE_STANDIN_PORT = 8765;
+export const ENGINE_URL = env('ENGINE_URL', ENGINE_STANDIN ? `http://127.0.0.1:${ENGINE_STANDIN_PORT}` : '').replace(/\/+$/, '');
+export const ENGINE_WORKSPACE = env('ENGINE_WORKSPACE', 'sales-uat');
+// Approve with issue_goods (goods out: Cost of Goods Sold / Inventory posted at cost). Off until Aryan's questionnaire is
+// answered: Tally's sales voucher posts Party / Sales / GST only (its stock value moves in the Stock Summary, not the books).
+export const ENGINE_ISSUE_GOODS = env('ENGINE_ISSUE_GOODS', 'off') === 'on';

@@ -52,21 +52,23 @@ export function MenuList({ title, sub, groups, go }: { title: string; sub?: stri
 
 /** Gateway > Create: Tally's "List of Masters" (ui_02), the built masters only, in Tally's groups and order. */
 export function CreateMenu({ go, company }: { go: Go; company: Company | null }) {
-  const gstWhy = !company?.gstEnabled ? 'F11: Enable GST = Yes first' : company.branch ? 'already created' : undefined;
+  // Once created, Tally opens the same screen as GST Registration Alteration (setup_03)
+  const gstWhy = !company?.gstEnabled ? 'F11: Enable GST = Yes first' : company.branch ? 'opens for alteration' : undefined;
   return (
     <MenuList title="Master Creation" sub="List of Masters" go={go} groups={[
       { heading: 'Accounting Masters', items: [{ label: 'Ledger', screen: 'ledger' }] },
       { heading: 'Inventory Masters', items: [{ label: 'Stock Item', screen: 'item' }, { label: 'Unit', screen: 'unit' }] },
-      { heading: 'Statutory Masters', items: [{ label: 'GST Registration', screen: 'gst', ready: !gstWhy, why: gstWhy }] },
+      { heading: 'Statutory Masters', items: [{ label: 'GST Registration', screen: 'gst', ready: !!company?.gstEnabled, why: gstWhy }] },
     ]} />
   );
 }
 
 /** Gateway > Alter: the masters this app can alter today. */
-export function AlterMenu({ go }: { go: Go }) {
+export function AlterMenu({ go, company }: { go: Go; company?: Company | null }) {
   return (
     <MenuList title="Master Alteration" sub="List of Masters" go={go} groups={[
-      { heading: 'Accounting Masters', items: [{ label: 'Voucher Type', screen: 'vouchertype', why: 'Sales' }] },
+      { heading: 'Accounting Masters', items: [{ label: 'Voucher Type: Sales', screen: 'vouchertype', why: 'numbering: prefix, starting number' }] },
+      { heading: 'Statutory Masters', items: [{ label: 'GST Registration', screen: 'gst', ready: !!company?.branch, why: company?.branch ? `${company.branch.gstin}` : 'not created yet' }] },
     ]} />
   );
 }
@@ -110,6 +112,8 @@ export function MoreReportsMenu({ go }: { go: Go }) {
   return (
     <MenuList title="Display More Reports" go={go} groups={[
       { heading: 'Accounts', items: [{ label: 'Trial Balance', screen: 'tb' }, { label: 'Day Book', screen: 'daybook' }] },
+      // Not Tally's: the same two reports as Aryan's engine holds them (ENGINE_URL)
+      { heading: 'Accounting Engine', items: [{ label: 'Day Book and Trial Balance (engine)', screen: 'engine' as Screen }] },
       // Event 001's contract asks the engine for the Day Book and the Trial Balance only (scope.ts)
       ...(LATER ? [
         { heading: 'Account Books', items: [{ label: 'Ledger Vouchers', screen: 'lv' as Screen }] },

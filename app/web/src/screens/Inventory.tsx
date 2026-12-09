@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { get, post, type Item } from '../api';
 import { Done, Field, Panel, Problem, useLoad, useSave } from '../ui';
 import { LATER } from '../scope';
+import { compact, SendsPanel } from './sends';
 
 /** Create > Unit: every field of Tally's Unit Creation (frame t_0400). */
 export function UnitScreen() {
@@ -17,6 +18,7 @@ export function UnitScreen() {
       <Field label="Formal name"><input value={f.formalName} onChange={set('formalName')} /></Field>
       <Field label="Unit Quantity Code (UQC)" note="The GST unit, e.g. NOS = NOS-NUMBERS. Empty = Not Applicable (Tally's default)"><input value={f.uqc} placeholder="Not Applicable" onChange={(e) => setF({ ...f, uqc: e.target.value.toUpperCase() })} maxLength={3} /></Field>
       <Field label="Number of decimal places"><input value={f.decimalPlaces} onChange={set('decimalPlaces')} inputMode="numeric" /></Field>
+      <SendsPanel blocks={[{ to: 'ours', title: 'inventory: no owner named yet (decision D3)', json: compact({ unit: { type: 'simple', symbol: f.symbol, formal_name: f.formalName, uqc: f.uqc, decimal_places: f.decimalPlaces } }) }]} />
       <Problem error={s.error} />
       {s.ok && <Done>{s.ok}</Done>}
     </Panel>
@@ -92,6 +94,7 @@ export function ItemScreen() {
         <Field label="Rate"><input value={f.openingRate} onChange={set('openingRate')} inputMode="decimal" readOnly={!LATER} /></Field>
         <Field label="Value"><input value={f.openingValue} onChange={set('openingValue')} inputMode="decimal" readOnly={!LATER} /></Field>
       </div>
+      <SendsPanel blocks={[{ to: 'ours', title: 'inventory and its tax details: no owner named yet (decision D3; ask Taxation, D5)', json: compact({ stock_item: { name: f.name, alias: f.alias, under: 'Primary', unit: f.unit, gst: { applicable: f.gstApplicable, hsn_sac_details: f.hsnSacDetails, hsn_sac: f.hsnSac, description: f.hsnDescription, gst_rate_details: f.gstRateDetails, taxability: f.taxabilityType, gst_rate: f.gstRate, type_of_supply: f.typeOfSupply } } }) }]} />
       <Problem error={s.error} />
       {s.ok && <Done>{s.ok}</Done>}
     </Panel>

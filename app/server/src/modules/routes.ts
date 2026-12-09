@@ -4,13 +4,15 @@ import type { FastifyInstance } from 'fastify';
 import { APPROVALS } from '../config';
 import { asUser, isoDate, parse, run, z } from '../shared/http';
 import { listGroups, listLedgers, createLedger } from './chart/chart.service';
-import { autoApprover, createCompany, enableGst, findCompany, gstDetails, listFeatures, setFeatures, listVoucherTypes, activateVoucherType, getVoucherNumbering, setVoucherNumbering } from './company/company.service';
+import { alterGst, autoApprover, createCompany, enableGst, findCompany, gstDetails, listFeatures, setFeatures, listVoucherTypes, activateVoucherType, getVoucherNumbering, setVoucherNumbering } from './company/company.service';
 import { createItem, createUnit, listItems, listUnits } from './inventory/inventory.service';
-import { approveCustomer, listCustomerRequests, rejectCustomer, submitCustomer } from './parties/parties.service';
+import { approveCustomer, correctCustomerTaxIds, listCustomerRequests, rejectCustomer, submitCustomer } from './parties/parties.service';
 import { dayBook, ledgerBalances, setupStatus, trialBalance, profitAndLoss, chartOfAccounts, stockItemVouchers } from './reports/reports.service';
-import { alterSalesVoucher, approveSalesVoucher, cancelSalesVoucher, getSalesVoucher, listSalesVouchers, previewSalesVoucher, rejectSalesVoucher, saveSalesDraft, submitSalesDraft, submitSalesVoucher } from './sales/sales.service';
-import { listLinks, readSalesEntry, setLink } from './engine/entry';
+import { alterSalesVoucher, approveSalesVoucher, cancelSalesVoucher, getSalesVoucher, lastSalesRate, listSalesVouchers, previewSalesVoucher, rejectSalesVoucher, saveSalesDraft, submitSalesDraft, submitSalesVoucher } from './sales/sales.service';
+import { buildSalesEntry, listLinks, readSalesEntry, setLink } from './engine/entry';
 import { tableRows } from './inspect/inspect.service';
+import { partyDetailsFromPc, engineCustomerLedger, engineDayBook, engineEntryOf, engineStatus, engineTrialBalance, reverseSalesInvoice, billingDocumentBody, sendSalesInvoice } from './engine/adapter';
+import { engine, engineOn } from './engine/client';
 import { listCompanies, newCompanyDatabase } from './company/companies';
 import { nextTallyNumber, partySnapshot } from './vouchers/document_detail';
 import { approveVoucher, getVoucher, ledgerVouchers, listVouchers, pendingBills, recordVoucher, rejectVoucher, submitDebitNote } from './vouchers/vouchers.service';
@@ -18,6 +20,18 @@ import { approveVoucher, getVoucher, ledgerVouchers, listVouchers, pendingBills,
 const gstCode = z.string().regex(/^\d{2}$/, 'a GST state code like 29');
 const lines = z.array(z.string()).max(4).default([]);
 
+
+
+// With ENGINE_URL set, a sales invoice that just got posted here is sent to the engine too, after our commit. The engine's
+// answer rides back on the voucher (engine: {status, code, …}); a refusal never undoes the save here (both books run
+// side by side until the engine holds everything).
+const userWord = (name: string) => name.toLowerCase().replace(/\s+/g, '.'); // the engine's example: accounts.executive
+
+async function withEngine<T extends { id: string; stage: string; documentType: string }>(v: T): Promise<T & { engine?: unknown }> {
+  if (!engineOn() || v.stage !== 'posted' || v.documentType !== 'invoice') return v;
+  try { return { ...v, engine: await run((c) => sendSalesInvoice(c, v.id)) }; }
+  catch (e) { return { ...v, engine: { sent: false, code: (e as { code?: string }).code ?? 'ENGINE_ERROR', reason: (e as Error).message } }; }
+}
 
 export async function registerRoutes(app: FastifyInstance) {
   // Read-only: the rows of one listed table (the A1 demo shows what each step saved).
@@ -38,12 +52,14 @@ export async function registerRoutes(app: FastifyInstance) {
   app.get('/api/company/features', () => run((c) => listFeatures(c)));
   app.post('/api/company/features', (req) => run((c) => setFeatures(c, parse(z.object({ features: z.record(z.boolean()) }), req.body).features)));
   app.get('/api/company/gst', () => run((c) => gstDetails(c)));
-  app.post('/api/company/gst', (req) =>
-    run((c) => enableGst(c, parse(z.object({
-      gstin: z.string().min(1), registrationType: z.enum(['regular', 'composition', 'regular_sez']), assesseeOfOtherTerritory: z.boolean().optional(),
-      gstr1Periodicity: z.enum(['monthly', 'quarterly']), gstUsername: z.string().optional(), modeOfFiling: z.string().optional(),
-      einvoiceApplicable: z.boolean(), ewayBillApplicable: z.boolean(), ewayBillFrom: isoDate.optional(), ewayBillIntrastate: z.boolean().optional(),
-    }), req.body))));
+  const gstBody = z.object({
+    gstin: z.string().min(1), registrationType: z.enum(['regular', 'composition', 'regular_sez']), assesseeOfOtherTerritory: z.boolean().optional(),
+    gstr1Periodicity: z.enum(['monthly', 'quarterly']), gstUsername: z.string().optional(), modeOfFiling: z.string().optional(),
+    einvoiceApplicable: z.boolean(), ewayBillApplicable: z.boolean(), ewayBillFrom: isoDate.optional(), ewayBillIntrastate: z.boolean().optional(),
+  });
+  app.post('/api/company/gst', (req) => run((c) => enableGst(c, parse(gstBody, req.body))));
+  // GST Registration Alteration: Tally opens the existing registration (setup_03)
+  app.put('/api/company/gst', (req) => run((c) => alterGst(c, parse(gstBody, req.body))));
   app.get('/api/states', () => run(async (c) => (await c.query(`SELECT gst_code, display_name, iso_3166_2 FROM fin.gst_state_code WHERE NOT legacy AND iso_3166_2 IS NOT NULL ORDER BY display_name`)).rows));
 
   // ---------------------------------------------------------------- chart (kernel): SET-05 … SET-07
@@ -76,6 +92,9 @@ export async function registerRoutes(app: FastifyInstance) {
       if (APPROVALS) return r;
       return { ...r, ...(await approveCustomer(c, await autoApprover(c), r.requestId)), stage: 'posted' };
     }));
+  // Correct a customer's GSTIN and PAN (Tally: Alter > Ledger, these two fields; full ledger alteration: next part)
+  app.put('/api/customers/:id/tax-ids', (req) =>
+    run((c) => correctCustomerTaxIds(c, (req.params as { id: string }).id, parse(z.object({ gstin: z.string().min(1), pan: z.string().min(1) }), req.body))));
   app.post('/api/customers/requests/:id/approve', (req) => asUser(req, (c, u) => approveCustomer(c, u, (req.params as { id: string }).id)));
   app.post('/api/customers/requests/:id/reject', (req) =>
     asUser(req, (c, u) => rejectCustomer(c, u, (req.params as { id: string }).id, parse(z.object({ reason: z.string() }), req.body).reason)));
@@ -133,33 +152,98 @@ export async function registerRoutes(app: FastifyInstance) {
       await c.query('ROLLBACK TO SAVEPOINT peek_number');
       return { text: n.text };
     }));
+  // Tally offers the rate of earlier sales when an item is picked (Rate stays editable)
+  app.get('/api/sales-vouchers/last-rate', (req) =>
+    run(async (c) => {
+      const q = req.query as { item?: string; debtorAccountId?: string; date?: string };
+      if (!q.item || !q.date || !/^\d{4}-\d{2}-\d{2}$/.test(q.date)) return { rate: null, from: null };
+      const uuid = /^[0-9a-f-]{36}$/i.test(q.debtorAccountId ?? '') ? q.debtorAccountId : null;
+      return lastSalesRate(c, { itemCode: q.item, debtorAccountId: uuid, date: q.date });
+    }));
   app.post('/api/sales-vouchers/preview', (req) =>
     run(async (c) => {
       const p = await previewSalesVoucher(c, parse(voucher, req.body));
       return { calc: p.calc, lines: p.lines, placeOfSupply: p.placeOfSupply, dueDate: p.dueDate, party: p.party.name };
     }));
+  // The entry Accept would send to the engine (common form v0.1), shown live on the screen while typing. Built exactly as
+  // on Accept, inside a savepoint that is then rolled back: nothing is saved, no number is used up.
+  app.post('/api/sales-vouchers/engine-entry-preview', (req) =>
+    asUser(req, async (c, u) => {
+      const input = parse(voucher, req.body);
+      await c.query('SAVEPOINT entry_preview');
+      try {
+        const v = await submitSalesVoucher(c, u, input);
+        const e = await buildSalesEntry(c, v.id);
+        return { ...e, source_key: '<given on Accept: the invoice record\'s id>' };
+      } finally {
+        await c.query('ROLLBACK TO SAVEPOINT entry_preview');
+      }
+    }));
   app.post('/api/sales-vouchers', (req) =>
     asUser(req, async (c, u) => {
       const v = await submitSalesVoucher(c, u, parse(voucher, req.body));
       return APPROVALS ? v : approveSalesVoucher(c, await autoApprover(c), v.id);
-    }));
+    }).then(withEngine));
   // As Tally (03_tally/rules_check/2026-12-04): Optional vouchers (L), Alter of any voucher (posted too), Cancel (X).
   app.post('/api/sales-vouchers/optional', (req) => asUser(req, (c, u) => saveSalesDraft(c, u, parse(voucher, req.body))));
   app.put('/api/sales-vouchers/:id', (req) =>
     asUser(req, async (c, u) => {
       const v = await alterSalesVoucher(c, u, (req.params as { id: string }).id, parse(voucher, req.body));
       return APPROVALS || v.stage !== 'submitted' ? v : approveSalesVoucher(c, await autoApprover(c), v.id);
-    }));
-  app.post('/api/sales-vouchers/:id/cancel', (req) =>
-    asUser(req, async (c, u) => cancelSalesVoucher(c, APPROVALS ? u : await autoApprover(c), (req.params as { id: string }).id, parse(z.object({ reason: z.string() }), req.body).reason)));
+    }).then(withEngine));
+  app.post('/api/sales-vouchers/:id/cancel', async (req) => {
+    const id = (req.params as { id: string }).id;
+    const reason = parse(z.object({ reason: z.string() }), req.body).reason;
+    let people = { madeBy: '', approvedBy: '' };
+    const v = await asUser(req, async (c, u) => {
+      const by = APPROVALS ? u : await autoApprover(c);
+      people = { madeBy: userWord(u.name), approvedBy: APPROVALS ? userWord(by.name) : 'tally_maker.auto' };
+      if (people.madeBy === people.approvedBy) people.madeBy = userWord('accounts executive');
+      return cancelSalesVoucher(c, by, id, reason);
+    });
+    // Tally's Cancel → the engine's reversal of the entry it holds (when the engine is set and has one)
+    if (!engineOn()) return v;
+    try { return { ...v, engine: await run((c) => reverseSalesInvoice(c, id, `Cancelled: ${reason}`, people.madeBy, people.approvedBy)) }; }
+    catch (e) { return { ...v, engine: { code: (e as { code?: string }).code ?? 'ENGINE_ERROR', reason: (e as Error).message } }; }
+  });
   app.post('/api/sales-vouchers/:id/submit', (req) =>
     asUser(req, async (c, u) => {
       const v = await submitSalesDraft(c, u, (req.params as { id: string }).id);
       return APPROVALS ? v : approveSalesVoucher(c, await autoApprover(c), v.id);
-    }));
+    }).then(withEngine));
   // The Accounting Engine's common form v0.1: the entry queued on Approve (or what Approve would send), and our id links.
   app.get('/api/sales-vouchers/:id/engine-entry', (req) => run((c) => readSalesEntry(c, (req.params as { id: string }).id)));
   app.get('/api/engine-links', () => run((c) => listLinks(c)));
+  // ---------------------------------------------------------------- Aryan's engine (ENGINE_URL): the thin adapter
+  // Our screens keep their words; these routes turn them into the engine's and P&C's ids and calls. Nothing is stored.
+  app.get('/api/engine/status', () => (engineOn() ? run((c) => engineStatus(c)) : { configured: false }));
+  app.get('/api/engine/sales-vouchers/:id/body', (req) => run(async (c) => {
+    const b = await billingDocumentBody(c, (req.params as { id: string }).id);
+    return { missing: b.missing, body: b.doc, expectedEntry: b.expected };
+  }));
+  app.post('/api/engine/sales-vouchers/:id/send', (req) => run((c) => sendSalesInvoice(c, (req.params as { id: string }).id)));
+  app.get('/api/engine/sales-vouchers/:id', (req) => run((c) => engineEntryOf(c, (req.params as { id: string }).id)));
+  app.post('/api/engine/sales-vouchers/:id/reverse', (req) => run((c) => {
+    const b = parse(z.object({ reason: z.string().min(1), madeBy: z.string().min(1), approvedBy: z.string().min(1) }), req.body);
+    return reverseSalesInvoice(c, (req.params as { id: string }).id, b.reason, b.madeBy, b.approvedBy);
+  }));
+  app.get('/api/engine/day-book', (req) => run((c) => {
+    const q = parse(z.object({ from: isoDate, to: isoDate }), req.query);
+    return engineDayBook(c, q.from, q.to);
+  }));
+  app.get('/api/engine/trial-balance', (req) => run((c) => engineTrialBalance(c, parse(z.object({ asOf: isoDate }), req.query).asOf)));
+  // S10 Party Details from P&C (R1, as on the voucher date). Registration type is not in P&C (P3): our copy, marked as ours.
+  app.get('/api/engine/customers/:id/party-details', (req) => run(async (c) => {
+    const id = (req.params as { id: string }).id;
+    const { on } = parse(z.object({ on: isoDate }), req.query);
+    const pc = await partyDetailsFromPc(c, id, on);
+    const ours = await partySnapshot(c, id) as { buyer_registration_type?: string | null };
+    return { ...pc, buyer_registration_type: ours.buyer_registration_type ?? null, registration_type_from: 'ours: P&C has no registration type (P3)' };
+  }));
+  app.get('/api/engine/customers/:id/ledger', (req) => run((c) => engineCustomerLedger(c, (req.params as { id: string }).id)));
+  app.get('/api/engine/pc/own-companies', () => engine.ownCompanies());
+  app.get('/api/engine/pc/parties', (req) => engine.parties(req.query as Record<string, string>));
+
   app.put('/api/engine-links', (req) =>
     asUser(req, (c, u) => {
       const b = parse(z.object({ kind: z.string(), localId: z.string(), engineId: z.string() }), req.body);
@@ -167,7 +251,7 @@ export async function registerRoutes(app: FastifyInstance) {
     }));
   app.get('/api/sales-vouchers', (req) => run((c) => listSalesVouchers(c, (req.query as { stage?: string }).stage)));
   app.get('/api/sales-vouchers/:id', (req) => run((c) => getSalesVoucher(c, (req.params as { id: string }).id)));
-  app.post('/api/sales-vouchers/:id/approve', (req) => asUser(req, (c, u) => approveSalesVoucher(c, u, (req.params as { id: string }).id)));
+  app.post('/api/sales-vouchers/:id/approve', (req) => asUser(req, (c, u) => approveSalesVoucher(c, u, (req.params as { id: string }).id)).then(withEngine));
   app.post('/api/sales-vouchers/:id/reject', (req) =>
     asUser(req, (c, u) => rejectSalesVoucher(c, u, (req.params as { id: string }).id, parse(z.object({ reason: z.string() }), req.body).reason)));
 

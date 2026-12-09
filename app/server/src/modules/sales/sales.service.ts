@@ -166,6 +166,26 @@ async function assertNothingStandsOn(c: Tx, inv: Record<string, any>, _change: {
   if (note) throw new AppError('NOTE_WAITING', `A note against ${inv.invoice_no} (${note.internal_ref_no}) waits for the Accounts Manager: decide it first`, 409);
 }
 
+/** The rate Tally offers when an item is picked on a Sales voucher. The item has no Standard Selling Price (Tally's export
+ *  of 3-Dec: STANDARDPRICELIST empty), so Tally offered the rate of the earlier sales (5,000.00, seen on 7-Dec, SI/26-27/0422).
+ *  Rule here: the last posted rate for this item to this party; else to any party; else none. Which one Tally prefers when
+ *  they differ is still to verify in TallyPrime (03_tally/reference). Always editable on the screen. */
+export async function lastSalesRate(c: Tx, q: { itemCode: string; debtorAccountId?: string | null; date: string }) {
+  const { rows } = await c.query(
+    `SELECT x.rate, (s.debtor_account_id IS NOT DISTINCT FROM $3::uuid) AS same_party
+       FROM fin.sales_invoice s
+       JOIN fin.sales_invoice_line l ON l.sales_invoice_id = s.sales_invoice_id
+       JOIN fin.sales_invoice_line_detail x ON x.sales_invoice_line_id = l.sales_invoice_line_id
+      WHERE s.workspace_id = $1 AND s.document_type = 'invoice' AND s.stage = 'posted'
+        AND l.inventory_item_code = $2 AND x.rate IS NOT NULL AND s.invoice_date <= $4::date
+      ORDER BY same_party DESC, s.invoice_date DESC, s.decided_at DESC NULLS LAST
+      LIMIT 1`,
+    [WS, q.itemCode, q.debtorAccountId || null, q.date],
+  );
+  const r = rows[0];
+  return r ? { rate: Number(r.rate), from: r.same_party ? 'party' : 'item' } : { rate: null, from: null };
+}
+
 /** Lines, item details, references and the Tally details of a sales voucher: written at creation and again on Alter. */
 async function writeBody(c: Tx, id: string, p: Awaited<ReturnType<typeof previewSalesVoucher>>, input: SalesVoucherInput, num: { no: number | null; period: string | null; text: string | null }) {
   let n = 0;

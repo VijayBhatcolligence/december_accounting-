@@ -24,6 +24,8 @@ SCHEMAS = (sys.argv[5] if len(sys.argv) > 5 else 'pc,fin').split(',')
 DOC = {}
 for f in ([] if mdir == '-' else glob.glob(f'{mdir}/capabilities/*/models.py')):
     tree = ast.parse(open(f, encoding='utf-8').read())
+    consts = {st.targets[0].id: st.value.value for st in tree.body if isinstance(st, ast.Assign) and isinstance(st.targets[0], ast.Name)
+              and isinstance(st.value, ast.Constant) and isinstance(st.value.value, str)}
     for node in tree.body:
         if isinstance(node, ast.ClassDef):
             doc = ast.get_docstring(node)
@@ -32,9 +34,9 @@ for f in ([] if mdir == '-' else glob.glob(f'{mdir}/capabilities/*/models.py')):
                 if isinstance(st, ast.Assign) and getattr(st.targets[0], 'id', '') == '__tablename__':
                     tn = st.value.value
                 if isinstance(st, ast.Assign) and getattr(st.targets[0], 'id', '') == '__table_args__':
-                    m = re.search(r"['\"]schema['\"]\s*:\s*['\"](\w+)['\"]", ast.unparse(st.value))
+                    m = re.search(r"['\"]schema['\"]\s*:\s*['\"]?(\w+)['\"]?", ast.unparse(st.value))
                     if m:
-                        sch = m.group(1)
+                        sch = consts.get(m.group(1), m.group(1))  # {"schema": SCHEMA} names a module constant
             if tn and doc:
                 DOC[f'{sch or ("pc" if "parties" in f else "fin")}.{tn}'] = ' '.join(doc.split())
 
@@ -42,8 +44,9 @@ MIGRATION = {}
 for f in ([] if mdir == '-' else glob.glob(f'{mdir}/migrations/versions/*.py')):
     src = open(f, encoding='utf-8').read()
     mig = re.search(r'_(\d{4})_', f).group(1)
-    for m in re.finditer(r"create_table\(\s*['\"]([a-z_]+)['\"](.*?)schema\s*=\s*['\"]([a-z]+)['\"]", src, re.S):
-        MIGRATION.setdefault(f'{m.group(3)}.{m.group(1)}', mig)
+    const = dict(re.findall(r'^([A-Z_]+)\s*=\s*["\']([a-z_]+)["\']', src, re.M))  # SCHEMA = "accounting_core"
+    for m in re.finditer(r"create_table\(\s*['\"]([a-z_]+)['\"](.*?)schema\s*=\s*['\"]?([A-Za-z_]+)['\"]?", src, re.S):
+        MIGRATION.setdefault(f'{const.get(m.group(3), m.group(3))}.{m.group(1)}', mig)
     for m in re.finditer(r"CREATE TABLE (?:IF NOT EXISTS )?([a-z]+)\.([a-z_]+)", src):
         MIGRATION.setdefault(f'{m.group(1)}.{m.group(2)}', mig)
 

@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { get, post } from '../api';
 import { Done, Field, Panel, Problem, useLoad, useSave } from '../ui';
+import { SendsPanel } from './sends';
 
 type Restart = { applicableFrom: string; startingNumber: number; periodicity: 'daily' | 'weekly' | 'monthly' | 'yearly' | 'never' };
 type Text = { applicableFrom: string; particulars: string };
@@ -95,6 +96,8 @@ export function VoucherTypeScreen({ code = 'SALES' }: { code?: string }) {
         {textList('prefix', 'Prefix')}
         {textList('suffix', 'Suffix')}
       </div>
+      <SendsPanel blocks={[{ to: 'ours', title: 'voucher numbering: our app or a number series with the book? (decision D4)', json: { voucher_type: n.name, method: n.method, behaviour: n.behaviour, starting_number: Number(n.startingNumber), width: Number(n.width), prefill_with_zero: n.prefillWithZero, restart: n.restart, prefix: n.prefix, suffix: n.suffix } }]}
+        note="Only the result reaches the engine: the invoice number, inside the entry (invoice_no)." />
       <Problem error={s.error ?? loaded.error} />
       {s.ok && <Done>{s.ok}</Done>}
     </Panel>

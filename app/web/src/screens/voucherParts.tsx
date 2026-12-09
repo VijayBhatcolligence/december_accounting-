@@ -50,23 +50,28 @@ type Snapshot = {
 
 /** Party Details as Tally fills them from the party ledger (invoice_03: no Pincode, no PAN on the screen). Copied by the
  *  server at issue; shown here, not typed. */
-export function PartyDetailsPart({ debtorAccountId }: { debtorAccountId: string }) {
-  const p = useLoad(() => (debtorAccountId ? get<Snapshot>(`/api/customers/${debtorAccountId}/party-details`) : Promise.resolve(null)), [debtorAccountId]);
+export function PartyDetailsPart({ debtorAccountId, date }: { debtorAccountId: string; date?: string }) {
+  // Read from P&C first (R1 · GET /parties-and-contacts/parties/{id}?on=<voucher date>); our copy only when the engine is not reachable.
+  const pc = useLoad(() => (debtorAccountId && date ? get<Snapshot & { source: string; route: string; registration_type_from: string }>(`/api/engine/customers/${debtorAccountId}/party-details?on=${date}`) : Promise.resolve(null)), [debtorAccountId, date]);
+  const local = useLoad(() => (debtorAccountId ? get<Snapshot>(`/api/customers/${debtorAccountId}/party-details`) : Promise.resolve(null)), [debtorAccountId]);
   const states = useLoad(() => get<{ gst_code: string; display_name: string }[]>('/api/states'));
   const st = (code: string | null) => states.data?.find((x) => x.gst_code === code)?.display_name ?? code ?? '';
-  if (!p.data) return null;
-  const d = p.data;
+  const fromPc = !!pc.data;
+  const d = pc.data ?? local.data;
+  if (!d) return null;
+  const placeOfSupply = local.data?.place_of_supply_gst_code ?? d.place_of_supply_gst_code ?? d.buyer_state_gst_code;
   return (
     <fieldset className="subscreen subscreen--readonly">
       <legend>Party Details</legend>
+      <p className="note">{fromPc ? `From Parties and Contacts, as on ${date} (${pc.data!.route.split('?')[0]})` : `From our copy: P&C not reached${pc.error ? ` (${(pc.error as Error).message})` : ''}`}</p>
       <Field label="Buyer (Bill to)"><output>{d.buyer_name}</output></Field>
-      <Field label="Mailing Name"><output>{d.buyer_mailing_name ?? ''}</output></Field>
+      <Field label="Mailing Name" note={fromPc ? 'P&C has no mailing name: the legal name' : undefined}><output>{d.buyer_mailing_name ?? ''}</output></Field>
       <Field label="Address"><output>{(d.buyer_address_lines ?? []).join(', ')}</output></Field>
       <Field label="State"><output>{st(d.buyer_state_gst_code)}</output></Field>
       <Field label="Country"><output>{d.buyer_country_code === 'IN' ? 'India' : (d.buyer_country_code ?? '')}</output></Field>
-      <Field label="GST Registration type"><output>{d.buyer_registration_type === 'regular' ? 'Regular' : (d.buyer_registration_type ?? '')}</output></Field>
+      <Field label="GST Registration type" note={fromPc ? 'Not in P&C (P3): our copy' : undefined}><output>{d.buyer_registration_type === 'regular' ? 'Regular' : (d.buyer_registration_type ?? '')}</output></Field>
       <Field label="GSTIN/UIN"><output>{d.buyer_gstin ?? ''}</output></Field>
-      <Field label="Place of Supply"><output>{st(d.place_of_supply_gst_code)}</output></Field>
+      <Field label="Place of Supply"><output>{st(placeOfSupply)}</output></Field>
     </fieldset>
   );
 }

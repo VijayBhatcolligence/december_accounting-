@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { get, post, type Group, type Ledger } from '../api';
 import { Done, Field, Panel, Problem, useLoad, useSave } from '../ui';
 import { LATER } from '../scope';
+import { compact, SendsPanel } from './sends';
 
 type State = { gst_code: string; display_name: string };
 const GST_GROUPS = ['SALES', 'PURCHASE', 'DIRECT_INC', 'INDIRECT_INC', 'DIRECT_EXP', 'INDIRECT_EXP'];
@@ -191,6 +192,14 @@ export function LedgerScreen() {
           {LATER
             ? <Field label="Opening Balance" note="on the books-beginning date"><input value={f.openingBalance} onChange={set('openingBalance')} inputMode="decimal" /></Field>
             : <Field label="Opening Balance" note="next part"><input value="" readOnly /></Field>}
+          <SendsPanel blocks={party ? [
+            { to: 'engine', title: 'no new account: Trade Receivables + party tag (A3)', json: { account: 'Trade Receivables', party_tag: "the customer's P&C id", open_items_by_bill: f.billWise } },
+            { to: 'pnc', title: 'the customer (read C2/C3 for Event 001; create C4 later)', json: compact({ legal_name: f.name, mailing_name: f.mailingName || f.name, address_lines: [f.address1, f.address2].filter(Boolean), state_gst_code: f.stateGstCode, country_code: f.countryCode, postal_code: f.pin, pan: f.pan, registration_type: f.registrationType, gstin: f.gstin, relationship: 'customer of our company' }) },
+            { to: 'ours', title: 'decision: sales terms (D1), banking (D2), alias (open)', json: compact({ alias: f.alias, default_credit_period_days: f.creditDays, check_credit_days: f.checkCreditDays, provide_bank_details: f.provideBankDetails }) },
+          ] : [
+            { to: 'engine', title: 'an account in our book, with its attributes (E2)', json: compact({ name: f.name, alias: f.alias, under: g?.display_name, ...(duty ? { type_of_duty: 'GST', tax_type: f.taxType, percentage_of_calculation: f.percentageOfCalculation, rounding_method: f.roundingMethod || 'Not Applicable' } : { type_of_ledger: f.typeOfLedger, include_in_assessable_value: f.includeInAssessableValue, gst: gstGroup ? { applicable: f.gstApplicable, hsn_sac_details: f.hsnSacDetails, hsn_sac: f.hsnSac, gst_rate_details: f.gstRateDetails, gst_rate: f.gstRate, type_of_supply: f.typeOfSupply } : undefined }) }) },
+            { to: 'ours', title: 'print details of a ledger that is not a party (decision group 2)', json: compact({ mailing_name: f.mailingName, address_lines: [f.address1, f.address2].filter(Boolean), pan: f.pan }) },
+          ]} />
           <Problem error={s.error} />
           {s.ok && <Done>{s.ok}</Done>}
         </div>

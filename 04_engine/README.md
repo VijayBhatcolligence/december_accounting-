@@ -5,10 +5,10 @@ The accounting core built before the Tally maker started (the "AE engine", schem
 | Folder | Holds |
 | --- | --- |
 | `schema/` | `customer_onboarding_schema.dbml` (the model), `out.sql` (rev 19, 37 tables, run as is), `t24_schema_test.sql` (database checks, wrong rows refused) |
-| `er/` | ER pages: the sales engine and the business engine |
+| `er/` | ER pages: the sales engine, the business engine, and `accounting_core_er.html` (Aryan's accounting engine, `accounting-anchor` @ `097152e`, 09-Dec: 4 schemas (core, billing, tax, inventory), 23 tables + 35 API routes, Event 001 run both ways: 74 real answers. Runs locally only: the hosted engine on Render deploys `main`, which does not have this work yet) |
 | `walkthroughs/` | Customer creation, customer backend, vendor creation, vendor backend |
 | `explained/` | Plain-words notes: book setup, credit/debit notes, invoice upload, customer field ownership |
 | `tracker/` | Task register, engine history, gaps G1–G58, the REC change (`proposals/REC.md`, `REC/cycle.md`), the cycle template |
-| `tools/` | `er_page/` (builds the ER pages), `schema_checks.py` |
+| `tools/` | `er_page/` (builds the ER pages; `mk_api.py` + `api_part.js` + `be_flow.py` add the API part for the accounting engine; `mk_tpl_ac.py` makes its template), `schema_checks.py` |
 
 The running app for this core lives outside this repo (`role-app-accounts-executive/app/sales`, React + PostgreSQL); see its `DATABASE.md`. Gaps found by the Tally maker go to [../06_gaps/](../06_gaps/), not into `tracker/03_gaps.md` (that file is the earlier history).

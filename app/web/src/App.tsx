@@ -8,6 +8,7 @@ import { CompanyScreen, FeaturesScreen, GstScreen } from './screens/CompanyScree
 import { AlterMenu, ChangeCompany, CompanyMenu, CreateMenu, MoreReportsMenu } from './screens/CreateMenu';
 import { StockItemVouchers } from './screens/StockItemVouchers';
 import { DayBook } from './screens/DayBook';
+import { EngineScreen } from './screens/EngineScreen';
 import { LedgerVouchers, OtherVoucher, type OtherType } from './screens/OtherVouchers';
 import { ItemScreen, UnitScreen } from './screens/Inventory';
 import { LedgerScreen } from './screens/LedgerScreen';
@@ -18,7 +19,7 @@ import { VoucherTypeScreen } from './screens/VoucherTypeScreen';
 import { ChartOfAccounts, ProfitAndLoss } from './screens/Reports';
 import { LATER } from './scope';
 
-export type Screen = 'gateway' | 'create' | 'company' | 'features' | 'gst' | 'ledger' | 'unit' | 'item' | 'sales' | 'approvals' | 'daybook' | 'tb' | 'setup' | 'lv' | 'pl' | 'coa' | 'vouchertype' | 'stockvch' | 'alter' | 'companymenu' | 'morereports' | 'changecompany' | OtherType;
+export type Screen = 'gateway' | 'create' | 'company' | 'features' | 'gst' | 'ledger' | 'unit' | 'item' | 'sales' | 'approvals' | 'daybook' | 'tb' | 'setup' | 'lv' | 'pl' | 'coa' | 'vouchertype' | 'stockvch' | 'alter' | 'companymenu' | 'morereports' | 'changecompany' | 'engine' | OtherType;
 const OTHERS: OtherType[] = ['receipt', 'journal', 'credit_note', 'debit_note', 'sales_order', 'delivery_note'];
 export type Go = (s: Screen) => void;
 
@@ -144,7 +145,7 @@ export function App() {
           </section>
         )}
         {screen === 'create' && <CreateMenu go={go} company={co ?? null} />}
-        {screen === 'alter' && <AlterMenu go={go} />}
+        {screen === 'alter' && <AlterMenu go={go} company={co} />}
         {screen === 'companymenu' && <CompanyMenu go={go} company={co ?? null} />}
         {screen === 'morereports' && <MoreReportsMenu go={go} />}
         {screen === 'company' && <CompanyScreen onDone={() => (setCompanyDbState(currentCompanyDb()), setStack(['gateway', 'features']))} />}
@@ -160,6 +161,7 @@ export function App() {
         {screen === 'stockvch' && <StockItemVouchers />}
         {screen === 'daybook' && <DayBook user={approvals ? user : 'ae'} approvals={!!approvals} onAlter={(id) => (setAlterId(id), go('sales'))} />}
         {screen === 'tb' && <TrialBalance />}
+        {screen === 'engine' && <EngineScreen />}
         {screen === 'pl' && <ProfitAndLoss />}
         {screen === 'coa' && <ChartOfAccounts />}
         {screen === 'setup' && <SetupChain />}

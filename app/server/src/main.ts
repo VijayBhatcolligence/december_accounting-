@@ -2,7 +2,7 @@ import { buildApp } from './app';
 import { PORT, SAFE_DATABASE_URL } from './config';
 import { existsSync, unlinkSync } from 'node:fs';
 import { join } from 'node:path';
-import { SERVER_DIR } from './config';
+import { ENGINE_STANDIN, ENGINE_STANDIN_PORT, SERVER_DIR } from './config';
 import { migrate } from './db/migrate';
 
 // A file named ERASE_BOOKS next to package.json asks for one clean start: every table is dropped and rebuilt (all data
@@ -12,6 +12,13 @@ if (existsSync(ERASE)) {
   await migrate({ reset: true, quiet: true });
   unlinkSync(ERASE);
   console.log('ERASE_BOOKS: the books were erased and rebuilt empty');
+}
+
+if (ENGINE_STANDIN) {
+  // The engine's TEST DOUBLE (not Aryan's engine): started here so the screens can be shown on "the engine" today.
+  const { startFakeEngine } = await import('../test/fake_engine');
+  const f = await startFakeEngine(ENGINE_STANDIN_PORT);
+  console.log(`ENGINE_STANDIN: the engine's test double runs at ${f.url} (NOT the real engine)`);
 }
 
 const app = await buildApp({ logger: true });

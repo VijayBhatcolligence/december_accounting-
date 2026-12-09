@@ -3,9 +3,11 @@ import { blankConsignee, blankDispatch, blankEway, ConsigneePart, consigneeBody,
 import { get, inr, post, put, showDate, type Item, type Ledger, type UserCode } from '../api';
 import { Done, Field, Panel, Problem, useLoad, useSave } from '../ui';
 import { LATER } from '../scope';
+import { compact, SendsPanel } from './sends';
 
 type Row = Record<string, unknown>;
-interface Saved { id: string; ref: string; invoiceNo: string; stage: string; tallyNo: number | null; warnings?: string[] }
+interface EngineResult { sent: boolean; status?: number; number?: string | null; code?: string | null; reason?: string | null; meaning?: string; differences?: string[]; missing?: { what: string; ours: string; owner: string; why: string }[]; entry?: { journal_entry_id: string } | null; body?: unknown }
+interface Saved { id: string; ref: string; invoiceNo: string; stage: string; tallyNo: number | null; warnings?: string[]; engine?: EngineResult }
 interface Waiting { id: string; ref: string; invoice_no: string; date: string; party: string; total: number; document_type: string }
 const s_ = (v: unknown) => (v == null ? '' : String(v));
 
@@ -40,7 +42,7 @@ export function SalesVoucher({ user, alterId, onAltered, approvals = false }: { 
   // Tally: ledgers typed below the items (Event 002: Service Income – Installation); income ledgers, not a party or a tax ledger
   const lineLedgers = ledgers.data?.filter((l) => ['SALES', 'DIRECT_INC', 'INDIRECT_INC'].includes(l.group_code)) ?? [];
   const [extra, setExtra] = useState<{ ledgerCode: string; amount: string }[]>([]);
-  const [sent, setSent] = useState<{ invoiceNo: string; status: string; json: string } | null>(null);
+  const [sent, setSent] = useState<{ invoiceNo: string; status: string; json: string; engine?: boolean } | null>(null);
   const [keptRefs, setKeptRefs] = useState<{ type: 'quotation' | 'sales_order' | 'delivery_note' | 'sales_invoice' | 'agreement' | 'link'; id?: string; no: string }[]>([]); // references the screen does not show, kept on Alter
   // Tally's voucher date starts at the current date (F2); Event 001 was entered with F2 = 2-Dec-26
   const [h, setH] = useState({ date: new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10), invoiceNo: '', debtorAccountId: '', salesLedgerCode: '', narration: '', dnId: '' });
@@ -89,7 +91,32 @@ export function SalesVoucher({ user, alterId, onAltered, approvals = false }: { 
     return () => clearTimeout(t);
   }, [h, rows, consignee, extra]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const setRow = (i: number, k: 'itemCode' | 'qty' | 'rate', v: string) => setRows(rows.map((r, j) => (j === i ? { ...r, [k]: v } : r)));
+  // Live: the entry Accept would send to the engine (common form v0.1), built by the server without saving (sends.tsx)
+  const [liveEntry, setLiveEntry] = useState<unknown>(null);
+  useEffect(() => {
+    if (!preview || editing) return setLiveEntry(null);
+    const t = setTimeout(() => {
+      post('/api/sales-vouchers/engine-entry-preview', body()).then(setLiveEntry).catch(() => setLiveEntry(null));
+    }, 400);
+    return () => clearTimeout(t);
+  }, [preview, editing]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const setRow = (i: number, k: 'itemCode' | 'qty' | 'rate', v: string) =>
+    setRows(rows.map((r, j) => (j === i ? { ...r, [k]: v, ...(k === 'itemCode' ? { rate: '' } : {}) } : r)));
+
+  // Tally offers the rate of earlier sales when an item is picked (7-Dec: 5,000.00 on SI/26-27/0422); it stays editable.
+  // Asked once per row, item, party and date; a rate the user typed is never replaced.
+  const [rateAsked, setRateAsked] = useState<Record<number, string>>({});
+  useEffect(() => {
+    rows.forEach((r, i) => {
+      const key = `${r.itemCode}|${h.debtorAccountId}|${h.date}`;
+      if (!r.itemCode || r.rate !== '' || !h.date || rateAsked[i] === key || editing) return;
+      setRateAsked((a) => ({ ...a, [i]: key }));
+      get<{ rate: number | null }>(`/api/sales-vouchers/last-rate?item=${encodeURIComponent(r.itemCode)}&debtorAccountId=${h.debtorAccountId}&date=${h.date}`)
+        .then((x) => x.rate != null && setRows((rs) => rs.map((y, j) => (j === i && y.itemCode === r.itemCode && y.rate === '' ? { ...y, rate: String(x.rate) } : y))))
+        .catch(() => undefined);
+    });
+  }, [rows, h.debtorAccountId, h.date]); // eslint-disable-line react-hooks/exhaustive-deps
   const clear = () => {
     setRows([{ itemCode: rows[0].itemCode, qty: '', rate: '' }]), setH({ ...h, invoiceNo: '', narration: '', dnId: '' }), setEway(blankEway), setConsignee(blankConsignee), setDispatch(blankDispatch), setProvideGst(true);
     setEditing(null), setKeptRefs([]), setExtra([]), drafts.reload(), rejected.reload(), onAltered?.();
@@ -109,6 +136,14 @@ export function SalesVoucher({ user, alterId, onAltered, approvals = false }: { 
       if (!r) return;
       clear();
       // Not on Tally's screen: the event this app sends to the Accounting Engine when the voucher posts (common form v0.1)
+      // With the engine set (ENGINE_URL), the voucher was also sent to it: show the engine's own answer.
+      if (r.stage === 'posted' && r.engine) {
+        const e = r.engine;
+        const status = !e.sent ? `not sent: ${e.code ?? ''} ${e.reason ?? (e.missing ?? []).map((m) => `${m.what} (${m.ours}): ${m.why}`).join('; ')}`
+          : `${e.status} ${e.meaning ?? ''}${e.code ? ` · ${e.code}: ${e.reason}` : ''}${e.number ? ` · engine number ${e.number}${e.number !== r.invoiceNo ? ` (ours ${r.invoiceNo}: E7)` : ''}` : ''}${e.entry ? ` · engine entry ${e.entry.journal_entry_id}` : ''}${e.differences?.length ? ` · differs from ours: ${e.differences.join('; ')}` : ''}`;
+        setSent({ invoiceNo: r.invoiceNo, status, json: JSON.stringify(e.body ?? e, null, 2), engine: true });
+        return;
+      }
       if (r.stage === 'posted') get<{ status: string; entry: unknown }>(`/api/sales-vouchers/${r.id}/engine-entry`)
         .then((e) => setSent({ invoiceNo: r.invoiceNo, status: e.status, json: JSON.stringify(e.entry, null, 2) }))
         .catch(() => setSent(null));
@@ -180,7 +215,7 @@ export function SalesVoucher({ user, alterId, onAltered, approvals = false }: { 
       </div>
       <div className="subscreens">
         <DispatchPart v={dispatch} on={setDispatch} deliveryNoteNextPart={!LATER} />
-        {h.debtorAccountId && <PartyDetailsPart debtorAccountId={h.debtorAccountId} />}
+        {h.debtorAccountId && <PartyDetailsPart debtorAccountId={h.debtorAccountId} date={h.date} />}
         {/* Tally's Party Details shows no consignee in Event 001 (invoice_03); the server copies the buyer, as Tally's XML does */}
         {LATER && <ConsigneePart v={consignee} on={setConsignee} />}
       </div>
@@ -269,10 +304,23 @@ export function SalesVoucher({ user, alterId, onAltered, approvals = false }: { 
       </div>
       <Problem error={s.error ?? previewError} />
       {s.ok && <Done>{s.ok}</Done>}
+      <SendsPanel
+        note="On Accept, one entry goes to the engine; the party is read from P&C by id. Tally shows none of this."
+        blocks={[
+          { to: 'engine', title: 'the entry on Accept (common form v0.1, E3)', json: liveEntry ?? (preview ? 'building…' : null) },
+          {
+            to: 'pnc', title: 'read, not written (C3 list, C2 party on the invoice date)',
+            json: h.debtorAccountId ? { party_list: 'GET /parties-and-contacts/parties?relationship=customer&with_party_id=<our company>', party_details: `GET /parties-and-contacts/parties/<${parties.find((p) => p.debtor_account_id === h.debtorAccountId)?.name ?? 'party'}>?on=${h.date}` } : null,
+          },
+          { to: 'ours', title: 'printed and shipping details (decision group 2)', json: compact({ dispatch: dispatchBody(dispatch), e_way_bill: provideGst ? ewayBody(eway) : undefined } as Record<string, unknown>) },
+        ]}
+      />
       {sent && (
         <section className="engine-sent" aria-label="Event for the Accounting Engine">
           <h2 className="side-title">Event for the Accounting Engine · {sent.invoiceNo}</h2>
-          <p className="muted">Not part of Tally's screen. This is the entry our app sends to the engine when the invoice posts, in the engine's common form v0.1 (status: {sent.status}). Field names and ids are being mapped to the engine's template; ids not linked yet are marked "not linked".</p>
+          {sent.engine
+            ? <p className="muted">Not part of Tally's screen. Sent to the Accounting Engine as a billing document: saved as a draft, previewed, then approved (the engine takes the number and posts the entry). Below: the document we sent. <b>Engine answer: {sent.status}</b></p>
+            : <p className="muted">Not part of Tally's screen. This is the entry our app sends to the engine when the invoice posts, in the engine's common form v0.1 (status: {sent.status}). Field names and ids are being mapped to the engine's template; ids not linked yet are marked "not linked".</p>}
           <pre className="engine-entry">{sent.json}</pre>
           <button className="btn" onClick={() => setSent(null)}>Hide</button>
         </section>

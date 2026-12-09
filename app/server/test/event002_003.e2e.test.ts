@@ -9,11 +9,11 @@ import { migrate } from '../src/db/migrate';
 import { closeDb } from '../src/db/pool';
 
 let app: FastifyInstance;
-const call = async (method: 'GET' | 'POST' | 'PUT', url: string, body?: unknown, user = 'ae') => {
+const call = async (method: 'GET' | 'POST' | 'PUT' | 'PUT', url: string, body?: unknown, user = 'ae') => {
   const r = await app.inject({ method, url, payload: body as object, headers: { 'x-user': user } });
   return { status: r.statusCode, body: r.json() };
 };
-const ok = async (method: 'GET' | 'POST' | 'PUT', url: string, body?: unknown, user = 'ae') => {
+const ok = async (method: 'GET' | 'POST' | 'PUT' | 'PUT', url: string, body?: unknown, user = 'ae') => {
   const r = await call(method, url, body, user);
   if (r.status >= 300) throw new Error(`${method} ${url} → ${r.status} ${JSON.stringify(r.body)}`);
   return r.body;
@@ -107,11 +107,23 @@ describe('Events 002 and 003, as in the TallyPrime runs of 4-Dec-2026', () => {
     // invoice_01: Tally shows the No. before saving; peeking twice uses no number
     expect(await ok('GET', '/api/sales-vouchers/next-number?date=2026-12-02')).toEqual({ text: 'SI/26-27/0420' });
     expect(await ok('GET', '/api/sales-vouchers/next-number?date=2026-12-02')).toEqual({ text: 'SI/26-27/0420' });
+    // no earlier sale: Tally offers no rate (the item has no Standard Selling Price)
+    expect(await ok('GET', `/api/sales-vouchers/last-rate?item=${item}&debtorAccountId=${ganesh}&date=2026-12-02`)).toEqual({ rate: null, from: null });
+    // the live JSON on the screen: the entry Accept would send, without saving anything or using the number
+    const live = await ok('POST', '/api/sales-vouchers/engine-entry-preview', {
+      date: '2026-12-02', debtorAccountId: ganesh, salesLedgerCode: L.sales, items: [{ itemCode: item, qty: 100, rate: 5000 }],
+      details: { provideGstDetails: true, dispatch: {}, eway: {} },
+    });
+    expect(live).toMatchObject({ event_type: 'invoice_approved', source_doc_no: 'SI/26-27/0420', facts: { taxable_value: '500000.00', cgst: '45000.00', sgst: '45000.00', total: '590000.00' } });
+    expect(live.lines).toHaveLength(4);
+    expect(await ok('GET', '/api/sales-vouchers/next-number?date=2026-12-02')).toEqual({ text: 'SI/26-27/0420' }); // still free
     const v = await ok('POST', '/api/sales-vouchers', {
       date: '2026-12-02', debtorAccountId: ganesh, salesLedgerCode: L.sales, items: [{ itemCode: item, qty: 100, rate: 5000 }],
       details: { provideGstDetails: true, dispatch: {}, eway: {} },
     });
     invId = v.id;
+    // waiting for approval: not a sale yet, so no rate is offered
+    expect((await ok('GET', `/api/sales-vouchers/last-rate?item=${item}&debtorAccountId=${ganesh}&date=2026-12-02`)).rate).toBeNull();
     expect(v).toMatchObject({ invoiceNo: 'SI/26-27/0420', tallyNo: 420, date: '2026-12-02', dueDate: '2027-01-01', stage: 'submitted' });
     expect((await call('POST', `/api/sales-vouchers/${invId}/approve`, {}, 'ae')).status).toBe(403); // made_by ≠ approved_by
     const p = await ok('POST', `/api/sales-vouchers/${invId}/approve`, {}, 'am');
@@ -119,6 +131,10 @@ describe('Events 002 and 003, as in the TallyPrime runs of 4-Dec-2026', () => {
     expect(p.lines.map((l: { side: string; ledger: string; amount: number }) => [l.side, l.ledger, Number(l.amount)])).toEqual([
       ['Dr', 'Ganesh Engineering', 590000], ['Cr', 'Sales – Domestic', 500000], ['Cr', 'Output CGST', 45000], ['Cr', 'Output SGST', 45000],
     ]);
+    // 7-Dec, SI/26-27/0422 in TallyPrime: picking the item again offers the earlier rate, 5,000.00
+    expect(await ok('GET', `/api/sales-vouchers/last-rate?item=${item}&debtorAccountId=${ganesh}&date=2026-12-02`)).toEqual({ rate: 5000, from: 'party' });
+    expect(await ok('GET', `/api/sales-vouchers/last-rate?item=${item}&date=2026-12-02`)).toEqual({ rate: 5000, from: 'item' }); // another party
+    expect((await ok('GET', `/api/sales-vouchers/last-rate?item=${item}&debtorAccountId=${ganesh}&date=2026-12-01`)).rate).toBeNull(); // before the sale
   });
 
 

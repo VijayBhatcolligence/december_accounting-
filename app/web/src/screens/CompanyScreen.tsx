@@ -1,9 +1,10 @@
 // Company Creation (Alt+K), Company Features (F11) and GST Details, field for field as in the recorded Tally run
 // (03_tally/fields/01_masters_field_map.md §1–3; frames t_0057, t_0083, t_0124). Where each field is stored is the
 // server's business; the screen only sends what was typed or picked.
-import { useState } from 'react';
-import { type Company, currentCompanyDb, get, post, setCompanyDb } from '../api';
+import { useEffect, useState } from 'react';
+import { type Company, currentCompanyDb, get, post, put, setCompanyDb } from '../api';
 import { Done, Field, Panel, Problem, useLoad, useSave } from '../ui';
+import { compact, SendsPanel } from './sends';
 
 type State = { gst_code: string; display_name: string };
 const yesNo = (v: boolean, on: (b: boolean) => void, label?: string) => (
@@ -72,6 +73,10 @@ export function CompanyScreen({ onDone }: { onDone: () => void }) {
           <Field label="Books beginning from"><input type="date" value={f.booksFrom} onChange={set('booksFrom')} /></Field>
         </div>
       </div>
+      <SendsPanel blocks={[
+        { to: 'engine', title: 'the book of this company (E1)', json: compact({ book: { for_party: "our company's P&C id (picked from C1: S1)", currency: f.baseCurrencyCode, currency_symbol: f.baseCurrencySymbol, financial_year_from: f.financialYearFrom, books_from: f.booksFrom } }) },
+        { to: 'pnc', title: 'our company (read C1 for Event 001; create C4 later)', json: compact({ legal_name: f.name, mailing_name: f.mailingName || f.name, address_lines: [f.address1, f.address2].filter(Boolean), state_gst_code: f.stateGstCode, country_code: f.countryCode, postal_code: f.pin, contact_points_later: { telephone: f.telephone, mobile: f.mobile, email: f.email, website: f.website } }) },
+      ]} />
       <Problem error={s.error} />
       {s.ok && <Done>{s.ok}</Done>}
     </Panel>
@@ -124,6 +129,10 @@ export function FeaturesScreen({ onDone }: { onDone: () => void }) {
           {shown.filter((x) => x.section === 'Taxation').map((x) => row(x, x.code === 'company_gst_rate'))}
         </div>
       </div>
+      <SendsPanel blocks={[
+        { to: 'engine', title: "the book's settings (E1)", json: { book_settings: Object.fromEntries(shown.map((x) => [x.code, value(x)])) } },
+        { to: 'ours', title: 'Tally screen setting (decision group 1)', json: { show_more_features: false } },
+      ]} />
       <Problem error={s.error} />
       {s.ok && <Done>{s.ok}</Done>}
     </Panel>
@@ -142,13 +151,25 @@ export function GstScreen({ onDone }: { onDone: () => void }) {
     einvoiceApplicable: false, ewayBillApplicable: true, ewayBillFrom: '2026-04-01', ewayBillIntrastate: true,
   });
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value });
+  // Once it exists, Tally opens the same screen as "GST Registration Alteration" (setup_03), filled with what was saved
+  const existing = useLoad(() => get<Record<string, any> | null>('/api/company/gst').catch(() => null));
+  const altering = !!existing.data;
+  useEffect(() => {
+    const d = existing.data;
+    if (!d) return;
+    setF({
+      gstin: d.gstin, registrationType: d.registration_type, assesseeOfOtherTerritory: !!d.assessee_of_other_territory, gstr1Periodicity: d.gstr1_periodicity,
+      gstUsername: d.gst_username ?? '', modeOfFiling: d.mode_of_filing ?? 'Not Applicable', einvoiceApplicable: !!d.einvoice_applicable,
+      ewayBillApplicable: !!d.eway_bill_applicable, ewayBillFrom: (d.eway_bill_from ?? '2026-04-01').slice(0, 10), ewayBillIntrastate: d.eway_bill_intrastate ?? true,
+    });
+  }, [existing.data]);
   const accept = () =>
     s.save(
-      () => post('/api/company/gst', { ...f, ewayBillFrom: f.ewayBillApplicable ? f.ewayBillFrom : undefined, ewayBillIntrastate: f.ewayBillApplicable ? f.ewayBillIntrastate : undefined }),
-      () => 'GST registration saved. The GSTIN is now the branch every voucher is kept under.',
+      () => (altering ? put : post)('/api/company/gst', { ...f, ewayBillFrom: f.ewayBillApplicable ? f.ewayBillFrom : undefined, ewayBillIntrastate: f.ewayBillApplicable ? f.ewayBillIntrastate : undefined }),
+      () => (altering ? 'GST registration altered.' : 'GST registration saved. The GSTIN is now the branch every voucher is kept under.'),
     ).then((r) => r && setTimeout(onDone, 1200));
   return (
-    <Panel title="GST Registration" sub="Create > Statutory Masters" busy={s.busy} onSave={accept}>
+    <Panel title={altering ? 'GST Registration Alteration' : 'GST Registration'} sub={altering ? 'Alter > Statutory Masters' : 'Create > Statutory Masters'} busy={s.busy} onSave={accept}>
       <Field label="Registration status"><input value="Active" readOnly /></Field>
       <div className="split">
         <div>
@@ -158,7 +179,7 @@ export function GstScreen({ onDone }: { onDone: () => void }) {
             <select value={f.registrationType} onChange={set('registrationType')}><option value="regular">Regular</option><option value="composition">Composition</option><option value="regular_sez">Regular - SEZ</option></select>
           </Field>
           <Field label="Assessee of Other Territory">{yesNo(f.assesseeOfOtherTerritory, (b) => setF({ ...f, assesseeOfOtherTerritory: b }))}</Field>
-          <Field label="GSTIN/UIN"><input autoFocus value={f.gstin} onChange={(e) => setF({ ...f, gstin: e.target.value.toUpperCase() })} maxLength={15} /></Field>
+          <Field label="GSTIN/UIN" note={altering ? 'changing the GSTIN: next part' : undefined}><input autoFocus={!altering} value={f.gstin} onChange={(e) => setF({ ...f, gstin: e.target.value.toUpperCase() })} maxLength={15} readOnly={altering} /></Field>
           <Field label="Periodicity of GSTR-1">
             <select value={f.gstr1Periodicity} onChange={set('gstr1Periodicity')}><option value="monthly">Monthly</option><option value="quarterly">Quarterly</option></select>
           </Field>
@@ -179,6 +200,10 @@ export function GstScreen({ onDone }: { onDone: () => void }) {
           )}
         </div>
       </div>
+      <SendsPanel blocks={[
+        { to: 'pnc', title: "our GST registration (read C1; type changes later C6)", json: compact({ gstin: f.gstin, state: stateName, status: 'active', registration_type: f.registrationType }) },
+        { to: 'ours', title: 'compliance settings: Taxation, not yet named (decision D5)', json: { assessee_of_other_territory: f.assesseeOfOtherTerritory, gstr1_periodicity: f.gstr1Periodicity, gst_username: f.gstUsername || null, mode_of_filing: f.modeOfFiling, e_invoicing_applicable: f.einvoiceApplicable, e_way_bill: f.ewayBillApplicable ? { applicable: true, from: f.ewayBillFrom, intrastate: f.ewayBillIntrastate } : { applicable: false } } },
+      ]} />
       <Problem error={s.error} />
       {s.ok && <Done>{s.ok}</Done>}
     </Panel>

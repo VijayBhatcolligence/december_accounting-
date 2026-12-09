@@ -418,6 +418,30 @@ export async function enableGst(c: Tx, input: GstDetailsInput) {
   return requireCompany(c);
 }
 
+/** GST Registration Alteration (Tally opens the existing registration, setup_03). The details change in place; the GSTIN
+ *  itself is P&C's identifier and the branch every voucher is kept under, so changing it is not built (next part). */
+export async function alterGst(c: Tx, input: GstDetailsInput) {
+  const co = await requireCompany(c);
+  if (!co.branch) throw new AppError('NO_GST_YET', 'Create the GST Registration first', 409);
+  if (input.gstin.trim().toUpperCase() !== co.branch.gstin)
+    throw new AppError('GSTIN_CHANGE_NOT_BUILT', `Changing the GSTIN (${co.branch.gstin}) is not built yet: it is P&C's identifier and the branch of every voucher`, 409, 'gstin');
+  if (input.registrationType !== 'regular') throw new AppError('NOT_SUPPORTED_YET', 'Only Regular registration for now', 400, 'registrationType');
+  if (input.assesseeOfOtherTerritory) throw new AppError('NOT_SUPPORTED_YET', 'Assessee of Other Territory: not built yet', 400, 'assesseeOfOtherTerritory');
+  if (input.ewayBillApplicable && (!input.ewayBillFrom || input.ewayBillIntrastate === undefined))
+    throw new AppError('MISSING_REQUIRED_DETAILS', 'e-Way Bill: give "Applicable from" and "Applicable for intrastate"', 400, 'ewayBillFrom');
+  const { rowCount } = await c.query(
+    `UPDATE tally.gst_registration_detail SET registration_type = $3, assessee_of_other_territory = $4, gstr1_periodicity = $5, gst_username = $6,
+            mode_of_filing = $7, einvoice_applicable = $8, eway_bill_applicable = $9, eway_bill_from = $10, eway_bill_intrastate = $11, recorded_at = now()
+      WHERE workspace_id = $1 AND party_identifier_id = $2
+        AND since = (SELECT max(since) FROM tally.gst_registration_detail WHERE workspace_id = $1 AND party_identifier_id = $2)`,
+    [WS, co.branch.gstIdentifierId, input.registrationType, !!input.assesseeOfOtherTerritory, input.gstr1Periodicity,
+     blank(input.gstUsername) ? null : input.gstUsername!.trim(), blank(input.modeOfFiling) ? null : input.modeOfFiling,
+     input.einvoiceApplicable, input.ewayBillApplicable, input.ewayBillApplicable ? input.ewayBillFrom : null, input.ewayBillApplicable ? input.ewayBillIntrastate : null],
+  );
+  if (!rowCount) throw new AppError('NO_GST_DETAILS', 'The registration details were not found', 404);
+  return gstDetails(c);
+}
+
 export async function gstDetails(c: Tx) {
   const co = await requireCompany(c);
   if (!co.branch) return null;
