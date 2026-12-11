@@ -1,0 +1,13 @@
+{
+ "http": 200,
+ "body": {
+  "totals": [
+   {
+    "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+    "amount": "1180000.00",
+    "side": "debit"
+   }
+  ],
+  "next_cursor": null
+ }
+}

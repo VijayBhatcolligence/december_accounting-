@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TALLY_Accounting · team board</title>
+<style>
+  :root { --bg:#0a0c10; --panel:#11141b; --panel2:#161a23; --line:#222935; --ink:#e8eaf0; --muted:#8e97a8; --soft:#c3c9d4;
+          --blue:#5b9dff; --blueBg:#132240; --green:#5fd09b; --greenBg:#10251b; --amber:#f2bd5a; --amberBg:#2a2213; --red:#f07f7f; --redBg:#2c1717; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.5 Inter, "Segoe UI", system-ui, sans-serif; }
+  .wrap { max-width: 1320px; margin: 0 auto; padding: 18px 24px 40px; display: flex; flex-direction: column; gap: 16px; }
+  h1 { margin: 0; font-size: 18px; font-weight: 700; }
+  h2 { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .muted { color: var(--muted); } .small { font-size: 12px; } .mono { font-family: "JetBrains Mono", Consolas, monospace; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+  .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+  /* top counters, as in the reference */
+  .counters { display: flex; flex-wrap: wrap; gap: 8px; }
+  .ctr { border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 6px 12px; min-width: 96px; }
+  .ctr .k { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .ctr .v { font: 700 20px "JetBrains Mono", Consolas, monospace; line-height: 1.2; }
+  .ctr.hot { border-color: #6b5320; background: var(--amberBg); } .ctr.hot .v { color: var(--amber); }
+  .grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(320px, 1fr); gap: 16px; align-items: start; }
+  @media (max-width: 980px) { .grid { grid-template-columns: 1fr; } }
+  .col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  /* questions */
+  .q { border: 1px solid var(--line); background: var(--panel2); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+  .q.open { border-color: #5a4720; }
+  .q h3 { margin: 0; font-size: 16px; line-height: 1.35; }
+  .lab { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 2px; }
+  .opts { display: grid; gap: 8px; }
+  .opt { display: grid; grid-template-columns: 28px 1fr; gap: 10px; text-align: left; width: 100%; border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 10px; padding: 10px 12px; cursor: pointer; font: inherit; }
+  .opt:hover { border-color: #3a4558; } .opt:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .opt.sel { border-color: var(--blue); background: var(--blueBg); }
+  .opt .key { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font: 600 12px "JetBrains Mono", Consolas, monospace; border: 1px solid var(--line); }
+  .opt.sel .key { border-color: var(--blue); color: var(--blue); }
+  .rec { border-left: 3px solid var(--green); padding: 6px 10px; background: var(--greenBg); border-radius: 0 8px 8px 0; font-size: 13px; }
+  textarea { width: 100%; min-height: 56px; resize: vertical; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font: inherit; }
+  textarea:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+  .send { align-self: flex-start; background: var(--blue); color: #08111f; border: 0; border-radius: 8px; padding: 9px 16px; font: 600 14px Inter, "Segoe UI", sans-serif; cursor: pointer; min-height: 40px; }
+  .send:disabled { opacity: .5; cursor: default; }
+  /* ring + steps */
+  .ringbox { display: grid; grid-template-columns: 96px 1fr; gap: 14px; align-items: center; }
+  .step { display: grid; grid-template-columns: 34px 1fr auto; gap: 10px; align-items: start; padding: 9px 0; border-top: 1px solid var(--line); }
+  .num { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font: 600 11px "JetBrains Mono", Consolas, monospace; border: 1px solid var(--line); }
+  .clamp { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .agent { display: grid; grid-template-columns: 10px 1fr auto; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); }
+  .log { font: 12.5px/1.55 "JetBrains Mono", Consolas, monospace; display: flex; flex-direction: column; gap: 4px; }
+  .log div { display: grid; grid-template-columns: 54px 92px 1fr; gap: 8px; }
+  details summary { cursor: pointer; color: var(--muted); font-size: 13px; } details[open] summary { margin-bottom: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; } td, th { text-align: left; padding: 6px; border-top: 1px solid var(--line); vertical-align: top; } th { color: var(--muted); font-weight: 500; border-top: 0; }
+  .empty { color: var(--muted); font-size: 13px; }
+  .toast { position: fixed; right: 20px; bottom: 20px; background: var(--greenBg); color: var(--green); border: 1px solid #1f5a3e; border-radius: 10px; padding: 10px 14px; display: none; }
+  /* history */
+  .filters { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .fbtn { border: 1px solid var(--line); background: var(--panel2); color: var(--soft); border-radius: 999px; padding: 4px 12px; font: 600 12px Inter, "Segoe UI", sans-serif; cursor: pointer; min-height: 30px; }
+  .fbtn[aria-pressed="true"] { border-color: var(--blue); background: var(--blueBg); color: var(--ink); }
+  .fbtn:focus-visible, .hsearch:focus-visible, .hsel:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .hsearch, .hsel { background: var(--panel2); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 5px 10px; font: inherit; font-size: 13px; min-height: 30px; }
+  .hsearch { min-width: 220px; flex: 1; max-width: 340px; }
+  .day > summary { list-style: none; display: flex; justify-content: space-between; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); color: var(--ink); font-weight: 600; font-size: 14px; }
+  .day > summary > span:first-child { flex: 1; text-align: left; }
+  .day > summary::-webkit-details-marker { display: none; }
+  .day > summary::before { content: '▸'; color: var(--muted); margin-right: 8px; } .day[open] > summary::before { content: '▾'; }
+  .hrow { display: grid; grid-template-columns: 70px 118px 120px 1fr; gap: 10px; padding: 7px 0 7px 4px; border-top: 1px dashed #1c222c; align-items: start; font-size: 13px; }
+  .hrow > span:first-child { white-space: nowrap; }
+  .clamp3 { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .hrow .k { font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+  .hrow.new { background: linear-gradient(90deg, rgba(91,157,255,.10), transparent 60%); }
+  .open-btn { display: block; margin-top: 2px; background: none; border: 0; color: var(--blue); cursor: pointer; font: inherit; font-size: 12px; padding: 0; text-decoration: underline; }
+  @media (max-width: 760px) { .hrow { grid-template-columns: 44px 1fr; } .hrow .who { grid-column: 2; } .hrow .body { grid-column: 1 / -1; } }
+  dialog { background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 12px; width: min(900px, 94vw); max-height: 86vh; padding: 0; }
+  dialog::backdrop { background: rgba(0,0,0,.6); }
+  dialog pre { margin: 0; padding: 16px 20px; white-space: pre-wrap; font: 13px/1.55 "JetBrains Mono", Consolas, monospace; color: var(--soft); overflow: auto; max-height: 72vh; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="head">
+    <div>
+      <h1>TALLY_Accounting · team board</h1>
+      <div class="muted small" id="sub">Waiting for data…</div>
+    </div>
+    <span class="chip" id="live" style="background:var(--redBg);color:var(--red)"><span class="dot" style="background:var(--red)"></span>Connecting</span>
+  </header>
+
+  <div class="counters" id="counters"></div>
+
+  <div class="grid">
+    <!-- left: the questions you answer here -->
+    <div class="col">
+      <section class="panel">
+        <div class="head"><h2 style="color:var(--amber)">Questions for you</h2><span class="muted small">Pick an option, add a note if you like, press Send. The lead reads it before the next step.</span></div>
+        <div id="questions" style="display:flex;flex-direction:column;gap:14px"></div>
+        <details><summary>Answered (<span id="answeredCount">0</span>)</summary><div id="answered"></div></details>
+      </section>
+      <section class="panel">
+        <div class="head"><h2>Latest results</h2><span class="muted small">team/results</span></div>
+        <div id="results"></div>
+      </section>
+    </div>
+
+    <!-- right: where we are, team, log -->
+    <div class="col">
+      <section class="panel">
+        <h2>Where we are</h2>
+        <div class="ringbox">
+          <svg viewBox="0 0 96 96" width="96" height="96" role="img" aria-label="Steps done" id="ring"></svg>
+          <div><div style="font-weight:600" id="phaseTitle">–</div><div class="muted small" id="phaseLine"></div></div>
+        </div>
+        <div id="steps"></div>
+      </section>
+      <section class="panel">
+        <div class="head"><h2>Team now</h2><span class="muted small mono" id="teamName"></span></div>
+        <div id="team"></div>
+        <div class="muted small" id="notInTeam"></div>
+      </section>
+      <section class="panel">
+        <div class="head"><h2>Live now</h2><span class="muted small">last 12 · full list in History below</span></div>
+        <div class="log" id="feed"></div>
+      </section>
+    </div>
+  </div>
+
+  <section class="panel" id="historyPanel">
+    <div class="head"><h2>History · everything done</h2><span class="muted small" id="histCount"></span></div>
+    <div class="filters" role="group" aria-label="Show">
+      <span id="hfilters"></span>
+      <select class="hsel" id="hwho" aria-label="Who"></select>
+      <input class="hsearch" id="hq" type="search" placeholder="Search history (e.g. EV-005, engine, Q-01)" aria-label="Search history">
+    </div>
+    <div id="history"></div>
+  </section>
+
+  <section class="panel">
+    <details><summary>Rules the team reads before each task: lessons (<span id="lessonCount">0</span>)</summary><div id="lessons"></div></details>
+    <details><summary>Open gaps by owner (<span id="gapCount">0</span>)</summary><div id="gaps"></div></details>
+    <details><summary>All events by area</summary><div id="areas"></div></details>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+<dialog id="viewer" aria-labelledby="viewerTitle"><div class="head" style="padding:12px 20px;border-bottom:1px solid var(--line)"><b id="viewerTitle" class="mono"></b><button type="button" class="fbtn" id="viewerClose">Close (Esc)</button></div><pre id="viewerText"></pre></dialog>
+
+<script>
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const md = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<span class="mono">$1</span>');
+const $ = (id) => document.getElementById(id);
+const ago = (iso) => { if (!iso) return ''; const m = Math.round((Date.now() - Date.parse(iso)) / 60000); return m < 1 ? 'now' : m < 60 ? `${m} min` : m < 1440 ? `${Math.round(m / 60)} h` : `${Math.round(m / 1440)} d`; };
+const plain = (s) => String(s || '').replace(/^\[[^\]]+\]\s*/, '');
+const STATE = (s) => /^Done/.test(s) ? ['var(--green)', '✓ Done'] : /^In progress/.test(s) ? ['var(--blue)', 'Working'] : /^Reported/.test(s) ? ['var(--blue)', 'Reported']
+  : /^Blocked/.test(s) ? ['var(--red)', 'Blocked'] : /^Needs you/.test(s) ? ['var(--amber)', 'Needs you'] : /^Waiting/.test(s) ? ['var(--muted)', s] : ['var(--muted)', 'Not started'];
+const AGENT = { Working: 'var(--blue)', Idle: 'var(--green)', Blocked: 'var(--red)', Reported: 'var(--green)', 'Reported · review failed': 'var(--amber)', 'Not started': '#4a5262' };
+const SAY = { Working: 'working', Idle: 'waiting for the next task', Blocked: 'stopped by a check', Reported: 'reported', 'Reported · review failed': 'review failed', 'Not started': 'not started' };
+let last = null;
+const picked = {};   // question id -> option key (kept across live updates)
+const notes = {};    // question id -> note text
+
+function counters(d) {
+  const st = d.stages || { rows: [] }, open = (d.questions || []).filter((q) => q.status === 'open').length;
+  const done = st.rows.filter((r) => /^Done/.test(r.state)).length, active = d.agents.filter((a) => a.inTeam).length;
+  const items = [
+    ['Questions', open, open > 0], ['Steps', `${done}/${st.rows.length}`, false], ['Agents', active, false],
+    ['Events certified', `${d.events.counts.certified || 0}/${d.events.total}`, false], ['Redo', d.quality.redo, d.quality.redo > 0],
+    ['First pass', d.quality.firstPass === null ? '—' : d.quality.firstPass + '%', false], ['Tally checks', `${d.needs.tallyChecks.open}/${d.needs.tallyChecks.total}`, d.needs.tallyChecks.open > 0],
+    ['Done today', new Set((d.history || []).filter((h) => h.day === new Date().toLocaleDateString('sv') && ['finished', 'reported', 'acted'].includes(h.kind)).map((h) => h.title)).size, false],
+    ['Lessons', d.lessons.length, false],
+  ];
+  $('counters').innerHTML = items.map(([k, v, hot]) => `<div class="ctr${hot ? ' hot' : ''}"><div class="k">${k}</div><div class="v">${esc(v)}</div></div>`).join('');
+}
+
+function questionCard(q) {
+  const sel = picked[q.id];
+  return `<article class="q open" data-q="${esc(q.id)}">
+    <div class="head"><span class="chip" style="background:${q.kind === 'Approve' ? 'var(--redBg)' : 'var(--amberBg)'};color:${q.kind === 'Approve' ? 'var(--red)' : 'var(--amber)'}">${esc(q.kind)} · ${esc(q.id)}</span><span class="muted small">${esc(q.event)} · asked by ${esc(q.from)}</span></div>
+    <h3>${esc(q.title)}</h3>
+    <div><div class="lab">The problem</div><div style="color:var(--soft)">${md(q.problem)}</div></div>
+    <div><div class="lab">Why it matters</div><div style="color:var(--soft)">${md(q.why)}</div></div>
+    <div><div class="lab">Your choices</div><div class="opts">${(q.options || []).map((o) => `<button type="button" class="opt${sel === o.key ? ' sel' : ''}" data-q="${esc(q.id)}" data-k="${esc(o.key)}" aria-pressed="${sel === o.key}">
+      <span class="key">${esc(o.key)}</span><span><b>${esc(o.label)}</b>${q.recommend === o.key ? ' <span class="chip" style="background:var(--greenBg);color:var(--green)">recommended</span>' : ''}<br><span class="small" style="color:var(--soft)">${md(o.means)}</span></span></button>`).join('')}</div></div>
+    ${q.recommend ? `<div class="rec"><b>Team's advice: ${esc(q.recommend)}.</b> ${md(q.recommendWhy)}</div>` : ''}
+    <label class="lab" for="note-${esc(q.id)}">Your note (optional)</label>
+    <textarea id="note-${esc(q.id)}" data-q="${esc(q.id)}" placeholder="Anything the team should know">${esc(notes[q.id] || '')}</textarea>
+    <button type="button" class="send" data-send="${esc(q.id)}" ${sel || (notes[q.id] || '').trim() ? '' : 'disabled'}>Send answer</button>
+  </article>`;
+}
+
+function render(d) {
+  last = d;
+  const st = d.stages || { rows: [] };
+  $('sub').textContent = `Measure: Swasthik's event library (${d.events.total} events) · updated ${new Date(d.at).toLocaleTimeString()}`;
+  counters(d);
+
+  // questions: keep focus and typing when the page updates
+  const qs = d.questions || [];
+  const open = qs.filter((q) => q.status === 'open');
+  const active = document.activeElement;
+  const typing = active && active.tagName === 'TEXTAREA';
+  if (!typing) $('questions').innerHTML = open.map(questionCard).join('') || '<div class="empty">No open questions. The team is not waiting for you.</div>';
+  const ans = qs.filter((q) => q.status !== 'open');
+  $('answeredCount').textContent = ans.length;
+  $('answered').innerHTML = ans.map((q) => `<div style="padding:8px 0;border-top:1px solid var(--line)"><b>${esc(q.id)}</b> ${esc(q.title)}<div class="small" style="color:var(--green)">${esc(q.answer ? (q.answer.choice ? q.answer.choice + ' · ' + q.answer.label : 'note') : q.status)}${q.answer && q.answer.note ? ' — ' + esc(q.answer.note) : ''}</div><div class="muted small">${q.status === 'closed' ? 'acted on' + (q.done ? ': ' + esc(q.done) : '') : 'waiting for the lead to act'}</div></div>`).join('');
+
+  // ring + steps
+  const total = st.rows.length || 1, done = st.rows.filter((r) => /^Done/.test(r.state)).length, C = 2 * Math.PI * 38;
+  $('ring').innerHTML = `<circle cx="48" cy="48" r="38" fill="none" stroke="#222a37" stroke-width="8"/><circle cx="48" cy="48" r="38" fill="none" stroke="var(--blue)" stroke-width="8" stroke-linecap="round" stroke-dasharray="${(C * done) / total} ${C}" transform="rotate(-90 48 48)"/><text x="48" y="54" text-anchor="middle" font-size="20" font-weight="700" fill="var(--ink)" font-family="JetBrains Mono, Consolas, monospace">${done}/${st.rows.length}</text>`;
+  $('phaseTitle').textContent = st.title ? st.title.replace(/\s*\(from[^)]*\)/, '') : 'No phase in team/plan.md';
+  const waitingYou = st.rows.filter((r) => /^Blocked|^Needs you/.test(r.state)).length;
+  $('phaseLine').textContent = `${done} of ${st.rows.length} steps done${waitingYou ? ` · ${waitingYou} waiting for your answer` : ''}`;
+  $('steps').innerHTML = st.rows.map((r) => { const [fg, label] = STATE(r.state); return `<div class="step" title="${esc('Done when: ' + r.doneWhen)}"><div class="num" style="border-color:${fg};color:${fg}">${esc(r.id)}</div>
+    <div style="min-width:0"><div style="font-weight:600;font-size:13px">${esc(plain(r.subject))}</div><div class="muted small">${esc(r.who)}</div></div><span class="small" style="color:${fg};font-weight:600">${esc(label)}</span></div>`; }).join('');
+
+  const inTeam = d.agents.filter((a) => a.inTeam), others = d.agents.filter((a) => !a.inTeam && a.name !== 'lead');
+  $('teamName').textContent = d.team || '';
+  $('team').innerHTML = inTeam.map((a) => `<div class="agent"><span class="dot" style="background:${AGENT[a.state] || '#4a5262'}"></span><div style="min-width:0"><div><b>${esc(a.name)}</b> <span class="muted small">· ${esc(a.role)}</span></div><div class="muted small clamp">${esc(SAY[a.state] || a.state)}${a.current ? ' · ' + esc(plain(a.current)) : ''}</div></div><span class="muted small">${ago(a.lastAt)}</span></div>`).join('') || '<div class="empty">No team running. Start it from a terminal (team/README.md).</div>';
+  $('notInTeam').textContent = others.length ? `Not in this wave: ${others.map((a) => a.name).join(', ')}` : '';
+
+  const seenIdle = new Set();
+  const feed = d.feed.filter((f) => { if (f.event !== 'TeammateIdle') return true; const k = f.teammate || 'lead'; if (seenIdle.has(k)) return false; seenIdle.add(k); return true; });
+  $('feed').innerHTML = feed.slice(0, 12).map((f) => {
+    const what = f.blocked ? `<span style="color:var(--red)">stopped: ${esc(f.reason)}</span>` : f.event === 'TaskCompleted' ? `<span style="color:var(--green)">finished</span> ${esc(plain(f.subject))}`
+      : f.event === 'TaskCreated' ? `got task: ${esc(plain(f.subject))}` : f.event === 'TeammateIdle' ? '<span class="muted">waiting</span>' : f.event === 'Answered' ? `<span style="color:var(--amber)">answered</span> ${esc(f.subject)}` : esc(f.event);
+    return `<div><span class="muted">${ago(f.t)}</span><b>${esc(f.teammate || 'lead')}</b><span class="clamp">${what}</span></div>`;
+  }).join('') || '<div class="empty">Nothing yet.</div>';
+
+  $('results').innerHTML = d.results.slice(0, 6).map((r) => {
+    const rv = r.reviews ? (r.passed ? ['var(--green)', 'review passed'] : ['var(--amber)', `review failed${r.redo ? ' · redo ' + r.redo : ''}`]) : ['var(--muted)', 'not reviewed'];
+    return `<div style="padding:10px 0;border-top:1px solid var(--line)"><div class="head"><b>${esc(plain(r.title.replace(/^T\S+\s*·\s*/, '')))}</b><span class="small" style="color:${rv[0]};font-weight:600">${rv[1]}</span></div>
+      <div class="muted small">${esc(r.agent)} · ${esc(r.task)} · ${ago(new Date(r.updated).toISOString())} ago</div><div class="small clamp" style="color:var(--soft)">${md(r.result)}</div></div>`;
+  }).join('') || '<div class="empty">Nothing back yet.</div>';
+
+  renderHistory(d);
+  $('lessonCount').textContent = d.lessons.length;
+  $('lessons').innerHTML = d.lessons.map((l) => `<div style="padding:6px 0;border-top:1px solid var(--line)"><span class="mono" style="color:var(--amber)">${esc(l.id)}</span> <b>${esc(l.rule)}</b> <span class="muted small">· ${esc(l.area)}${l.brokenAgain ? ` · broken ${l.brokenAgain}×` : ''}</span></div>`).join('');
+  $('gapCount').textContent = d.gaps.length;
+  $('gaps').innerHTML = `<table><tr><th>Id</th><th>Gap</th><th>Owner</th><th>State</th></tr>${d.gaps.map((g) => `<tr><td class="mono">${esc(g.id)}</td><td>${esc(g.gap)}</td><td class="muted">${esc(g.owner)}</td><td class="muted">${esc(g.state)}</td></tr>`).join('')}</table>`;
+  $('areas').innerHTML = `<table><tr><th>Area</th><th>Events</th><th>Certified</th><th>Posts</th><th>Blocked</th></tr>${d.events.areas.map((a) => `<tr><td>${esc(a.area)}</td><td class="mono">${a.total}</td><td class="mono">${a.certified || 0}</td><td class="mono">${a.posts || 0}</td><td class="mono">${a.blocked || 0}</td></tr>`).join('')}</table>`;
+}
+
+// option clicks, notes, send
+document.addEventListener('click', async (e) => {
+  const opt = e.target.closest('.opt');
+  if (opt) { picked[opt.dataset.q] = opt.dataset.k; if (last) render(last); return; }
+  const send = e.target.closest('[data-send]');
+  if (send) {
+    const id = send.dataset.send; send.disabled = true; send.textContent = 'Sending…';
+    try {
+      const r = await fetch('/api/answer', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, choice: picked[id] || '', note: notes[id] || '' }) });
+      const j = await r.json();
+      if (!j.ok) throw new Error(j.error || 'not saved');
+      delete picked[id]; delete notes[id];
+      toast(`${id} answered. The lead will read it before the next step.`);
+    } catch (err) { send.disabled = false; send.textContent = 'Send answer'; toast('Not saved: ' + err.message, true); }
+  }
+});
+document.addEventListener('input', (e) => {
+  if (e.target.tagName === 'TEXTAREA' && e.target.dataset.q) {
+    notes[e.target.dataset.q] = e.target.value;
+    const b = document.querySelector(`[data-send="${CSS.escape(e.target.dataset.q)}"]`);
+    if (b) b.disabled = !(picked[e.target.dataset.q] || e.target.value.trim());
+  }
+});
+document.addEventListener('focusout', (e) => { if (e.target.tagName === 'TEXTAREA' && last) setTimeout(() => { if (document.activeElement.tagName !== 'TEXTAREA') render(last); }, 0); });
+function toast(msg, bad) { const t = $('toast'); t.textContent = msg; t.style.display = 'block'; t.style.color = bad ? 'var(--red)' : 'var(--green)'; clearTimeout(t._h); t._h = setTimeout(() => { t.style.display = 'none'; }, 4000); }
+
+
+// ---- history ----
+const PLURAL = { Finished: 'finished', Reported: 'reported', Blocked: 'blocked', 'Sent back': 'sent back', Started: 'started', 'You answered': 'answered by you', 'Acted on': 'acted on', Decision: 'decisions', 'Day note': 'day notes' };
+const KIND = {
+  finished: ['var(--green)', 'Finished'], reported: ['var(--green)', 'Reported'], blocked: ['var(--red)', 'Blocked'], stopped: ['var(--amber)', 'Sent back'],
+  started: ['var(--blue)', 'Started'], answered: ['var(--amber)', 'You answered'], acted: ['var(--green)', 'Acted on'], decision: ['#b59cff', 'Decision'], daynote: ['var(--soft)', 'Day note'],
+};
+const GROUPS = [['all', 'All', null], ['done', 'Done', ['finished', 'reported', 'acted']], ['you', 'Your answers & decisions', ['answered', 'decision']],
+  ['problems', 'Blocked & sent back', ['blocked', 'stopped']], ['started', 'Started', ['started']], ['daynote', 'Daily notes', ['daynote']]];
+const hstate = { group: 'all', who: '', q: '', open: new Set() };
+const dayName = (day) => { const d = new Date(day + 'T00:00:00'); const today = new Date(); today.setHours(0, 0, 0, 0);
+  const diff = Math.round((today - d) / 86400000); const nice = d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
+  return diff === 0 ? `Today · ${nice}` : diff === 1 ? `Yesterday · ${nice}` : nice; };
+function renderHistory(d) {
+  const all = d.history || [];
+  const inGroup = (h, g) => { const k = (GROUPS.find((x) => x[0] === g) || [])[2]; return !k || k.includes(h.kind); };
+  $('hfilters').innerHTML = GROUPS.map(([g, label]) => `<button type="button" class="fbtn" data-hg="${g}" aria-pressed="${hstate.group === g}">${label} <span class="muted">${all.filter((h) => inGroup(h, g)).length}</span></button>`).join(' ');
+  const whos = [...new Set(all.map((h) => h.who).filter(Boolean))].sort();
+  if ($('hwho').dataset.sig !== whos.join('|')) { $('hwho').innerHTML = `<option value="">Everyone</option>` + whos.map((w) => `<option value="${esc(w)}">${esc(w)}</option>`).join(''); $('hwho').value = hstate.who; $('hwho').dataset.sig = whos.join('|'); }
+  const q = hstate.q.toLowerCase();
+  const rows = all.filter((h) => inGroup(h, hstate.group) && (!hstate.who || h.who === hstate.who) && (!q || `${h.title} ${h.detail || ''} ${h.who}`.toLowerCase().includes(q)));
+  $('histCount').textContent = `${rows.length} of ${all.length} entries · ${new Set(all.map((h) => h.day)).size} days`;
+  const days = [];
+  for (const h of rows) { let g = days[days.length - 1]; if (!g || g.day !== h.day) days.push(g = { day: h.day, items: [] }); g.items.push(h); }
+  const first2 = new Set(days.slice(0, 2).map((g) => g.day));
+  $('history').innerHTML = days.map((g) => {
+    const open = hstate.open.has(g.day) || (!hstate.open.has('!' + g.day) && (first2.has(g.day) || q || hstate.who));
+    const tally = {}; for (const h of g.items) tally[KIND[h.kind][1]] = (tally[KIND[h.kind][1]] || 0) + 1;
+    return `<details class="day" data-day="${g.day}" ${open ? 'open' : ''}><summary><span>${esc(dayName(g.day))}</span><span class="muted small" style="font-weight:400">${Object.entries(tally).map(([k, n]) => `${n} ${n === 1 ? k.toLowerCase().replace('day note', 'day note').replace('decision', 'decision') : PLURAL[k]}`).join(' · ')}</span></summary>
+      ${g.items.map((h) => { const [fg, label] = KIND[h.kind]; const fresh = h.t && Date.now() - Date.parse(h.t) < 15 * 60000;
+        return `<div class="hrow${fresh ? ' new' : ''}"><span class="muted mono small">${h.t ? new Date(h.t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '—'}</span>
+        <span class="k" style="color:${fg}">${label}${h.again ? ' again' : ''}${h.times > 1 ? ` ×${h.times}` : ''}${fresh ? ' · new' : ''}</span>
+        <span class="who small"><b>${esc(h.who)}</b></span>
+        <span class="body" style="min-width:0"><span style="color:var(--ink)">${md(plain(h.title))}</span>${h.detail ? `<div class="small clamp3" style="color:var(--soft)" title="${esc(h.detail)}">${md(h.detail)}</div>` : ''}${h.review ? `<div class="small clamp3" style="color:${/pass/i.test(h.review) ? 'var(--green)' : 'var(--amber)'}" title="${esc(h.review)}">${esc(h.review)}</div>` : ''}${h.file ? `<button type="button" class="open-btn" data-file="${esc(h.file)}">Open ${esc(h.file)}</button>` : ''}</span></div>`; }).join('')}
+    </details>`;
+  }).join('') || '<div class="empty">Nothing matches.</div>';
+}
+document.addEventListener('click', async (e) => {
+  const fb = e.target.closest('[data-hg]'); if (fb) { hstate.group = fb.dataset.hg; if (last) renderHistory(last); return; }
+  const of = e.target.closest('[data-file]');
+  if (of) { const f = of.dataset.file; $('viewerTitle').textContent = f; $('viewerText').textContent = 'Loading…'; $('viewer').showModal();
+    try { const r = await fetch('/api/file?f=' + encodeURIComponent(f)); $('viewerText').textContent = r.ok ? await r.text() : 'Not found.'; } catch { $('viewerText').textContent = 'Could not load.'; } }
+  if (e.target.id === 'viewerClose') $('viewer').close();
+});
+document.addEventListener('toggle', (e) => { const el = e.target; if (!el.classList || !el.classList.contains('day')) return;
+  const day = el.dataset.day; if (el.open) { hstate.open.add(day); hstate.open.delete('!' + day); } else { hstate.open.delete(day); hstate.open.add('!' + day); } }, true);
+$('hwho').addEventListener('change', (e) => { hstate.who = e.target.value; if (last) renderHistory(last); });
+$('hq').addEventListener('input', (e) => { hstate.q = e.target.value.trim(); if (last) renderHistory(last); });
+
+function connect() {
+  const src = new EventSource('/events');
+  src.onopen = () => { $('live').innerHTML = '<span class="dot" style="background:var(--green)"></span>Live'; $('live').style.cssText = 'background:var(--greenBg);color:var(--green)'; };
+  src.onmessage = (m) => { try { render(JSON.parse(m.data)); } catch (err) { console.error(err); } };
+  src.onerror = () => { $('live').innerHTML = '<span class="dot" style="background:var(--red)"></span>Reconnecting'; $('live').style.cssText = 'background:var(--redBg);color:var(--red)'; };
+}
+connect();
+setInterval(() => { if (last && !(document.activeElement && document.activeElement.tagName === 'TEXTAREA')) render(last); }, 60000);
+</script>
+</body>
+</html>

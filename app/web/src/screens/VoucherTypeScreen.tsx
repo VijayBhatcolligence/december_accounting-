@@ -2,7 +2,7 @@
 // (Event 001 screenshots setup_10a and setup_10b). The server builds every voucher number from these.
 import { useEffect, useState } from 'react';
 import { get, post } from '../api';
-import { Done, Field, Panel, Problem, useLoad, useSave } from '../ui';
+import { Done, Field, NotSaved, Panel, Problem, useLoad, useSave } from '../ui';
 import { SendsPanel } from './sends';
 
 type Restart = { applicableFrom: string; startingNumber: number; periodicity: 'daily' | 'weekly' | 'monthly' | 'yearly' | 'never' };
@@ -52,6 +52,7 @@ export function VoucherTypeScreen({ code = 'SALES' }: { code?: string }) {
 
   return (
     <Panel title="Voucher Type Alteration" sub={`${n.name} · numbering`} onSave={save} busy={s.busy}>
+      <NotSaved>The engine numbers invoices itself (SI/26-27/0001…). Setting a series comes with its setup routes (E7, next week).</NotSaved>
       <div className="voucher-head">
         <Field label="Name"><input value={n.name} readOnly /></Field>
         <Field label="Method of Voucher Numbering">

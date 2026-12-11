@@ -1,0 +1,123 @@
+OK     0 GET    rec 200 live 200 -> | Read the books (pick the one for 'From')
+OK     1 GET    rec 200 live 200 -> | Read the accounts of the book
+DIFF   2 GET    rec 200 live 404 -> | Read the periods (open / closed)
+OK     3 GET    rec 200 live 200 -> | Read the approved rule for invoice_approved
+OK     4 POST   rec 200 live 200 -> | Preview the lines (nothing stored)
+OK     5 POST   rec 201 live 201 -> | Post the entry on Approve
+OK     6 POST   rec 200 live 200 -> | Send the same voucher again (retry)
+OK     7 GET    rec 200 live 200 -> | Read the entry back
+OK     8 GET    rec 200 live 200 -> | Find the entry by your record's key
+OK     9 GET    rec 200 live 200 -> | Ganesh's party ledger
+OK    10 GET    rec 200 live 200 -> | Ganesh's open items (unpaid bills)
+OK    11 GET    rec 200 live 200 -> | Trial balance
+OK    12 GET    rec 200 live 200 -> | The book's entries (day book)
+OK    13 GET    rec 200 live 200 -> | Sales by customer
+DIFF  14 GET    rec 200 live 404 -> | The engine's words
+OK    15 POST   rec 422 live 422 repeated_invoice_no->repeated_invoice_no | Same invoice number on a new record
+OK    16 POST   rec 422 live 422 source_key_reused->source_key_reused | Same key, changed values
+OK    17 POST   rec 422 live 422 maker_is_checker->maker_is_checker | Maker is the checker
+OK    18 POST   rec 422 live 422 lines_do_not_match_rule->lines_do_not_match_rule | Lines that differ from the rule
+OK    19 POST   rec 422 live 422 account_not_allowed->account_not_allowed | An account the rule does not allow (Cash for income)
+OK    20 POST   rec 422 live 422 source_key_required->source_key_required | No source_key
+OK    21 POST   rec 422 live 422 app_extras_not_supported->app_extras_not_supported | Sending app_extras (removed 8-Dec)
+OK    22 POST   rec 422 live 422 fastapi_validation->fastapi_validation | A field missing (FastAPI's own 422)
+OK    23 POST   rec 422 live 422 idempotency_key_required->idempotency_key_required | Manual journal without Idempotency-Key
+OK    24 POST   rec 201 live 201 -> | Manual journal (Journal voucher)
+OK    25 POST   rec 422 live 422 manual_journal_not_allowed->manual_journal_not_allowed | Manual journal on a control account
+OK    26 POST   rec 201 live 201 -> | Cancel the invoice (reversal)
+OK    27 POST   rec 422 live 422 entry_already_reversed->entry_already_reversed | Reverse it again
+DIFF  28 POST   rec 200 live 404 -> | Close November
+OK    29 POST   rec 422 live 422 period_closed->period_closed | Post into the closed month
+DIFF  30 POST   rec 200 live 404 -> | Re-open November
+OK    31 POST   rec 201 live 201 -> | Add an account
+DIFF  32 POST   rec 422 live 404 not_own_company-> | Create a book
+DIFF  33 POST   rec 404 live 404 book_not_found-> | Add its fiscal year (12 months, open)
+OK    34 GET    rec 200 live 200 -> | Trial balance after the cancel
+OK    35 GET    rec 200 live 200 -> | Tax codes (GST18, GST0)
+OK    36 GET    rec 200 live 200 -> | Our tax registrations
+OK    37 GET    rec 200 live 200 -> | Items
+OK    38 GET    rec 200 live 200 -> | The book's stock method (not set yet)
+OK    39 PUT    rec 200 live 200 -> | Set the stock method: perpetual
+OK    40 GET    rec 200 live 200 -> | Peek: the next invoice number
+OK    41 POST   rec 201 live 201 -> | Save the invoice as a draft (no number, nothing posted)
+OK    42 POST   rec 200 live 200 -> | Send the same draft again (same app key)
+OK    43 POST   rec 422 live 422 source_key_reused->source_key_reused | Same app key, another amount
+OK    44 GET    rec 200 live 200 -> | Find the invoice by the app's key
+OK    45 PUT    rec 200 live 200 -> | Save the draft again (version 1)
+OK    46 PUT    rec 409 live 409 document_changed->document_changed | Save it with the old version again
+OK    47 PUT    rec 422 live 422 source_key_fixed->source_key_fixed | Change the app key on the draft
+OK    48 POST   rec 422 live 422 income_account_not_allowed->income_account_not_allowed | A line naming Cash as its Sales ledger
+OK    49 GET    rec 200 live 200 -> | Preview the draft's entry
+OK    50 POST   rec 422 live 422 tax_invalid->tax_invalid | Tax that is not 18% (SGST 0)
+OK    51 POST   rec 201 live 201 -> | A line with no tax code
+OK    52 POST   rec 422 live 422 unknown_field->unknown_field | Approve with issue_goods (removed 10-Dec)
+OK    53 POST   rec 200 live 200 -> | Approve: number + entry, all or nothing (no goods)
+OK    54 POST   rec 200 live 200 -> | Approve again (double click)
+OK    55 POST   rec 201 live 201 -> | Goods out for the invoice: the app's own call
+OK    56 GET    rec 200 live 200 -> | Preview after approval (final: the posted entry)
+OK    57 GET    rec 200 live 200 -> | Read the document
+OK    58 GET    rec 200 live 200 -> | The book's invoices
+OK    59 GET    rec 200 live 200 -> | Read its entry from the books
+OK    60 POST   rec 201 live 201 -> | Save a draft with no customer
+OK    61 POST   rec 422 live 422 customer_required->customer_required | Approve it
+OK    62 POST   rec 201 live 201 -> | Save another draft
+OK    63 POST   rec 422 live 422 maker_is_checker->maker_is_checker | Approve with maker = checker
+OK    64 POST   rec 201 live 201 -> | Save a credit note against the invoice (10 valves)
+OK    65 GET    rec 200 live 200 -> | Preview the credit note
+OK    66 POST   rec 200 live 200 -> | Approve the credit note
+OK    67 POST   rec 201 live 201 -> | A second credit note for 95 valves
+OK    68 POST   rec 422 live 422 credit_exceeds_invoice->credit_exceeds_invoice | Approve it (more than is left)
+OK    69 POST   rec 422 live 422 credit_note_mismatch->credit_note_mismatch | A credit note with another GSTIN
+OK    70 POST   rec 422 live 422 reason_required->reason_required | A debit note with no reason
+OK    71 POST   rec 201 live 201 -> | Save a debit note against the invoice (200 a valve more)
+OK    72 GET    rec 200 live 200 -> | Preview the debit note
+OK    73 POST   rec 200 live 200 -> | Approve the debit note (DN number + entry, no goods)
+OK    74 GET    rec 200 live 200 -> | Read the debit note's entry
+OK    75 POST   rec 422 live 422 invoice_has_credit_notes->invoice_has_credit_notes | Cancel the invoice while it has a credit note
+OK    76 POST   rec 201 live 201 -> | Goods out on a delivery challan (5 valves)
+OK    77 POST   rec 200 live 200 -> | Send the same movement again
+OK    78 POST   rec 201 live 201 -> | 2 valves come back (return at the issue's cost)
+OK    79 POST   rec 422 live 422 return_exceeds_issue->return_exceeds_issue | Return 10 of that issue
+OK    80 POST   rec 422 live 422 item_not_goods->item_not_goods | Move a service item
+OK    81 POST   rec 422 live 422 source_key_required->source_key_required | A movement with no source_key
+OK    82 POST   rec 201 live 201 -> | A second invoice (to be paid)
+OK    83 POST   rec 200 live 200 -> | Approve the second invoice
+DIFF  84 POST   rec 201 live 404 -> | 1. Record an advance (banking: awaiting posting)
+DIFF  85 POST   rec 200 live 404 -> | Record it again (same number)
+OK    86 POST   rec 201 live 201 -> | 2. Post its posting_request to the books
+DIFF  87 POST   rec 200 live 404 -> | 3. Tell banking it is posted
+DIFF  88 POST   rec 201 live 404 -> | Adjust the advance against the invoice
+OK    89 POST   rec 201 live 201 -> | Post the adjustment
+DIFF  90 POST   rec 200 live 404 -> | Mark the adjustment posted
+DIFF  91 POST   rec 422 live 404 maker_is_checker-> | A receipt with maker = checker
+DIFF  92 POST   rec 422 live 404 excess_not_placed-> | A receipt with money left over and no excess_as
+DIFF  93 POST   rec 201 live 404 -> | A receipt allocating more than is open (recorded)
+DIFF  94 POST   rec 422 live 201 allocation_exceeds_open-> | Post it: the books refuse it
+DIFF  95 POST   rec 201 live 404 -> | Receive the rest: 4,90,000 against the invoice
+OK    96 POST   rec 201 live 201 -> | Post the receipt
+DIFF  97 POST   rec 200 live 404 -> | Mark the receipt posted
+DIFF  98 GET    rec 200 live 404 -> | Half-done work (awaiting posting)
+OK    99 GET    rec 200 live 200 -> | Ganesh's open items after payment
+DIFF 100 GET    rec 200 live 404 -> | The book's number series
+DIFF 101 POST   rec 422 live 404 fiscal_year_not_found-> | Next year's series before the book has 2027-28
+DIFF 102 POST   rec 201 live 404 -> | Add fiscal year 2027-28 to the book
+DIFF 103 POST   rec 201 live 404 -> | Set up next year's invoice series, starting at 0420
+DIFF 104 POST   rec 409 live 404 series_exists-> | The same series again
+DIFF 105 POST   rec 201 live 404 -> | Create a stock item
+DIFF 106 POST   rec 200 live 404 -> | Send the same item again
+DIFF 107 POST   rec 409 live 404 item_name_taken-> | Another item with that name (other case, outer spaces)
+DIFF 108 POST   rec 201 live 404 -> | A name that differs only by an inner space
+DIFF 109 DELETE rec 409 live 404 item_in_use-> | Delete an item used on an invoice
+DIFF 110 POST   rec 201 live 404 -> | P&C: create a customer (Tally ledger)
+DIFF 111 POST   rec 200 live 404 -> | P&C: send it again
+DIFF 112 POST   rec 422 live 404 address_required-> | P&C: no address
+DIFF 113 POST   rec 201 live 404 -> | P&C: attach our ledger id to Ganesh
+OK   114 POST   rec 200 live 200 -> | Cancel the debit note (reversal)
+OK   115 POST   rec 200 live 200 -> | Cancel the credit note (reversal)
+OK   116 POST   rec 200 live 200 -> | Cancel the invoice: its entry only
+OK   117 POST   rec 201 live 201 -> | Goods back for the cancelled invoice (return against the iss
+OK   118 GET    rec 400 live 400 workspace_required->workspace_required | No X-Workspace-Id header
+OK   119 POST   rec 422 live 422 unknown_field->unknown_field | An unknown field on an invoice line (godown)
+OK   120 GET    rec 200 live 200 -> | The field report: what apps sent that has no place
+OK   121 GET    rec 200 live 200 -> | Trial balance at the end
+same: 90 of 122

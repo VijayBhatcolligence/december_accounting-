@@ -1,5 +1,9 @@
 # Our app against the real P&C (main @ 60a7a50, copied 2-Dec-2026)
 
+> **Checked 10-Dec-2026:** forge P&C still `9f9e1a6`. The **engine P&C now creates a customer or supplier** (PR #87): Tally's Create Ledger under Sundry Debtors / Creditors can go to `POST /parties-and-contacts/parties`, with our ledger id as `source_key`. Field by field: [02_engine_pnc_write_api.md](../../docs/parties_contacts/02_engine_pnc_write_api.md) §3 and §7.
+>
+> **Checked 09-Dec-2026:** forge P&C `main` still `9f9e1a6`, no change. The engine's own P&C (which the engine reads today) now has city and PIN for the round-2 customers, and a draft for bill-to / ship-to defaults: see [00_pnc_what_we_have.md §10](../../docs/parties_contacts/00_pnc_what_we_have.md).
+>
 > **Checked 07-Dec-2026:** P&C `main` is now `9f9e1a6`. The schema, model and proposals are unchanged, so this note still holds. Only change: the draft PR #57 is merged as "under discussion" (not in the model).
 
 | Date | Who | Input | Effect |

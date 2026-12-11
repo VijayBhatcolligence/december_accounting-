@@ -1,0 +1,19 @@
+keys ['book_id', 'as_of', 'total_debit', 'total_credit'] {'book_id': '380ae7ba-31e9-56e6-b297-9b36c299561f', 'as_of': '2026-12-31', 'total_debit': '1779000.00', 'total_credit': '1779000.00'}
+TB after: sum Dr 1779000.00 sum Cr 1779000.00
+TB before: sum Dr 1189000.00 sum Cr 1189000.00
+delta Output CGST -45000.00
+delta Output SGST -45000.00
+delta Sales – Domestic -500000.00
+delta Trade Receivables 590000.00
+retry doc id same: True status approved number SI/26-27/0004
+02_ctotals_before.json {"totals": [{"counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146", "amount": "590000.00", "side": "debit"}], "next_cursor": null}
+09_ctotals_after.json {"totals": [{"counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146", "amount": "1180000.00", "side": "debit"}], "next_cursor": null}
+Traceback (most recent call last):
+  File "<stdin>", line 15, in <module>
+AttributeError: 'NoneType' object has no attribute 'get'
+['final', 'document', 'number', 'preview', 'entry', 'reversal']
+False
+null
+rule_version 2 event invoice_approved src 92c94ed5-3f6e-453f-b9b2-0a9e5c7d55c7 SI/26-27/0004
+{"event_type": "invoice_approved", "rule_version": 2, "lines": [{"account_id": "f5ff1990-4be9-51a8-a7d4-0fc99b7add16", "side": "debit", "amount": "590000.00", "subledger_party_id": "dcd8f864-487a-52aa-81dd-35036b56a146", "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146", "bill": {"reference": "SI/26-27/0004", "own_date": "2026-12-02", "due_date": "2027-01-01"}, "details": {}}, {"account_id": "4319fa8c-e5fa-5708-add5-a68ba46cc31e", "side": "credit", "amount": "500000.00", "subledger_party_id": null, "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146", "bill": null, "details": {}}, {"account_id": "aa966ef5-f9f5-59f6-8c35-242ae508baae", "side": "credit", "amount": "45000.00", "subledger_party_id": null, "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146", "bill": null, "details": {}}, {"account_id": "aa88f665-17b5-5222-9bb9-667e83f3ec6c", "side": "credit", "amount": "45000.00", "subledger_party_id": null, "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146", "bill": null, "details": {}}], "warnings": []}
+SI/26-27/0004

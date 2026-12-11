@@ -31,6 +31,24 @@
   "status": 200,
   "response": [
    {
+    "account_id": "009e7d53-2122-5784-b6be-5d3c39fd0f7f",
+    "name": "Advance from Customers",
+    "nature": "liability",
+    "subledger_type": "party",
+    "manual_journal_allowed": false,
+    "control": true,
+    "postable": true
+   },
+   {
+    "account_id": "7e063ccf-203d-504a-a700-bf1076af0ada",
+    "name": "Bank Charges",
+    "nature": "expense",
+    "subledger_type": "none",
+    "manual_journal_allowed": true,
+    "control": false,
+    "postable": true
+   },
+   {
     "account_id": "2aa6c044-5b8e-5438-a981-1b60b57cd0af",
     "name": "Cash in Hand",
     "nature": "asset",
@@ -52,6 +70,15 @@
     "account_id": "176fba7f-039d-5e81-8078-cc45fa58bf91",
     "name": "Discount Allowed",
     "nature": "expense",
+    "subledger_type": "none",
+    "manual_journal_allowed": true,
+    "control": false,
+    "postable": true
+   },
+   {
+    "account_id": "acc39f9c-7397-56cb-900e-e19619feb028",
+    "name": "HDFC Bank",
+    "nature": "asset",
     "subledger_type": "none",
     "manual_journal_allowed": true,
     "control": false,
@@ -157,6 +184,15 @@
     "postable": true
    },
    {
+    "account_id": "1e96c6b7-79ea-514c-b010-18e82ce5f8c9",
+    "name": "TDS Receivable",
+    "nature": "asset",
+    "subledger_type": "none",
+    "manual_journal_allowed": true,
+    "control": false,
+    "postable": true
+   },
+   {
     "account_id": "f5ff1990-4be9-51a8-a7d4-0fc99b7add16",
     "name": "Trade Receivables",
     "nature": "asset",
@@ -221,7 +257,8 @@
      "bill_date": null,
      "number_series": "invoice",
      "number_date": false,
-     "fields": null
+     "fields": null,
+     "may_be_empty": false
     },
     {
      "name": "own_gstin",
@@ -235,7 +272,8 @@
      "bill_date": null,
      "number_series": null,
      "number_date": false,
-     "fields": null
+     "fields": null,
+     "may_be_empty": false
     },
     {
      "name": "invoice_date",
@@ -249,7 +287,8 @@
      "bill_date": null,
      "number_series": null,
      "number_date": true,
-     "fields": null
+     "fields": null,
+     "may_be_empty": false
     },
     {
      "name": "due_date",
@@ -263,7 +302,8 @@
      "bill_date": null,
      "number_series": null,
      "number_date": false,
-     "fields": null
+     "fields": null,
+     "may_be_empty": false
     },
     {
      "name": "counterparty_id",
@@ -277,7 +317,8 @@
      "bill_date": null,
      "number_series": null,
      "number_date": false,
-     "fields": null
+     "fields": null,
+     "may_be_empty": false
     },
     {
      "name": "counterparty_gstin",
@@ -291,7 +332,8 @@
      "bill_date": null,
      "number_series": null,
      "number_date": false,
-     "fields": null
+     "fields": null,
+     "may_be_empty": false
     },
     {
      "name": "place_of_supply",
@@ -305,7 +347,8 @@
      "bill_date": null,
      "number_series": null,
      "number_date": false,
-     "fields": null
+     "fields": null,
+     "may_be_empty": false
     },
     {
      "name": "tax_type",
@@ -322,7 +365,8 @@
      "bill_date": null,
      "number_series": null,
      "number_date": false,
-     "fields": null
+     "fields": null,
+     "may_be_empty": false
     },
     {
      "name": "taxable_value",
@@ -336,7 +380,8 @@
      "bill_date": null,
      "number_series": null,
      "number_date": false,
-     "fields": null
+     "fields": null,
+     "may_be_empty": false
     },
     {
      "name": "cgst",
@@ -350,7 +395,8 @@
      "bill_date": null,
      "number_series": null,
      "number_date": false,
-     "fields": null
+     "fields": null,
+     "may_be_empty": false
     },
     {
      "name": "sgst",
@@ -364,7 +410,8 @@
      "bill_date": null,
      "number_series": null,
      "number_date": false,
-     "fields": null
+     "fields": null,
+     "may_be_empty": false
     },
     {
      "name": "igst",
@@ -378,7 +425,8 @@
      "bill_date": null,
      "number_series": null,
      "number_date": false,
-     "fields": null
+     "fields": null,
+     "may_be_empty": false
     },
     {
      "name": "total",
@@ -392,7 +440,8 @@
      "bill_date": null,
      "number_series": null,
      "number_date": false,
-     "fields": null
+     "fields": null,
+     "may_be_empty": false
     },
     {
      "name": "income_parts",
@@ -422,7 +471,8 @@
        "bill_date": null,
        "number_series": null,
        "number_date": false,
-       "fields": null
+       "fields": null,
+       "may_be_empty": false
       },
       {
        "name": "account",
@@ -436,7 +486,8 @@
        "bill_date": null,
        "number_series": null,
        "number_date": false,
-       "fields": null
+       "fields": null,
+       "may_be_empty": false
       },
       {
        "name": "taxable",
@@ -450,7 +501,8 @@
        "bill_date": null,
        "number_series": null,
        "number_date": false,
-       "fields": null
+       "fields": null,
+       "may_be_empty": false
       },
       {
        "name": "cgst",
@@ -464,7 +516,8 @@
        "bill_date": null,
        "number_series": null,
        "number_date": false,
-       "fields": null
+       "fields": null,
+       "may_be_empty": false
       },
       {
        "name": "sgst",
@@ -478,7 +531,8 @@
        "bill_date": null,
        "number_series": null,
        "number_date": false,
-       "fields": null
+       "fields": null,
+       "may_be_empty": false
       },
       {
        "name": "igst",
@@ -492,9 +546,11 @@
        "bill_date": null,
        "number_series": null,
        "number_date": false,
-       "fields": null
+       "fields": null,
+       "may_be_empty": false
       }
-     ]
+     ],
+     "may_be_empty": false
     }
    ],
    "lines": [
@@ -518,7 +574,8 @@
      "counterparty_fact": "counterparty_id",
      "bill_reference_fact": "invoice_no",
      "bill_own_date_fact": "invoice_date",
-     "bill_due_date_fact": "due_date"
+     "bill_due_date_fact": "due_date",
+     "clears_bill": false
     },
     {
      "line_no": 2,
@@ -553,7 +610,8 @@
      "counterparty_fact": "counterparty_id",
      "bill_reference_fact": null,
      "bill_own_date_fact": null,
-     "bill_due_date_fact": null
+     "bill_due_date_fact": null,
+     "clears_bill": false
     },
     {
      "line_no": 3,
@@ -575,7 +633,8 @@
      "counterparty_fact": "counterparty_id",
      "bill_reference_fact": null,
      "bill_own_date_fact": null,
-     "bill_due_date_fact": null
+     "bill_due_date_fact": null,
+     "clears_bill": false
     },
     {
      "line_no": 4,
@@ -597,7 +656,8 @@
      "counterparty_fact": "counterparty_id",
      "bill_reference_fact": null,
      "bill_own_date_fact": null,
-     "bill_due_date_fact": null
+     "bill_due_date_fact": null,
+     "clears_bill": false
     },
     {
      "line_no": 5,
@@ -619,7 +679,8 @@
      "counterparty_fact": "counterparty_id",
      "bill_reference_fact": null,
      "bill_own_date_fact": null,
-     "bill_due_date_fact": null
+     "bill_due_date_fact": null,
+     "clears_bill": false
     }
    ]
   }
@@ -773,7 +834,7 @@
   },
   "status": 201,
   "response": {
-   "journal_entry_id": "800f7222-fd12-412a-8c79-07fb93647c39",
+   "journal_entry_id": "948c4478-4e13-4651-98af-0084308ccc58",
    "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
    "entry_date": "2026-12-02",
    "source": "event",
@@ -950,7 +1011,7 @@
   },
   "status": 200,
   "response": {
-   "journal_entry_id": "800f7222-fd12-412a-8c79-07fb93647c39",
+   "journal_entry_id": "948c4478-4e13-4651-98af-0084308ccc58",
    "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
    "entry_date": "2026-12-02",
    "source": "event",
@@ -1051,7 +1112,7 @@
  {
   "step": "Read the entry back",
   "method": "GET",
-  "path": "/accounting-core/entries/800f7222-fd12-412a-8c79-07fb93647c39",
+  "path": "/accounting-core/entries/948c4478-4e13-4651-98af-0084308ccc58",
   "params": null,
   "headers": {
    "x-workspace-id": "sales-uat"
@@ -1059,7 +1120,7 @@
   "body": null,
   "status": 200,
   "response": {
-   "journal_entry_id": "800f7222-fd12-412a-8c79-07fb93647c39",
+   "journal_entry_id": "948c4478-4e13-4651-98af-0084308ccc58",
    "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
    "entry_date": "2026-12-02",
    "source": "event",
@@ -1170,7 +1231,7 @@
   "body": null,
   "status": 200,
   "response": {
-   "journal_entry_id": "800f7222-fd12-412a-8c79-07fb93647c39",
+   "journal_entry_id": "948c4478-4e13-4651-98af-0084308ccc58",
    "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
    "entry_date": "2026-12-02",
    "source": "event",
@@ -1286,7 +1347,7 @@
    "opening_side": null,
    "lines": [
     {
-     "journal_entry_id": "800f7222-fd12-412a-8c79-07fb93647c39",
+     "journal_entry_id": "948c4478-4e13-4651-98af-0084308ccc58",
      "entry_date": "2026-12-02",
      "source_doc_no": "SI/26-27/0420",
      "note": null,
@@ -1400,7 +1461,7 @@
   "response": {
    "entries": [
     {
-     "journal_entry_id": "800f7222-fd12-412a-8c79-07fb93647c39",
+     "journal_entry_id": "948c4478-4e13-4651-98af-0084308ccc58",
      "entry_date": "2026-12-02",
      "source": "event",
      "source_app": "tally_maker",
@@ -1586,7 +1647,7 @@
   "response": {
    "detail": {
     "code": "repeated_invoice_no",
-    "reason": "Invoice number SI/26-27/0420 is already used by GSTIN 29AAECU0000U1Z1 in 2026-27: entry posted on 2026-12-02 (journal entry 800f7222-fd12-412a-8c79-07fb93647c39). Use the next number, or cancel that invoice first."
+    "reason": "Invoice number SI/26-27/0420 is already used by GSTIN 29AAECU0000U1Z1 in 2026-27: entry posted on 2026-12-02 (journal entry 948c4478-4e13-4651-98af-0084308ccc58). Use the next number, or cancel that invoice first."
    }
   }
  },
@@ -2306,7 +2367,7 @@
   },
   "status": 201,
   "response": {
-   "journal_entry_id": "af271ca0-e632-4677-a6e7-cf2e0ab301f6",
+   "journal_entry_id": "b6644495-8ca9-448a-aa1d-96e0c478f6c9",
    "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
    "entry_date": "2026-12-05",
    "source": "manual",
@@ -2401,7 +2462,7 @@
  {
   "step": "Cancel the invoice (reversal)",
   "method": "POST",
-  "path": "/accounting-core/entries/800f7222-fd12-412a-8c79-07fb93647c39/reverse",
+  "path": "/accounting-core/entries/948c4478-4e13-4651-98af-0084308ccc58/reverse",
   "params": null,
   "headers": {
    "x-workspace-id": "sales-uat"
@@ -2413,7 +2474,7 @@
   },
   "status": 201,
   "response": {
-   "journal_entry_id": "702ae204-b862-47a0-945b-71c10000dced",
+   "journal_entry_id": "2fa37161-1f98-498c-9d08-f28e14b818f0",
    "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
    "entry_date": "2026-12-02",
    "source": "event",
@@ -2428,7 +2489,7 @@
    "made_by": "accounts_executive",
    "approved_by": "accounts_manager",
    "narration": "Reversal: Wrong rate on SI/26-27/0420",
-   "reverses_entry_id": "800f7222-fd12-412a-8c79-07fb93647c39",
+   "reverses_entry_id": "948c4478-4e13-4651-98af-0084308ccc58",
    "reversal_reason": "Wrong rate on SI/26-27/0420",
    "possible_duplicate_of": null,
    "to_suspense": false,
@@ -2495,7 +2556,7 @@
  {
   "step": "Reverse it again",
   "method": "POST",
-  "path": "/accounting-core/entries/800f7222-fd12-412a-8c79-07fb93647c39/reverse",
+  "path": "/accounting-core/entries/948c4478-4e13-4651-98af-0084308ccc58/reverse",
   "params": null,
   "headers": {
    "x-workspace-id": "sales-uat"
@@ -2648,7 +2709,7 @@
   },
   "status": 201,
   "response": {
-   "account_id": "41cde34d-952d-4db6-bc77-2e4df92d6be3",
+   "account_id": "1429d41b-6f02-4e31-a5c4-a0b0ae19c225",
    "name": "Freight Outward",
    "nature": "expense",
    "subledger_type": "none",
@@ -2672,7 +2733,7 @@
   },
   "status": 201,
   "response": {
-   "book_id": "8e54ec6b-0943-40ad-8fc3-756f13fbf174",
+   "book_id": "c76d2597-290c-46dc-ae15-566c84f004ac",
    "own_party_id": "11111111-2222-4333-8444-555555555555",
    "name": "Test branch books",
    "currency": "INR",
@@ -2682,7 +2743,7 @@
  {
   "step": "Add its fiscal year (12 months, open)",
   "method": "POST",
-  "path": "/accounting-core/books/8e54ec6b-0943-40ad-8fc3-756f13fbf174/fiscal-years",
+  "path": "/accounting-core/books/c76d2597-290c-46dc-ae15-566c84f004ac/fiscal-years",
   "params": null,
   "headers": {
    "x-workspace-id": "sales-uat"
@@ -2692,8 +2753,8 @@
   },
   "status": 201,
   "response": {
-   "fiscal_year_id": "2dfbe790-313d-4d56-9c3b-1d76a76ca837",
-   "book_id": "8e54ec6b-0943-40ad-8fc3-756f13fbf174",
+   "fiscal_year_id": "7b7b592d-784d-4c96-801f-21461516446c",
+   "book_id": "c76d2597-290c-46dc-ae15-566c84f004ac",
    "start_date": "2026-04-01",
    "end_date": "2027-03-31"
   }
@@ -2745,6 +2806,15 @@
   "status": 200,
   "response": [
    {
+    "tax_code_id": "f3a30903-f2fa-56c7-8554-62799cb69c7e",
+    "code": "EXEMPT",
+    "treatment": "exempt",
+    "reverse_charge": false,
+    "valid_from": "2017-07-01",
+    "valid_until": null,
+    "components": []
+   },
+   {
     "tax_code_id": "f4cabcbe-88dd-5019-8ada-9ab0900fb1ac",
     "code": "GST0",
     "treatment": "nil",
@@ -2766,6 +2836,31 @@
       "kind": "sgst",
       "jurisdiction_code": "IN",
       "rate": "0.0000"
+     }
+    ]
+   },
+   {
+    "tax_code_id": "ca4ee165-811f-5f32-afce-eb7da94afa0d",
+    "code": "GST12",
+    "treatment": "taxable",
+    "reverse_charge": false,
+    "valid_from": "2017-07-01",
+    "valid_until": null,
+    "components": [
+     {
+      "kind": "cgst",
+      "jurisdiction_code": "IN",
+      "rate": "6.0000"
+     },
+     {
+      "kind": "igst",
+      "jurisdiction_code": "IN",
+      "rate": "12.0000"
+     },
+     {
+      "kind": "sgst",
+      "jurisdiction_code": "IN",
+      "rate": "6.0000"
      }
     ]
    },
@@ -2793,6 +2888,24 @@
       "rate": "9.0000"
      }
     ]
+   },
+   {
+    "tax_code_id": "d59dabca-5e61-5d9a-9029-83c6e3ef534a",
+    "code": "NON-GST",
+    "treatment": "non_gst",
+    "reverse_charge": false,
+    "valid_from": "2017-07-01",
+    "valid_until": null,
+    "components": []
+   },
+   {
+    "tax_code_id": "74a8164b-f7c4-5daa-bb62-2776884004dc",
+    "code": "ZERO-LUT",
+    "treatment": "zero_rated",
+    "reverse_charge": false,
+    "valid_from": "2017-07-01",
+    "valid_until": null,
+    "components": []
    }
   ]
  },
@@ -2836,8 +2949,12 @@
     "unit": "NOS",
     "hsn_sac": "8481",
     "default_tax_code_id": "9c7ea88c-223d-5b81-bf3c-2ed5acb5cfcf",
-    "sample_cost": "3000.0000",
-    "details": {}
+    "standard_cost": "3000.0000",
+    "details": {},
+    "active": true,
+    "source_app": null,
+    "source_key": null,
+    "made_by": null
    },
    {
     "item_id": "dc322c01-c7f0-5e45-9252-64f7b8dad66b",
@@ -2846,8 +2963,12 @@
     "unit": "JOB",
     "hsn_sac": "9987",
     "default_tax_code_id": "9c7ea88c-223d-5b81-bf3c-2ed5acb5cfcf",
-    "sample_cost": null,
-    "details": {}
+    "standard_cost": null,
+    "details": {},
+    "active": true,
+    "source_app": null,
+    "source_key": null,
+    "made_by": null
    }
   ]
  },
@@ -2885,7 +3006,7 @@
    "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
    "stock_method": "perpetual",
    "changed_by": "accounts_manager",
-   "changed_at": "2026-12-09T11:30:06.122726+05:30"
+   "changed_at": "2026-12-10T16:26:41.888212+05:30"
   }
  },
  {
@@ -2937,6 +3058,7 @@
       "sgst": "45000.00"
      },
      "income_kind": "goods",
+     "income_account_id": "4319fa8c-e5fa-5708-add5-a68ba46cc31e",
      "details": {
       "hsn": "8481",
       "unit": "Nos",
@@ -2947,13 +3069,14 @@
    "details": {
     "voucher_type": "Sales",
     "payment_terms": "Net 30",
-    "order_ref": "SO 0391",
-    "narration": "Being goods sold to Ganesh Engineering against SO 0391"
-   }
+    "order_ref": "SO 0391"
+   },
+   "source_key": "7a1e5c3b-2d4f-4e6a-8b9c-0d1e2f3a4b5c",
+   "narration": "Being goods sold to Ganesh Engineering against SO 0391"
   },
   "status": 201,
   "response": {
-   "document_id": "e6bf20fc-ea19-4435-9f84-d607d909a1ae",
+   "document_id": "d54ef0df-0c17-4bbd-b200-85a66dc7a9f7",
    "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
    "kind": "invoice",
    "status": "draft",
@@ -2976,12 +3099,14 @@
    "made_by": "accounts_executive",
    "approved_by": null,
    "source_app": "tally_maker",
+   "source_key": "7a1e5c3b-2d4f-4e6a-8b9c-0d1e2f3a4b5c",
+   "narration": "Being goods sold to Ganesh Engineering against SO 0391",
+   "reason": null,
    "version": 1,
    "details": {
     "voucher_type": "Sales",
     "payment_terms": "Net 30",
-    "order_ref": "SO 0391",
-    "narration": "Being goods sold to Ganesh Engineering against SO 0391"
+    "order_ref": "SO 0391"
    },
    "lines": [
     {
@@ -2996,21 +3121,262 @@
       "sgst": "45000.00"
      },
      "income_kind": "goods",
+     "income_account_id": "4319fa8c-e5fa-5708-add5-a68ba46cc31e",
      "details": {
       "hsn": "8481",
       "unit": "Nos",
       "godown": "Main Location"
      },
-     "document_line_id": "e536e0ec-5585-41bb-a022-b2b9b09f8d4c",
+     "document_line_id": "a366566e-effc-4ca5-b739-dc5f640dc74f",
      "line_no": 1
     }
    ]
   }
  },
  {
+  "step": "Send the same draft again (same app key)",
+  "method": "POST",
+  "path": "/accounting-billing/documents",
+  "params": null,
+  "headers": {
+   "x-workspace-id": "sales-uat"
+  },
+  "body": {
+   "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+   "kind": "invoice",
+   "own_party_id": "852e36a7-7b30-5886-a207-813198a2f620",
+   "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+   "document_date": "2026-12-02",
+   "due_date": "2027-01-01",
+   "place_of_supply": "29",
+   "own_gstin": "29AAECU0000U1Z1",
+   "counterparty_gstin": "29AAECG0000G1Z8",
+   "made_by": "accounts_executive",
+   "source_app": "tally_maker",
+   "lines": [
+    {
+     "item_id": "ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
+     "quantity": "100",
+     "rate": "5000.00",
+     "taxable": "500000.00",
+     "tax_code_id": "9c7ea88c-223d-5b81-bf3c-2ed5acb5cfcf",
+     "tax": {
+      "cgst": "45000.00",
+      "sgst": "45000.00"
+     },
+     "income_kind": "goods",
+     "income_account_id": "4319fa8c-e5fa-5708-add5-a68ba46cc31e",
+     "details": {
+      "hsn": "8481",
+      "unit": "Nos",
+      "godown": "Main Location"
+     }
+    }
+   ],
+   "details": {
+    "voucher_type": "Sales",
+    "payment_terms": "Net 30",
+    "order_ref": "SO 0391"
+   },
+   "source_key": "7a1e5c3b-2d4f-4e6a-8b9c-0d1e2f3a4b5c",
+   "narration": "Being goods sold to Ganesh Engineering against SO 0391"
+  },
+  "status": 200,
+  "response": {
+   "document_id": "d54ef0df-0c17-4bbd-b200-85a66dc7a9f7",
+   "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+   "kind": "invoice",
+   "status": "draft",
+   "own_party_id": "852e36a7-7b30-5886-a207-813198a2f620",
+   "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+   "ship_to_party_id": null,
+   "document_date": "2026-12-02",
+   "due_date": "2027-01-01",
+   "currency": "INR",
+   "place_of_supply": "29",
+   "own_gstin": "29AAECU0000U1Z1",
+   "counterparty_gstin": "29AAECG0000G1Z8",
+   "taxable": "500000.00",
+   "tax": "90000.00",
+   "total": "590000.00",
+   "number": null,
+   "against_document_id": null,
+   "journal_entry_id": null,
+   "reversal_entry_id": null,
+   "made_by": "accounts_executive",
+   "approved_by": null,
+   "source_app": "tally_maker",
+   "source_key": "7a1e5c3b-2d4f-4e6a-8b9c-0d1e2f3a4b5c",
+   "narration": "Being goods sold to Ganesh Engineering against SO 0391",
+   "reason": null,
+   "version": 1,
+   "details": {
+    "order_ref": "SO 0391",
+    "voucher_type": "Sales",
+    "payment_terms": "Net 30"
+   },
+   "lines": [
+    {
+     "against_line_id": null,
+     "item_id": "ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
+     "quantity": "100.0000",
+     "rate": "5000.0000",
+     "taxable": "500000.00",
+     "tax_code_id": "9c7ea88c-223d-5b81-bf3c-2ed5acb5cfcf",
+     "tax": {
+      "cgst": "45000.00",
+      "sgst": "45000.00"
+     },
+     "income_kind": "goods",
+     "income_account_id": "4319fa8c-e5fa-5708-add5-a68ba46cc31e",
+     "details": {
+      "hsn": "8481",
+      "unit": "Nos",
+      "godown": "Main Location"
+     },
+     "document_line_id": "a366566e-effc-4ca5-b739-dc5f640dc74f",
+     "line_no": 1
+    }
+   ]
+  }
+ },
+ {
+  "step": "Same app key, another amount",
+  "method": "POST",
+  "path": "/accounting-billing/documents",
+  "params": null,
+  "headers": {
+   "x-workspace-id": "sales-uat"
+  },
+  "body": {
+   "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+   "kind": "invoice",
+   "own_party_id": "852e36a7-7b30-5886-a207-813198a2f620",
+   "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+   "document_date": "2026-12-02",
+   "due_date": "2027-01-01",
+   "place_of_supply": "29",
+   "own_gstin": "29AAECU0000U1Z1",
+   "counterparty_gstin": "29AAECG0000G1Z8",
+   "made_by": "accounts_executive",
+   "source_app": "tally_maker",
+   "lines": [
+    {
+     "item_id": "ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
+     "quantity": "100",
+     "rate": "5100.00",
+     "taxable": "510000.00",
+     "tax_code_id": "9c7ea88c-223d-5b81-bf3c-2ed5acb5cfcf",
+     "tax": {
+      "cgst": "45900.00",
+      "sgst": "45900.00"
+     },
+     "income_kind": "goods",
+     "income_account_id": "4319fa8c-e5fa-5708-add5-a68ba46cc31e",
+     "details": {
+      "hsn": "8481",
+      "unit": "Nos",
+      "godown": "Main Location"
+     }
+    }
+   ],
+   "details": {
+    "voucher_type": "Sales",
+    "payment_terms": "Net 30",
+    "order_ref": "SO 0391"
+   },
+   "source_key": "7a1e5c3b-2d4f-4e6a-8b9c-0d1e2f3a4b5c",
+   "narration": "Being goods sold to Ganesh Engineering against SO 0391"
+  },
+  "status": 422,
+  "response": {
+   "detail": {
+    "code": "source_key_reused",
+    "reason": "tally_maker key 7a1e5c3b-2d4f-4e6a-8b9c-0d1e2f3a4b5c is document d54ef0df-0c17-4bbd-b200-85a66dc7a9f7, saved with another body. Send the same body, or a new key."
+   }
+  }
+ },
+ {
+  "step": "Find the invoice by the app's key",
+  "method": "GET",
+  "path": "/accounting-billing/documents",
+  "params": {
+   "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+   "source_app": "tally_maker",
+   "source_key": "7a1e5c3b-2d4f-4e6a-8b9c-0d1e2f3a4b5c"
+  },
+  "headers": {
+   "x-workspace-id": "sales-uat"
+  },
+  "body": null,
+  "status": 200,
+  "response": {
+   "documents": [
+    {
+     "document_id": "d54ef0df-0c17-4bbd-b200-85a66dc7a9f7",
+     "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+     "kind": "invoice",
+     "status": "draft",
+     "own_party_id": "852e36a7-7b30-5886-a207-813198a2f620",
+     "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+     "ship_to_party_id": null,
+     "document_date": "2026-12-02",
+     "due_date": "2027-01-01",
+     "currency": "INR",
+     "place_of_supply": "29",
+     "own_gstin": "29AAECU0000U1Z1",
+     "counterparty_gstin": "29AAECG0000G1Z8",
+     "taxable": "500000.00",
+     "tax": "90000.00",
+     "total": "590000.00",
+     "number": null,
+     "against_document_id": null,
+     "journal_entry_id": null,
+     "reversal_entry_id": null,
+     "made_by": "accounts_executive",
+     "approved_by": null,
+     "source_app": "tally_maker",
+     "source_key": "7a1e5c3b-2d4f-4e6a-8b9c-0d1e2f3a4b5c",
+     "narration": "Being goods sold to Ganesh Engineering against SO 0391",
+     "reason": null,
+     "version": 1,
+     "details": {
+      "order_ref": "SO 0391",
+      "voucher_type": "Sales",
+      "payment_terms": "Net 30"
+     },
+     "lines": [
+      {
+       "against_line_id": null,
+       "item_id": "ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
+       "quantity": "100.0000",
+       "rate": "5000.0000",
+       "taxable": "500000.00",
+       "tax_code_id": "9c7ea88c-223d-5b81-bf3c-2ed5acb5cfcf",
+       "tax": {
+        "cgst": "45000.00",
+        "sgst": "45000.00"
+       },
+       "income_kind": "goods",
+       "income_account_id": "4319fa8c-e5fa-5708-add5-a68ba46cc31e",
+       "details": {
+        "hsn": "8481",
+        "unit": "Nos",
+        "godown": "Main Location"
+       },
+       "document_line_id": "a366566e-effc-4ca5-b739-dc5f640dc74f",
+       "line_no": 1
+      }
+     ]
+    }
+   ],
+   "next_cursor": null
+  }
+ },
+ {
   "step": "Save the draft again (version 1)",
   "method": "PUT",
-  "path": "/accounting-billing/documents/e6bf20fc-ea19-4435-9f84-d607d909a1ae",
+  "path": "/accounting-billing/documents/d54ef0df-0c17-4bbd-b200-85a66dc7a9f7",
   "params": null,
   "headers": {
    "x-workspace-id": "sales-uat"
@@ -3039,6 +3405,7 @@
       "sgst": "45000.00"
      },
      "income_kind": "goods",
+     "income_account_id": "4319fa8c-e5fa-5708-add5-a68ba46cc31e",
      "details": {
       "hsn": "8481",
       "unit": "Nos",
@@ -3049,14 +3416,15 @@
    "details": {
     "voucher_type": "Sales",
     "payment_terms": "Net 30",
-    "order_ref": "SO 0391",
-    "narration": "Being goods sold to Ganesh Engineering against SO 0391"
+    "order_ref": "SO 0391"
    },
+   "source_key": "7a1e5c3b-2d4f-4e6a-8b9c-0d1e2f3a4b5c",
+   "narration": "Being goods sold to Ganesh Engineering against SO 0391",
    "version": 1
   },
   "status": 200,
   "response": {
-   "document_id": "e6bf20fc-ea19-4435-9f84-d607d909a1ae",
+   "document_id": "d54ef0df-0c17-4bbd-b200-85a66dc7a9f7",
    "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
    "kind": "invoice",
    "status": "draft",
@@ -3079,12 +3447,14 @@
    "made_by": "accounts_executive",
    "approved_by": null,
    "source_app": "tally_maker",
+   "source_key": "7a1e5c3b-2d4f-4e6a-8b9c-0d1e2f3a4b5c",
+   "narration": "Being goods sold to Ganesh Engineering against SO 0391",
+   "reason": null,
    "version": 2,
    "details": {
     "voucher_type": "Sales",
     "payment_terms": "Net 30",
-    "order_ref": "SO 0391",
-    "narration": "Being goods sold to Ganesh Engineering against SO 0391"
+    "order_ref": "SO 0391"
    },
    "lines": [
     {
@@ -3099,12 +3469,13 @@
       "sgst": "45000.00"
      },
      "income_kind": "goods",
+     "income_account_id": "4319fa8c-e5fa-5708-add5-a68ba46cc31e",
      "details": {
       "hsn": "8481",
       "unit": "Nos",
       "godown": "Main Location"
      },
-     "document_line_id": "64090cf2-d5bc-4216-bd3b-4d2c8424f699",
+     "document_line_id": "c68080c5-5ff3-4b93-8f0c-410b636bdac3",
      "line_no": 1
     }
    ]
@@ -3113,7 +3484,7 @@
  {
   "step": "Save it with the old version again",
   "method": "PUT",
-  "path": "/accounting-billing/documents/e6bf20fc-ea19-4435-9f84-d607d909a1ae",
+  "path": "/accounting-billing/documents/d54ef0df-0c17-4bbd-b200-85a66dc7a9f7",
   "params": null,
   "headers": {
    "x-workspace-id": "sales-uat"
@@ -3142,6 +3513,7 @@
       "sgst": "45000.00"
      },
      "income_kind": "goods",
+     "income_account_id": "4319fa8c-e5fa-5708-add5-a68ba46cc31e",
      "details": {
       "hsn": "8481",
       "unit": "Nos",
@@ -3152,9 +3524,10 @@
    "details": {
     "voucher_type": "Sales",
     "payment_terms": "Net 30",
-    "order_ref": "SO 0391",
-    "narration": "Being goods sold to Ganesh Engineering against SO 0391"
+    "order_ref": "SO 0391"
    },
+   "source_key": "7a1e5c3b-2d4f-4e6a-8b9c-0d1e2f3a4b5c",
+   "narration": "Being goods sold to Ganesh Engineering against SO 0391",
    "version": 1
   },
   "status": 409,
@@ -3166,9 +3539,120 @@
   }
  },
  {
+  "step": "Change the app key on the draft",
+  "method": "PUT",
+  "path": "/accounting-billing/documents/d54ef0df-0c17-4bbd-b200-85a66dc7a9f7",
+  "params": null,
+  "headers": {
+   "x-workspace-id": "sales-uat"
+  },
+  "body": {
+   "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+   "kind": "invoice",
+   "own_party_id": "852e36a7-7b30-5886-a207-813198a2f620",
+   "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+   "document_date": "2026-12-02",
+   "due_date": "2027-01-16",
+   "place_of_supply": "29",
+   "own_gstin": "29AAECU0000U1Z1",
+   "counterparty_gstin": "29AAECG0000G1Z8",
+   "made_by": "accounts_executive",
+   "source_app": "tally_maker",
+   "lines": [
+    {
+     "item_id": "ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
+     "quantity": "100",
+     "rate": "5000.00",
+     "taxable": "500000.00",
+     "tax_code_id": "9c7ea88c-223d-5b81-bf3c-2ed5acb5cfcf",
+     "tax": {
+      "cgst": "45000.00",
+      "sgst": "45000.00"
+     },
+     "income_kind": "goods",
+     "income_account_id": "4319fa8c-e5fa-5708-add5-a68ba46cc31e",
+     "details": {
+      "hsn": "8481",
+      "unit": "Nos",
+      "godown": "Main Location"
+     }
+    }
+   ],
+   "details": {
+    "voucher_type": "Sales",
+    "payment_terms": "Net 30",
+    "order_ref": "SO 0391"
+   },
+   "source_key": "8b2f6d4c-3e5a-4f7b-9cad-1e2f3a4b5c6d",
+   "narration": "Being goods sold to Ganesh Engineering against SO 0391",
+   "version": 2
+  },
+  "status": 422,
+  "response": {
+   "detail": {
+    "code": "source_key_fixed",
+    "reason": "A document's source_app and source_key are kept as first saved: send them unchanged."
+   }
+  }
+ },
+ {
+  "step": "A line naming Cash as its Sales ledger",
+  "method": "POST",
+  "path": "/accounting-billing/documents",
+  "params": null,
+  "headers": {
+   "x-workspace-id": "sales-uat"
+  },
+  "body": {
+   "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+   "kind": "invoice",
+   "own_party_id": "852e36a7-7b30-5886-a207-813198a2f620",
+   "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+   "document_date": "2026-12-02",
+   "due_date": "2027-01-01",
+   "place_of_supply": "29",
+   "own_gstin": "29AAECU0000U1Z1",
+   "counterparty_gstin": "29AAECG0000G1Z8",
+   "made_by": "accounts_executive",
+   "source_app": "tally_maker",
+   "lines": [
+    {
+     "item_id": "ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
+     "quantity": "100",
+     "rate": "5000.00",
+     "taxable": "500000.00",
+     "tax_code_id": "9c7ea88c-223d-5b81-bf3c-2ed5acb5cfcf",
+     "tax": {
+      "cgst": "45000.00",
+      "sgst": "45000.00"
+     },
+     "income_kind": "goods",
+     "income_account_id": "2aa6c044-5b8e-5438-a981-1b60b57cd0af",
+     "details": {
+      "hsn": "8481",
+      "unit": "Nos",
+      "godown": "Main Location"
+     }
+    }
+   ],
+   "details": {
+    "voucher_type": "Sales",
+    "payment_terms": "Net 30",
+    "order_ref": "SO 0391"
+   }
+  },
+  "status": 422,
+  "response": {
+   "detail": {
+    "code": "income_account_not_allowed",
+    "reason": "Line 1: that account is not one a goods line may take. Allowed: Sales – Domestic, Sales – Export."
+   }
+  }
+ },
+ {
   "step": "Preview the draft's entry",
   "method": "GET",
-  "path": "/accounting-billing/documents/e6bf20fc-ea19-4435-9f84-d607d909a1ae/preview",
+  "path": "/accounting-billing/documents/d54ef0df-0c17-4bbd-b200-85a66dc7a9f7/preview",
   "params": null,
   "headers": {
    "x-workspace-id": "sales-uat"
@@ -3178,7 +3662,7 @@
   "response": {
    "final": false,
    "document": {
-    "document_id": "e6bf20fc-ea19-4435-9f84-d607d909a1ae",
+    "document_id": "d54ef0df-0c17-4bbd-b200-85a66dc7a9f7",
     "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
     "kind": "invoice",
     "status": "draft",
@@ -3201,9 +3685,11 @@
     "made_by": "accounts_executive",
     "approved_by": null,
     "source_app": "tally_maker",
+    "source_key": "7a1e5c3b-2d4f-4e6a-8b9c-0d1e2f3a4b5c",
+    "narration": "Being goods sold to Ganesh Engineering against SO 0391",
+    "reason": null,
     "version": 2,
     "details": {
-     "narration": "Being goods sold to Ganesh Engineering against SO 0391",
      "order_ref": "SO 0391",
      "voucher_type": "Sales",
      "payment_terms": "Net 30"
@@ -3221,12 +3707,13 @@
        "sgst": "45000.00"
       },
       "income_kind": "goods",
+      "income_account_id": "4319fa8c-e5fa-5708-add5-a68ba46cc31e",
       "details": {
        "hsn": "8481",
        "unit": "Nos",
        "godown": "Main Location"
       },
-      "document_line_id": "64090cf2-d5bc-4216-bd3b-4d2c8424f699",
+      "document_line_id": "c68080c5-5ff3-4b93-8f0c-410b636bdac3",
       "line_no": 1
      }
     ]
@@ -3284,9 +3771,116 @@
   }
  },
  {
-  "step": "Approve: number + entry + goods out, all or nothing",
+  "step": "Tax that is not 18% (SGST 0)",
   "method": "POST",
-  "path": "/accounting-billing/documents/e6bf20fc-ea19-4435-9f84-d607d909a1ae/approve",
+  "path": "/accounting-billing/documents",
+  "params": null,
+  "headers": {
+   "x-workspace-id": "sales-uat"
+  },
+  "body": {
+   "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+   "kind": "invoice",
+   "own_party_id": "852e36a7-7b30-5886-a207-813198a2f620",
+   "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+   "document_date": "2026-12-02",
+   "due_date": "2027-01-01",
+   "place_of_supply": "29",
+   "own_gstin": "29AAECU0000U1Z1",
+   "counterparty_gstin": "29AAECG0000G1Z8",
+   "made_by": "accounts_executive",
+   "source_app": "tally_maker",
+   "lines": [
+    {
+     "item_id": "ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
+     "quantity": "100",
+     "rate": "5000.00",
+     "taxable": "500000.00",
+     "tax_code_id": "9c7ea88c-223d-5b81-bf3c-2ed5acb5cfcf",
+     "tax": {
+      "cgst": "45000.00",
+      "sgst": "0.00"
+     },
+     "income_kind": "goods",
+     "income_account_id": "4319fa8c-e5fa-5708-add5-a68ba46cc31e",
+     "details": {
+      "hsn": "8481",
+      "unit": "Nos",
+      "godown": "Main Location"
+     }
+    }
+   ],
+   "details": {
+    "voucher_type": "Sales",
+    "payment_terms": "Net 30",
+    "order_ref": "SO 0391"
+   }
+  },
+  "status": 422,
+  "response": {
+   "detail": {
+    "code": "tax_invalid",
+    "reason": "Line 1: SGST is 0.00; at 9% of 500000.00 it is 45000.00 (within 0.01)."
+   }
+  }
+ },
+ {
+  "step": "A line with no tax code",
+  "method": "POST",
+  "path": "/accounting-billing/documents",
+  "params": null,
+  "headers": {
+   "x-workspace-id": "sales-uat"
+  },
+  "body": {
+   "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+   "kind": "invoice",
+   "own_party_id": "852e36a7-7b30-5886-a207-813198a2f620",
+   "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+   "document_date": "2026-12-02",
+   "due_date": "2027-01-01",
+   "place_of_supply": "29",
+   "own_gstin": "29AAECU0000U1Z1",
+   "counterparty_gstin": "29AAECG0000G1Z8",
+   "made_by": "accounts_executive",
+   "source_app": "tally_maker",
+   "lines": [
+    {
+     "item_id": "ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
+     "quantity": "100",
+     "rate": "5000.00",
+     "taxable": "500000.00",
+     "tax": {
+      "cgst": "45000.00",
+      "sgst": "45000.00"
+     },
+     "income_kind": "goods",
+     "income_account_id": "4319fa8c-e5fa-5708-add5-a68ba46cc31e",
+     "details": {
+      "hsn": "8481",
+      "unit": "Nos",
+      "godown": "Main Location"
+     }
+    }
+   ],
+   "details": {
+    "voucher_type": "Sales",
+    "payment_terms": "Net 30",
+    "order_ref": "SO 0391"
+   }
+  },
+  "status": 422,
+  "response": {
+   "detail": {
+    "code": "tax_invalid",
+    "reason": "Line 1: every line needs a tax code; use GST0 or an exempt code for no tax."
+   }
+  }
+ },
+ {
+  "step": "Approve with issue_goods (removed 10-Dec)",
+  "method": "POST",
+  "path": "/accounting-billing/documents/d54ef0df-0c17-4bbd-b200-85a66dc7a9f7/approve",
   "params": null,
   "headers": {
    "x-workspace-id": "sales-uat"
@@ -3295,9 +3889,28 @@
    "approved_by": "accounts_manager",
    "issue_goods": true
   },
+  "status": 422,
+  "response": {
+   "detail": {
+    "code": "unknown_field",
+    "reason": "issue_goods is not a field of the request. Ask the accounting team to add a place for it."
+   }
+  }
+ },
+ {
+  "step": "Approve: number + entry, all or nothing (no goods)",
+  "method": "POST",
+  "path": "/accounting-billing/documents/d54ef0df-0c17-4bbd-b200-85a66dc7a9f7/approve",
+  "params": null,
+  "headers": {
+   "x-workspace-id": "sales-uat"
+  },
+  "body": {
+   "approved_by": "accounts_manager"
+  },
   "status": 200,
   "response": {
-   "document_id": "e6bf20fc-ea19-4435-9f84-d607d909a1ae",
+   "document_id": "d54ef0df-0c17-4bbd-b200-85a66dc7a9f7",
    "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
    "kind": "invoice",
    "status": "approved",
@@ -3315,14 +3928,16 @@
    "total": "590000.00",
    "number": "SI/26-27/0001",
    "against_document_id": null,
-   "journal_entry_id": "0cc16670-632e-461d-ae4b-6f78a1205379",
+   "journal_entry_id": "ad124fc6-f771-4863-b36a-2a7f46cf78e3",
    "reversal_entry_id": null,
    "made_by": "accounts_executive",
    "approved_by": "accounts_manager",
    "source_app": "tally_maker",
+   "source_key": "7a1e5c3b-2d4f-4e6a-8b9c-0d1e2f3a4b5c",
+   "narration": "Being goods sold to Ganesh Engineering against SO 0391",
+   "reason": null,
    "version": 3,
    "details": {
-    "narration": "Being goods sold to Ganesh Engineering against SO 0391",
     "order_ref": "SO 0391",
     "voucher_type": "Sales",
     "payment_terms": "Net 30"
@@ -3340,12 +3955,13 @@
       "sgst": "45000.00"
      },
      "income_kind": "goods",
+     "income_account_id": "4319fa8c-e5fa-5708-add5-a68ba46cc31e",
      "details": {
       "hsn": "8481",
       "unit": "Nos",
       "godown": "Main Location"
      },
-     "document_line_id": "64090cf2-d5bc-4216-bd3b-4d2c8424f699",
+     "document_line_id": "c68080c5-5ff3-4b93-8f0c-410b636bdac3",
      "line_no": 1
     }
    ]
@@ -3354,18 +3970,17 @@
  {
   "step": "Approve again (double click)",
   "method": "POST",
-  "path": "/accounting-billing/documents/e6bf20fc-ea19-4435-9f84-d607d909a1ae/approve",
+  "path": "/accounting-billing/documents/d54ef0df-0c17-4bbd-b200-85a66dc7a9f7/approve",
   "params": null,
   "headers": {
    "x-workspace-id": "sales-uat"
   },
   "body": {
-   "approved_by": "accounts_manager",
-   "issue_goods": true
+   "approved_by": "accounts_manager"
   },
   "status": 200,
   "response": {
-   "document_id": "e6bf20fc-ea19-4435-9f84-d607d909a1ae",
+   "document_id": "d54ef0df-0c17-4bbd-b200-85a66dc7a9f7",
    "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
    "kind": "invoice",
    "status": "approved",
@@ -3383,14 +3998,16 @@
    "total": "590000.00",
    "number": "SI/26-27/0001",
    "against_document_id": null,
-   "journal_entry_id": "0cc16670-632e-461d-ae4b-6f78a1205379",
+   "journal_entry_id": "ad124fc6-f771-4863-b36a-2a7f46cf78e3",
    "reversal_entry_id": null,
    "made_by": "accounts_executive",
    "approved_by": "accounts_manager",
    "source_app": "tally_maker",
+   "source_key": "7a1e5c3b-2d4f-4e6a-8b9c-0d1e2f3a4b5c",
+   "narration": "Being goods sold to Ganesh Engineering against SO 0391",
+   "reason": null,
    "version": 3,
    "details": {
-    "narration": "Being goods sold to Ganesh Engineering against SO 0391",
     "order_ref": "SO 0391",
     "voucher_type": "Sales",
     "payment_terms": "Net 30"
@@ -3408,21 +4025,61 @@
       "sgst": "45000.00"
      },
      "income_kind": "goods",
+     "income_account_id": "4319fa8c-e5fa-5708-add5-a68ba46cc31e",
      "details": {
       "hsn": "8481",
       "unit": "Nos",
       "godown": "Main Location"
      },
-     "document_line_id": "64090cf2-d5bc-4216-bd3b-4d2c8424f699",
+     "document_line_id": "c68080c5-5ff3-4b93-8f0c-410b636bdac3",
      "line_no": 1
     }
    ]
   }
  },
  {
+  "step": "Goods out for the invoice: the app's own call",
+  "method": "POST",
+  "path": "/accounting-inventory/movements",
+  "params": null,
+  "headers": {
+   "x-workspace-id": "sales-uat"
+  },
+  "body": {
+   "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+   "item_id": "ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
+   "kind": "issued",
+   "quantity": "100",
+   "on": "2026-12-02",
+   "document_no": "SI/26-27/0001",
+   "source_document_line_id": "c68080c5-5ff3-4b93-8f0c-410b636bdac3",
+   "source_key": "2a9d4f6e-1b3c-4d5e-8f70-9a1b2c3d4e5f",
+   "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+   "made_by": "store_keeper",
+   "approved_by": "store_manager"
+  },
+  "status": 201,
+  "response": {
+   "stock_movement_id": "98d8d60b-203a-462f-afdf-b4c7348aac23",
+   "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+   "item_id": "ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
+   "quantity": "-100",
+   "kind": "issued",
+   "stock_method": "perpetual",
+   "source_key": "2a9d4f6e-1b3c-4d5e-8f70-9a1b2c3d4e5f",
+   "document_no": "SI/26-27/0001",
+   "movement_date": "2026-12-02",
+   "source_document_line_id": "c68080c5-5ff3-4b93-8f0c-410b636bdac3",
+   "returns_movement_id": null,
+   "cost_per_unit": "3000.0000",
+   "journal_entry_id": "73edc289-a817-4497-bf76-f51001d17067",
+   "details": {}
+  }
+ },
+ {
   "step": "Preview after approval (final: the posted entry)",
   "method": "GET",
-  "path": "/accounting-billing/documents/e6bf20fc-ea19-4435-9f84-d607d909a1ae/preview",
+  "path": "/accounting-billing/documents/d54ef0df-0c17-4bbd-b200-85a66dc7a9f7/preview",
   "params": null,
   "headers": {
    "x-workspace-id": "sales-uat"
@@ -3432,7 +4089,7 @@
   "response": {
    "final": true,
    "document": {
-    "document_id": "e6bf20fc-ea19-4435-9f84-d607d909a1ae",
+    "document_id": "d54ef0df-0c17-4bbd-b200-85a66dc7a9f7",
     "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
     "kind": "invoice",
     "status": "approved",
@@ -3450,14 +4107,16 @@
     "total": "590000.00",
     "number": "SI/26-27/0001",
     "against_document_id": null,
-    "journal_entry_id": "0cc16670-632e-461d-ae4b-6f78a1205379",
+    "journal_entry_id": "ad124fc6-f771-4863-b36a-2a7f46cf78e3",
     "reversal_entry_id": null,
     "made_by": "accounts_executive",
     "approved_by": "accounts_manager",
     "source_app": "tally_maker",
+    "source_key": "7a1e5c3b-2d4f-4e6a-8b9c-0d1e2f3a4b5c",
+    "narration": "Being goods sold to Ganesh Engineering against SO 0391",
+    "reason": null,
     "version": 3,
     "details": {
-     "narration": "Being goods sold to Ganesh Engineering against SO 0391",
      "order_ref": "SO 0391",
      "voucher_type": "Sales",
      "payment_terms": "Net 30"
@@ -3475,12 +4134,13 @@
        "sgst": "45000.00"
       },
       "income_kind": "goods",
+      "income_account_id": "4319fa8c-e5fa-5708-add5-a68ba46cc31e",
       "details": {
        "hsn": "8481",
        "unit": "Nos",
        "godown": "Main Location"
       },
-      "document_line_id": "64090cf2-d5bc-4216-bd3b-4d2c8424f699",
+      "document_line_id": "c68080c5-5ff3-4b93-8f0c-410b636bdac3",
       "line_no": 1
      }
     ]
@@ -3488,12 +4148,12 @@
    "number": null,
    "preview": null,
    "entry": {
-    "journal_entry_id": "0cc16670-632e-461d-ae4b-6f78a1205379",
+    "journal_entry_id": "ad124fc6-f771-4863-b36a-2a7f46cf78e3",
     "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
     "entry_date": "2026-12-02",
     "source": "event",
     "source_app": "tally_maker",
-    "source_key": "e6bf20fc-ea19-4435-9f84-d607d909a1ae",
+    "source_key": "d54ef0df-0c17-4bbd-b200-85a66dc7a9f7",
     "source_doc_type": "invoice",
     "source_doc_no": "SI/26-27/0001",
     "source_refs": [],
@@ -3526,7 +4186,7 @@
     },
     "made_by": "accounts_executive",
     "approved_by": "accounts_manager",
-    "narration": null,
+    "narration": "Being goods sold to Ganesh Engineering against SO 0391",
     "reverses_entry_id": null,
     "reversal_reason": null,
     "possible_duplicate_of": null,
@@ -3547,7 +4207,11 @@
        "own_date": "2026-12-02",
        "due_date": "2027-01-16"
       },
-      "details": {}
+      "details": {
+       "order_ref": "SO 0391",
+       "voucher_type": "Sales",
+       "payment_terms": "Net 30"
+      }
      },
      {
       "line_no": 2,
@@ -3560,7 +4224,11 @@
       "tags": null,
       "note": "Hydraulic Valve",
       "bill": null,
-      "details": {}
+      "details": {
+       "hsn": "8481",
+       "unit": "Nos",
+       "godown": "Main Location"
+      }
      },
      {
       "line_no": 3,
@@ -3571,7 +4239,7 @@
       "subledger_party_id": null,
       "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
       "tags": null,
-      "note": "Hydraulic Valve",
+      "note": "9% CGST",
       "bill": null,
       "details": {}
      },
@@ -3584,7 +4252,7 @@
       "subledger_party_id": null,
       "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
       "tags": null,
-      "note": "Hydraulic Valve",
+      "note": "9% SGST",
       "bill": null,
       "details": {}
      }
@@ -3596,7 +4264,7 @@
  {
   "step": "Read the document",
   "method": "GET",
-  "path": "/accounting-billing/documents/e6bf20fc-ea19-4435-9f84-d607d909a1ae",
+  "path": "/accounting-billing/documents/d54ef0df-0c17-4bbd-b200-85a66dc7a9f7",
   "params": null,
   "headers": {
    "x-workspace-id": "sales-uat"
@@ -3604,7 +4272,7 @@
   "body": null,
   "status": 200,
   "response": {
-   "document_id": "e6bf20fc-ea19-4435-9f84-d607d909a1ae",
+   "document_id": "d54ef0df-0c17-4bbd-b200-85a66dc7a9f7",
    "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
    "kind": "invoice",
    "status": "approved",
@@ -3622,14 +4290,16 @@
    "total": "590000.00",
    "number": "SI/26-27/0001",
    "against_document_id": null,
-   "journal_entry_id": "0cc16670-632e-461d-ae4b-6f78a1205379",
+   "journal_entry_id": "ad124fc6-f771-4863-b36a-2a7f46cf78e3",
    "reversal_entry_id": null,
    "made_by": "accounts_executive",
    "approved_by": "accounts_manager",
    "source_app": "tally_maker",
+   "source_key": "7a1e5c3b-2d4f-4e6a-8b9c-0d1e2f3a4b5c",
+   "narration": "Being goods sold to Ganesh Engineering against SO 0391",
+   "reason": null,
    "version": 3,
    "details": {
-    "narration": "Being goods sold to Ganesh Engineering against SO 0391",
     "order_ref": "SO 0391",
     "voucher_type": "Sales",
     "payment_terms": "Net 30"
@@ -3647,12 +4317,13 @@
       "sgst": "45000.00"
      },
      "income_kind": "goods",
+     "income_account_id": "4319fa8c-e5fa-5708-add5-a68ba46cc31e",
      "details": {
       "hsn": "8481",
       "unit": "Nos",
       "godown": "Main Location"
      },
-     "document_line_id": "64090cf2-d5bc-4216-bd3b-4d2c8424f699",
+     "document_line_id": "c68080c5-5ff3-4b93-8f0c-410b636bdac3",
      "line_no": 1
     }
    ]
@@ -3674,7 +4345,7 @@
   "response": {
    "documents": [
     {
-     "document_id": "e6bf20fc-ea19-4435-9f84-d607d909a1ae",
+     "document_id": "d54ef0df-0c17-4bbd-b200-85a66dc7a9f7",
      "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
      "kind": "invoice",
      "status": "approved",
@@ -3692,14 +4363,16 @@
      "total": "590000.00",
      "number": "SI/26-27/0001",
      "against_document_id": null,
-     "journal_entry_id": "0cc16670-632e-461d-ae4b-6f78a1205379",
+     "journal_entry_id": "ad124fc6-f771-4863-b36a-2a7f46cf78e3",
      "reversal_entry_id": null,
      "made_by": "accounts_executive",
      "approved_by": "accounts_manager",
      "source_app": "tally_maker",
+     "source_key": "7a1e5c3b-2d4f-4e6a-8b9c-0d1e2f3a4b5c",
+     "narration": "Being goods sold to Ganesh Engineering against SO 0391",
+     "reason": null,
      "version": 3,
      "details": {
-      "narration": "Being goods sold to Ganesh Engineering against SO 0391",
       "order_ref": "SO 0391",
       "voucher_type": "Sales",
       "payment_terms": "Net 30"
@@ -3717,12 +4390,13 @@
         "sgst": "45000.00"
        },
        "income_kind": "goods",
+       "income_account_id": "4319fa8c-e5fa-5708-add5-a68ba46cc31e",
        "details": {
         "hsn": "8481",
         "unit": "Nos",
         "godown": "Main Location"
        },
-       "document_line_id": "64090cf2-d5bc-4216-bd3b-4d2c8424f699",
+       "document_line_id": "c68080c5-5ff3-4b93-8f0c-410b636bdac3",
        "line_no": 1
       }
      ]
@@ -3734,7 +4408,7 @@
  {
   "step": "Read its entry from the books",
   "method": "GET",
-  "path": "/accounting-core/entries/0cc16670-632e-461d-ae4b-6f78a1205379",
+  "path": "/accounting-core/entries/ad124fc6-f771-4863-b36a-2a7f46cf78e3",
   "params": null,
   "headers": {
    "x-workspace-id": "sales-uat"
@@ -3742,12 +4416,12 @@
   "body": null,
   "status": 200,
   "response": {
-   "journal_entry_id": "0cc16670-632e-461d-ae4b-6f78a1205379",
+   "journal_entry_id": "ad124fc6-f771-4863-b36a-2a7f46cf78e3",
    "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
    "entry_date": "2026-12-02",
    "source": "event",
    "source_app": "tally_maker",
-   "source_key": "e6bf20fc-ea19-4435-9f84-d607d909a1ae",
+   "source_key": "d54ef0df-0c17-4bbd-b200-85a66dc7a9f7",
    "source_doc_type": "invoice",
    "source_doc_no": "SI/26-27/0001",
    "source_refs": [],
@@ -3780,7 +4454,7 @@
    },
    "made_by": "accounts_executive",
    "approved_by": "accounts_manager",
-   "narration": null,
+   "narration": "Being goods sold to Ganesh Engineering against SO 0391",
    "reverses_entry_id": null,
    "reversal_reason": null,
    "possible_duplicate_of": null,
@@ -3801,7 +4475,11 @@
       "own_date": "2026-12-02",
       "due_date": "2027-01-16"
      },
-     "details": {}
+     "details": {
+      "order_ref": "SO 0391",
+      "voucher_type": "Sales",
+      "payment_terms": "Net 30"
+     }
     },
     {
      "line_no": 2,
@@ -3814,7 +4492,11 @@
      "tags": null,
      "note": "Hydraulic Valve",
      "bill": null,
-     "details": {}
+     "details": {
+      "hsn": "8481",
+      "unit": "Nos",
+      "godown": "Main Location"
+     }
     },
     {
      "line_no": 3,
@@ -3825,7 +4507,7 @@
      "subledger_party_id": null,
      "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
      "tags": null,
-     "note": "Hydraulic Valve",
+     "note": "9% CGST",
      "bill": null,
      "details": {}
     },
@@ -3838,7 +4520,7 @@
      "subledger_party_id": null,
      "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
      "tags": null,
-     "note": "Hydraulic Valve",
+     "note": "9% SGST",
      "bill": null,
      "details": {}
     }
@@ -3876,6 +4558,7 @@
       "sgst": "45000.00"
      },
      "income_kind": "goods",
+     "income_account_id": "4319fa8c-e5fa-5708-add5-a68ba46cc31e",
      "details": {
       "hsn": "8481",
       "unit": "Nos",
@@ -3886,13 +4569,12 @@
    "details": {
     "voucher_type": "Sales",
     "payment_terms": "Net 30",
-    "order_ref": "SO 0391",
-    "narration": "Being goods sold to Ganesh Engineering against SO 0391"
+    "order_ref": "SO 0391"
    }
   },
   "status": 201,
   "response": {
-   "document_id": "decc9b39-e2a6-4055-a6e4-8887cd2989a1",
+   "document_id": "26a20a47-40aa-4f1f-a0b1-dd90b147b255",
    "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
    "kind": "invoice",
    "status": "draft",
@@ -3915,12 +4597,14 @@
    "made_by": "accounts_executive",
    "approved_by": null,
    "source_app": "tally_maker",
+   "source_key": null,
+   "narration": null,
+   "reason": null,
    "version": 1,
    "details": {
     "voucher_type": "Sales",
     "payment_terms": "Net 30",
-    "order_ref": "SO 0391",
-    "narration": "Being goods sold to Ganesh Engineering against SO 0391"
+    "order_ref": "SO 0391"
    },
    "lines": [
     {
@@ -3935,12 +4619,13 @@
       "sgst": "45000.00"
      },
      "income_kind": "goods",
+     "income_account_id": "4319fa8c-e5fa-5708-add5-a68ba46cc31e",
      "details": {
       "hsn": "8481",
       "unit": "Nos",
       "godown": "Main Location"
      },
-     "document_line_id": "5f99fa18-c1ec-4490-b7a9-834f9f40b50c",
+     "document_line_id": "b1635ed5-7be0-4886-ace1-7c9609a72a40",
      "line_no": 1
     }
    ]
@@ -3949,7 +4634,7 @@
  {
   "step": "Approve it",
   "method": "POST",
-  "path": "/accounting-billing/documents/decc9b39-e2a6-4055-a6e4-8887cd2989a1/approve",
+  "path": "/accounting-billing/documents/26a20a47-40aa-4f1f-a0b1-dd90b147b255/approve",
   "params": null,
   "headers": {
    "x-workspace-id": "sales-uat"
@@ -3997,6 +4682,7 @@
       "sgst": "45000.00"
      },
      "income_kind": "goods",
+     "income_account_id": "4319fa8c-e5fa-5708-add5-a68ba46cc31e",
      "details": {
       "hsn": "8481",
       "unit": "Nos",
@@ -4007,13 +4693,12 @@
    "details": {
     "voucher_type": "Sales",
     "payment_terms": "Net 30",
-    "order_ref": "SO 0391",
-    "narration": "Being goods sold to Ganesh Engineering against SO 0391"
+    "order_ref": "SO 0391"
    }
   },
   "status": 201,
   "response": {
-   "document_id": "f7671521-095a-476f-8e22-07d659a21433",
+   "document_id": "73de7ea0-4b27-440a-afdd-dce9d906d221",
    "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
    "kind": "invoice",
    "status": "draft",
@@ -4036,12 +4721,14 @@
    "made_by": "accounts_executive",
    "approved_by": null,
    "source_app": "tally_maker",
+   "source_key": null,
+   "narration": null,
+   "reason": null,
    "version": 1,
    "details": {
     "voucher_type": "Sales",
     "payment_terms": "Net 30",
-    "order_ref": "SO 0391",
-    "narration": "Being goods sold to Ganesh Engineering against SO 0391"
+    "order_ref": "SO 0391"
    },
    "lines": [
     {
@@ -4056,12 +4743,13 @@
       "sgst": "45000.00"
      },
      "income_kind": "goods",
+     "income_account_id": "4319fa8c-e5fa-5708-add5-a68ba46cc31e",
      "details": {
       "hsn": "8481",
       "unit": "Nos",
       "godown": "Main Location"
      },
-     "document_line_id": "7852a958-9adc-4f28-b810-da696badbd79",
+     "document_line_id": "25959054-9b35-4e79-8665-f685b54abee8",
      "line_no": 1
     }
    ]
@@ -4070,7 +4758,7 @@
  {
   "step": "Approve with maker = checker",
   "method": "POST",
-  "path": "/accounting-billing/documents/f7671521-095a-476f-8e22-07d659a21433/approve",
+  "path": "/accounting-billing/documents/73de7ea0-4b27-440a-afdd-dce9d906d221/approve",
   "params": null,
   "headers": {
    "x-workspace-id": "sales-uat"
@@ -4098,13 +4786,13 @@
    "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
    "kind": "credit_note",
    "own_party_id": "852e36a7-7b30-5886-a207-813198a2f620",
-   "against_document_id": "e6bf20fc-ea19-4435-9f84-d607d909a1ae",
+   "against_document_id": "d54ef0df-0c17-4bbd-b200-85a66dc7a9f7",
    "document_date": "2026-12-05",
    "made_by": "accounts_executive",
    "source_app": "tally_maker",
    "lines": [
     {
-     "against_line_id": "64090cf2-d5bc-4216-bd3b-4d2c8424f699",
+     "against_line_id": "c68080c5-5ff3-4b93-8f0c-410b636bdac3",
      "item_id": "ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
      "quantity": "10",
      "rate": "5000.00",
@@ -4122,7 +4810,7 @@
   },
   "status": 201,
   "response": {
-   "document_id": "0e0684f6-e445-41ce-b089-374f0cf02a5f",
+   "document_id": "64b1cb49-49de-4e78-9f95-47a7a0f050fb",
    "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
    "kind": "credit_note",
    "status": "draft",
@@ -4139,19 +4827,22 @@
    "tax": "9000.00",
    "total": "59000.00",
    "number": null,
-   "against_document_id": "e6bf20fc-ea19-4435-9f84-d607d909a1ae",
+   "against_document_id": "d54ef0df-0c17-4bbd-b200-85a66dc7a9f7",
    "journal_entry_id": null,
    "reversal_entry_id": null,
    "made_by": "accounts_executive",
    "approved_by": null,
    "source_app": "tally_maker",
+   "source_key": null,
+   "narration": null,
+   "reason": null,
    "version": 1,
    "details": {
     "reason": "10 valves returned damaged"
    },
    "lines": [
     {
-     "against_line_id": "64090cf2-d5bc-4216-bd3b-4d2c8424f699",
+     "against_line_id": "c68080c5-5ff3-4b93-8f0c-410b636bdac3",
      "item_id": "ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
      "quantity": "10.0000",
      "rate": "5000.0000",
@@ -4162,8 +4853,9 @@
       "sgst": "4500.00"
      },
      "income_kind": "goods",
+     "income_account_id": null,
      "details": {},
-     "document_line_id": "c063590f-fac6-4c19-a955-699f33aeb8f1",
+     "document_line_id": "676eaea3-0e40-4799-b707-45eba4ba8bca",
      "line_no": 1
     }
    ]
@@ -4172,7 +4864,7 @@
  {
   "step": "Preview the credit note",
   "method": "GET",
-  "path": "/accounting-billing/documents/0e0684f6-e445-41ce-b089-374f0cf02a5f/preview",
+  "path": "/accounting-billing/documents/64b1cb49-49de-4e78-9f95-47a7a0f050fb/preview",
   "params": null,
   "headers": {
    "x-workspace-id": "sales-uat"
@@ -4182,7 +4874,7 @@
   "response": {
    "final": false,
    "document": {
-    "document_id": "0e0684f6-e445-41ce-b089-374f0cf02a5f",
+    "document_id": "64b1cb49-49de-4e78-9f95-47a7a0f050fb",
     "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
     "kind": "credit_note",
     "status": "draft",
@@ -4199,19 +4891,22 @@
     "tax": "9000.00",
     "total": "59000.00",
     "number": null,
-    "against_document_id": "e6bf20fc-ea19-4435-9f84-d607d909a1ae",
+    "against_document_id": "d54ef0df-0c17-4bbd-b200-85a66dc7a9f7",
     "journal_entry_id": null,
     "reversal_entry_id": null,
     "made_by": "accounts_executive",
     "approved_by": null,
     "source_app": "tally_maker",
+    "source_key": null,
+    "narration": null,
+    "reason": null,
     "version": 1,
     "details": {
      "reason": "10 valves returned damaged"
     },
     "lines": [
      {
-      "against_line_id": "64090cf2-d5bc-4216-bd3b-4d2c8424f699",
+      "against_line_id": "c68080c5-5ff3-4b93-8f0c-410b636bdac3",
       "item_id": "ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
       "quantity": "10.0000",
       "rate": "5000.0000",
@@ -4222,8 +4917,9 @@
        "sgst": "4500.00"
       },
       "income_kind": "goods",
+      "income_account_id": null,
       "details": {},
-      "document_line_id": "c063590f-fac6-4c19-a955-699f33aeb8f1",
+      "document_line_id": "676eaea3-0e40-4799-b707-45eba4ba8bca",
       "line_no": 1
      }
     ]
@@ -4231,7 +4927,7 @@
    "number": "CN/26-27/0001",
    "preview": {
     "event_type": "credit_note_approved",
-    "rule_version": 1,
+    "rule_version": 2,
     "lines": [
      {
       "account_id": "739ed2de-6a6a-540d-b2ff-df14117eb2de",
@@ -4267,7 +4963,7 @@
       "subledger_party_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
       "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
       "bill": {
-       "reference": "CN/26-27/0001",
+       "reference": "SI/26-27/0001",
        "own_date": "2026-12-05",
        "due_date": null
       },
@@ -4283,7 +4979,7 @@
  {
   "step": "Approve the credit note",
   "method": "POST",
-  "path": "/accounting-billing/documents/0e0684f6-e445-41ce-b089-374f0cf02a5f/approve",
+  "path": "/accounting-billing/documents/64b1cb49-49de-4e78-9f95-47a7a0f050fb/approve",
   "params": null,
   "headers": {
    "x-workspace-id": "sales-uat"
@@ -4293,7 +4989,7 @@
   },
   "status": 200,
   "response": {
-   "document_id": "0e0684f6-e445-41ce-b089-374f0cf02a5f",
+   "document_id": "64b1cb49-49de-4e78-9f95-47a7a0f050fb",
    "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
    "kind": "credit_note",
    "status": "approved",
@@ -4310,19 +5006,22 @@
    "tax": "9000.00",
    "total": "59000.00",
    "number": "CN/26-27/0001",
-   "against_document_id": "e6bf20fc-ea19-4435-9f84-d607d909a1ae",
-   "journal_entry_id": "cd01bfb1-ae0a-4bc5-99f0-1f721c902c8f",
+   "against_document_id": "d54ef0df-0c17-4bbd-b200-85a66dc7a9f7",
+   "journal_entry_id": "94d94e5a-7876-44ff-93e0-0cf64bbefe9a",
    "reversal_entry_id": null,
    "made_by": "accounts_executive",
    "approved_by": "accounts_manager",
    "source_app": "tally_maker",
+   "source_key": null,
+   "narration": null,
+   "reason": null,
    "version": 2,
    "details": {
     "reason": "10 valves returned damaged"
    },
    "lines": [
     {
-     "against_line_id": "64090cf2-d5bc-4216-bd3b-4d2c8424f699",
+     "against_line_id": "c68080c5-5ff3-4b93-8f0c-410b636bdac3",
      "item_id": "ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
      "quantity": "10.0000",
      "rate": "5000.0000",
@@ -4333,8 +5032,9 @@
       "sgst": "4500.00"
      },
      "income_kind": "goods",
+     "income_account_id": null,
      "details": {},
-     "document_line_id": "c063590f-fac6-4c19-a955-699f33aeb8f1",
+     "document_line_id": "676eaea3-0e40-4799-b707-45eba4ba8bca",
      "line_no": 1
     }
    ]
@@ -4352,13 +5052,13 @@
    "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
    "kind": "credit_note",
    "own_party_id": "852e36a7-7b30-5886-a207-813198a2f620",
-   "against_document_id": "e6bf20fc-ea19-4435-9f84-d607d909a1ae",
+   "against_document_id": "d54ef0df-0c17-4bbd-b200-85a66dc7a9f7",
    "document_date": "2026-12-05",
    "made_by": "accounts_executive",
    "source_app": "tally_maker",
    "lines": [
     {
-     "against_line_id": "64090cf2-d5bc-4216-bd3b-4d2c8424f699",
+     "against_line_id": "c68080c5-5ff3-4b93-8f0c-410b636bdac3",
      "item_id": "ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
      "quantity": "95",
      "rate": "5000.00",
@@ -4376,7 +5076,7 @@
   },
   "status": 201,
   "response": {
-   "document_id": "40a63e93-dd6d-4bbb-bf7e-820f17d53d8d",
+   "document_id": "fd774e1e-6cf5-4ddc-b29a-e73fbf9c7198",
    "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
    "kind": "credit_note",
    "status": "draft",
@@ -4393,19 +5093,22 @@
    "tax": "85500.00",
    "total": "560500.00",
    "number": null,
-   "against_document_id": "e6bf20fc-ea19-4435-9f84-d607d909a1ae",
+   "against_document_id": "d54ef0df-0c17-4bbd-b200-85a66dc7a9f7",
    "journal_entry_id": null,
    "reversal_entry_id": null,
    "made_by": "accounts_executive",
    "approved_by": null,
    "source_app": "tally_maker",
+   "source_key": null,
+   "narration": null,
+   "reason": null,
    "version": 1,
    "details": {
     "reason": "10 valves returned damaged"
    },
    "lines": [
     {
-     "against_line_id": "64090cf2-d5bc-4216-bd3b-4d2c8424f699",
+     "against_line_id": "c68080c5-5ff3-4b93-8f0c-410b636bdac3",
      "item_id": "ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
      "quantity": "95.0000",
      "rate": "5000.0000",
@@ -4416,8 +5119,9 @@
       "sgst": "42750.00"
      },
      "income_kind": "goods",
+     "income_account_id": null,
      "details": {},
-     "document_line_id": "6cf4d995-0d3b-432f-8f6d-b5ce1ed0962e",
+     "document_line_id": "62d38e36-962d-4d89-9ee8-256f397fce26",
      "line_no": 1
     }
    ]
@@ -4426,7 +5130,7 @@
  {
   "step": "Approve it (more than is left)",
   "method": "POST",
-  "path": "/accounting-billing/documents/40a63e93-dd6d-4bbb-bf7e-820f17d53d8d/approve",
+  "path": "/accounting-billing/documents/fd774e1e-6cf5-4ddc-b29a-e73fbf9c7198/approve",
   "params": null,
   "headers": {
    "x-workspace-id": "sales-uat"
@@ -4454,13 +5158,13 @@
    "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
    "kind": "credit_note",
    "own_party_id": "852e36a7-7b30-5886-a207-813198a2f620",
-   "against_document_id": "e6bf20fc-ea19-4435-9f84-d607d909a1ae",
+   "against_document_id": "d54ef0df-0c17-4bbd-b200-85a66dc7a9f7",
    "document_date": "2026-12-05",
    "made_by": "accounts_executive",
    "source_app": "tally_maker",
    "lines": [
     {
-     "against_line_id": "64090cf2-d5bc-4216-bd3b-4d2c8424f699",
+     "against_line_id": "c68080c5-5ff3-4b93-8f0c-410b636bdac3",
      "item_id": "ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
      "quantity": "10",
      "rate": "5000.00",
@@ -4486,9 +5190,424 @@
   }
  },
  {
+  "step": "A debit note with no reason",
+  "method": "POST",
+  "path": "/accounting-billing/documents",
+  "params": null,
+  "headers": {
+   "x-workspace-id": "sales-uat"
+  },
+  "body": {
+   "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+   "kind": "debit_note",
+   "own_party_id": "852e36a7-7b30-5886-a207-813198a2f620",
+   "against_document_id": "d54ef0df-0c17-4bbd-b200-85a66dc7a9f7",
+   "document_date": "2026-12-06",
+   "due_date": "2027-01-05",
+   "made_by": "accounts_executive",
+   "source_app": "tally_maker",
+   "lines": [
+    {
+     "against_line_id": "c68080c5-5ff3-4b93-8f0c-410b636bdac3",
+     "item_id": "ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
+     "quantity": "100",
+     "rate": "200.00",
+     "taxable": "20000.00",
+     "tax": {
+      "cgst": "1800.00",
+      "sgst": "1800.00"
+     },
+     "income_kind": "goods"
+    }
+   ]
+  },
+  "status": 422,
+  "response": {
+   "detail": {
+    "code": "reason_required",
+    "reason": "A debit note says why it was raised (reason)."
+   }
+  }
+ },
+ {
+  "step": "Save a debit note against the invoice (200 a valve more)",
+  "method": "POST",
+  "path": "/accounting-billing/documents",
+  "params": null,
+  "headers": {
+   "x-workspace-id": "sales-uat"
+  },
+  "body": {
+   "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+   "kind": "debit_note",
+   "own_party_id": "852e36a7-7b30-5886-a207-813198a2f620",
+   "against_document_id": "d54ef0df-0c17-4bbd-b200-85a66dc7a9f7",
+   "document_date": "2026-12-06",
+   "due_date": "2027-01-05",
+   "made_by": "accounts_executive",
+   "source_app": "tally_maker",
+   "reason": "Agreed price 5,200 a valve, billed at 5,000",
+   "lines": [
+    {
+     "against_line_id": "c68080c5-5ff3-4b93-8f0c-410b636bdac3",
+     "item_id": "ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
+     "quantity": "100",
+     "rate": "200.00",
+     "taxable": "20000.00",
+     "tax": {
+      "cgst": "1800.00",
+      "sgst": "1800.00"
+     },
+     "income_kind": "goods"
+    }
+   ]
+  },
+  "status": 201,
+  "response": {
+   "document_id": "2b99bff8-b725-4c63-a1d4-df02aeca4b95",
+   "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+   "kind": "debit_note",
+   "status": "draft",
+   "own_party_id": "852e36a7-7b30-5886-a207-813198a2f620",
+   "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+   "ship_to_party_id": null,
+   "document_date": "2026-12-06",
+   "due_date": "2027-01-05",
+   "currency": "INR",
+   "place_of_supply": "29",
+   "own_gstin": "29AAECU0000U1Z1",
+   "counterparty_gstin": "29AAECG0000G1Z8",
+   "taxable": "20000.00",
+   "tax": "3600.00",
+   "total": "23600.00",
+   "number": null,
+   "against_document_id": "d54ef0df-0c17-4bbd-b200-85a66dc7a9f7",
+   "journal_entry_id": null,
+   "reversal_entry_id": null,
+   "made_by": "accounts_executive",
+   "approved_by": null,
+   "source_app": "tally_maker",
+   "source_key": null,
+   "narration": null,
+   "reason": "Agreed price 5,200 a valve, billed at 5,000",
+   "version": 1,
+   "details": {},
+   "lines": [
+    {
+     "against_line_id": "c68080c5-5ff3-4b93-8f0c-410b636bdac3",
+     "item_id": "ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
+     "quantity": "100.0000",
+     "rate": "200.0000",
+     "taxable": "20000.00",
+     "tax_code_id": "9c7ea88c-223d-5b81-bf3c-2ed5acb5cfcf",
+     "tax": {
+      "cgst": "1800.00",
+      "sgst": "1800.00"
+     },
+     "income_kind": "goods",
+     "income_account_id": null,
+     "details": {},
+     "document_line_id": "33ab69f7-2b47-4124-9cb2-4ba803a730f7",
+     "line_no": 1
+    }
+   ]
+  }
+ },
+ {
+  "step": "Preview the debit note",
+  "method": "GET",
+  "path": "/accounting-billing/documents/2b99bff8-b725-4c63-a1d4-df02aeca4b95/preview",
+  "params": null,
+  "headers": {
+   "x-workspace-id": "sales-uat"
+  },
+  "body": null,
+  "status": 200,
+  "response": {
+   "final": false,
+   "document": {
+    "document_id": "2b99bff8-b725-4c63-a1d4-df02aeca4b95",
+    "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+    "kind": "debit_note",
+    "status": "draft",
+    "own_party_id": "852e36a7-7b30-5886-a207-813198a2f620",
+    "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+    "ship_to_party_id": null,
+    "document_date": "2026-12-06",
+    "due_date": "2027-01-05",
+    "currency": "INR",
+    "place_of_supply": "29",
+    "own_gstin": "29AAECU0000U1Z1",
+    "counterparty_gstin": "29AAECG0000G1Z8",
+    "taxable": "20000.00",
+    "tax": "3600.00",
+    "total": "23600.00",
+    "number": null,
+    "against_document_id": "d54ef0df-0c17-4bbd-b200-85a66dc7a9f7",
+    "journal_entry_id": null,
+    "reversal_entry_id": null,
+    "made_by": "accounts_executive",
+    "approved_by": null,
+    "source_app": "tally_maker",
+    "source_key": null,
+    "narration": null,
+    "reason": "Agreed price 5,200 a valve, billed at 5,000",
+    "version": 1,
+    "details": {},
+    "lines": [
+     {
+      "against_line_id": "c68080c5-5ff3-4b93-8f0c-410b636bdac3",
+      "item_id": "ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
+      "quantity": "100.0000",
+      "rate": "200.0000",
+      "taxable": "20000.00",
+      "tax_code_id": "9c7ea88c-223d-5b81-bf3c-2ed5acb5cfcf",
+      "tax": {
+       "cgst": "1800.00",
+       "sgst": "1800.00"
+      },
+      "income_kind": "goods",
+      "income_account_id": null,
+      "details": {},
+      "document_line_id": "33ab69f7-2b47-4124-9cb2-4ba803a730f7",
+      "line_no": 1
+     }
+    ]
+   },
+   "number": "DN/26-27/0001",
+   "preview": {
+    "event_type": "debit_note_approved",
+    "rule_version": 3,
+    "lines": [
+     {
+      "account_id": "f5ff1990-4be9-51a8-a7d4-0fc99b7add16",
+      "side": "debit",
+      "amount": "23600.00",
+      "subledger_party_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+      "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+      "bill": {
+       "reference": "SI/26-27/0001",
+       "own_date": "2026-12-06",
+       "due_date": "2027-01-05"
+      },
+      "details": {}
+     },
+     {
+      "account_id": "4319fa8c-e5fa-5708-add5-a68ba46cc31e",
+      "side": "credit",
+      "amount": "20000.00",
+      "subledger_party_id": null,
+      "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+      "bill": null,
+      "details": {}
+     },
+     {
+      "account_id": "aa966ef5-f9f5-59f6-8c35-242ae508baae",
+      "side": "credit",
+      "amount": "1800.00",
+      "subledger_party_id": null,
+      "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+      "bill": null,
+      "details": {}
+     },
+     {
+      "account_id": "aa88f665-17b5-5222-9bb9-667e83f3ec6c",
+      "side": "credit",
+      "amount": "1800.00",
+      "subledger_party_id": null,
+      "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+      "bill": null,
+      "details": {}
+     }
+    ],
+    "warnings": []
+   },
+   "entry": null,
+   "reversal": null
+  }
+ },
+ {
+  "step": "Approve the debit note (DN number + entry, no goods)",
+  "method": "POST",
+  "path": "/accounting-billing/documents/2b99bff8-b725-4c63-a1d4-df02aeca4b95/approve",
+  "params": null,
+  "headers": {
+   "x-workspace-id": "sales-uat"
+  },
+  "body": {
+   "approved_by": "accounts_manager"
+  },
+  "status": 200,
+  "response": {
+   "document_id": "2b99bff8-b725-4c63-a1d4-df02aeca4b95",
+   "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+   "kind": "debit_note",
+   "status": "approved",
+   "own_party_id": "852e36a7-7b30-5886-a207-813198a2f620",
+   "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+   "ship_to_party_id": null,
+   "document_date": "2026-12-06",
+   "due_date": "2027-01-05",
+   "currency": "INR",
+   "place_of_supply": "29",
+   "own_gstin": "29AAECU0000U1Z1",
+   "counterparty_gstin": "29AAECG0000G1Z8",
+   "taxable": "20000.00",
+   "tax": "3600.00",
+   "total": "23600.00",
+   "number": "DN/26-27/0001",
+   "against_document_id": "d54ef0df-0c17-4bbd-b200-85a66dc7a9f7",
+   "journal_entry_id": "70db4f55-770b-4427-93b3-7adbe81254cc",
+   "reversal_entry_id": null,
+   "made_by": "accounts_executive",
+   "approved_by": "accounts_manager",
+   "source_app": "tally_maker",
+   "source_key": null,
+   "narration": null,
+   "reason": "Agreed price 5,200 a valve, billed at 5,000",
+   "version": 2,
+   "details": {},
+   "lines": [
+    {
+     "against_line_id": "c68080c5-5ff3-4b93-8f0c-410b636bdac3",
+     "item_id": "ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
+     "quantity": "100.0000",
+     "rate": "200.0000",
+     "taxable": "20000.00",
+     "tax_code_id": "9c7ea88c-223d-5b81-bf3c-2ed5acb5cfcf",
+     "tax": {
+      "cgst": "1800.00",
+      "sgst": "1800.00"
+     },
+     "income_kind": "goods",
+     "income_account_id": null,
+     "details": {},
+     "document_line_id": "33ab69f7-2b47-4124-9cb2-4ba803a730f7",
+     "line_no": 1
+    }
+   ]
+  }
+ },
+ {
+  "step": "Read the debit note's entry",
+  "method": "GET",
+  "path": "/accounting-core/entries/70db4f55-770b-4427-93b3-7adbe81254cc",
+  "params": null,
+  "headers": {
+   "x-workspace-id": "sales-uat"
+  },
+  "body": null,
+  "status": 200,
+  "response": {
+   "journal_entry_id": "70db4f55-770b-4427-93b3-7adbe81254cc",
+   "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+   "entry_date": "2026-12-06",
+   "source": "event",
+   "source_app": "tally_maker",
+   "source_key": "2b99bff8-b725-4c63-a1d4-df02aeca4b95",
+   "source_doc_type": "debit_note",
+   "source_doc_no": "DN/26-27/0001",
+   "source_refs": [],
+   "event_type": "debit_note_approved",
+   "rule_version": 3,
+   "facts": {
+    "cgst": "1800.00",
+    "igst": "0.00",
+    "sgst": "1800.00",
+    "total": "23600.00",
+    "reason": "Agreed price 5,200 a valve, billed at 5,000",
+    "due_date": "2027-01-05",
+    "tax_type": "cgst_sgst",
+    "own_gstin": "29AAECU0000U1Z1",
+    "income_parts": [
+     {
+      "cgst": "1800.00",
+      "igst": "0.00",
+      "kind": "goods",
+      "sgst": "1800.00",
+      "account": "4319fa8c-e5fa-5708-add5-a68ba46cc31e",
+      "taxable": "20000.00"
+     }
+    ],
+    "debit_note_no": "DN/26-27/0001",
+    "taxable_value": "20000.00",
+    "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+    "debit_note_date": "2026-12-06",
+    "place_of_supply": "29",
+    "counterparty_gstin": "29AAECG0000G1Z8",
+    "original_invoice_no": "SI/26-27/0001"
+   },
+   "made_by": "accounts_executive",
+   "approved_by": "accounts_manager",
+   "narration": null,
+   "reverses_entry_id": null,
+   "reversal_reason": null,
+   "possible_duplicate_of": null,
+   "to_suspense": false,
+   "lines": [
+    {
+     "line_no": 1,
+     "account_id": "f5ff1990-4be9-51a8-a7d4-0fc99b7add16",
+     "account_name": "Trade Receivables",
+     "side": "debit",
+     "amount": "23600.00",
+     "subledger_party_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+     "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+     "tags": null,
+     "note": "DN/26-27/0001",
+     "bill": {
+      "reference": "SI/26-27/0001",
+      "own_date": "2026-12-06",
+      "due_date": "2027-01-05"
+     },
+     "details": {}
+    },
+    {
+     "line_no": 2,
+     "account_id": "4319fa8c-e5fa-5708-add5-a68ba46cc31e",
+     "account_name": "Sales – Domestic",
+     "side": "credit",
+     "amount": "20000.00",
+     "subledger_party_id": null,
+     "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+     "tags": null,
+     "note": "Hydraulic Valve",
+     "bill": null,
+     "details": {}
+    },
+    {
+     "line_no": 3,
+     "account_id": "aa966ef5-f9f5-59f6-8c35-242ae508baae",
+     "account_name": "Output CGST",
+     "side": "credit",
+     "amount": "1800.00",
+     "subledger_party_id": null,
+     "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+     "tags": null,
+     "note": "9% CGST",
+     "bill": null,
+     "details": {}
+    },
+    {
+     "line_no": 4,
+     "account_id": "aa88f665-17b5-5222-9bb9-667e83f3ec6c",
+     "account_name": "Output SGST",
+     "side": "credit",
+     "amount": "1800.00",
+     "subledger_party_id": null,
+     "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+     "tags": null,
+     "note": "9% SGST",
+     "bill": null,
+     "details": {}
+    }
+   ]
+  }
+ },
+ {
   "step": "Cancel the invoice while it has a credit note",
   "method": "POST",
-  "path": "/accounting-billing/documents/e6bf20fc-ea19-4435-9f84-d607d909a1ae/cancel",
+  "path": "/accounting-billing/documents/d54ef0df-0c17-4bbd-b200-85a66dc7a9f7/cancel",
   "params": null,
   "headers": {
    "x-workspace-id": "sales-uat"
@@ -4531,7 +5650,7 @@
   },
   "status": 201,
   "response": {
-   "stock_movement_id": "9b546120-2f25-49e2-9c92-ed3d1eb570c2",
+   "stock_movement_id": "b356e693-6a7d-436a-a905-a6d216043f6f",
    "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
    "item_id": "ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
    "quantity": "-5",
@@ -4540,10 +5659,10 @@
    "source_key": "3b1f6e2a-7c45-4d8e-9a01-5f2c8e7d4b60",
    "document_no": "DC/26-27/0112",
    "movement_date": "2026-12-03",
-   "document_line_id": null,
+   "source_document_line_id": null,
    "returns_movement_id": null,
    "cost_per_unit": "3000.0000",
-   "journal_entry_id": "38bdff22-eaca-4d71-b32a-58727f43908d",
+   "journal_entry_id": "62cff190-6a24-4f87-b53f-f5a432e97eda",
    "details": {
     "vehicle": "KA-01-AB-1234"
    }
@@ -4574,7 +5693,7 @@
   },
   "status": 200,
   "response": {
-   "stock_movement_id": "9b546120-2f25-49e2-9c92-ed3d1eb570c2",
+   "stock_movement_id": "b356e693-6a7d-436a-a905-a6d216043f6f",
    "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
    "item_id": "ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
    "quantity": "-5.0000",
@@ -4583,10 +5702,10 @@
    "source_key": "3b1f6e2a-7c45-4d8e-9a01-5f2c8e7d4b60",
    "document_no": "DC/26-27/0112",
    "movement_date": "2026-12-03",
-   "document_line_id": null,
+   "source_document_line_id": null,
    "returns_movement_id": null,
    "cost_per_unit": "3000.0000",
-   "journal_entry_id": "38bdff22-eaca-4d71-b32a-58727f43908d",
+   "journal_entry_id": "62cff190-6a24-4f87-b53f-f5a432e97eda",
    "details": {
     "vehicle": "KA-01-AB-1234"
    }
@@ -4608,14 +5727,14 @@
    "on": "2026-12-04",
    "document_no": "RN/26-27/0007",
    "source_key": "4c2a7f3b-8d56-4e9f-ab12-6a3d9f8e5c71",
-   "returns_movement_id": "9b546120-2f25-49e2-9c92-ed3d1eb570c2",
+   "returns_movement_id": "b356e693-6a7d-436a-a905-a6d216043f6f",
    "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
    "made_by": "store_keeper",
    "approved_by": "store_manager"
   },
   "status": 201,
   "response": {
-   "stock_movement_id": "c217cc0c-6572-4b52-819b-216f9b5bb280",
+   "stock_movement_id": "0e1168bc-83fd-42d3-9fb9-08ba4f87a734",
    "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
    "item_id": "ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
    "quantity": "2",
@@ -4624,10 +5743,10 @@
    "source_key": "4c2a7f3b-8d56-4e9f-ab12-6a3d9f8e5c71",
    "document_no": "RN/26-27/0007",
    "movement_date": "2026-12-04",
-   "document_line_id": null,
-   "returns_movement_id": "9b546120-2f25-49e2-9c92-ed3d1eb570c2",
+   "source_document_line_id": null,
+   "returns_movement_id": "b356e693-6a7d-436a-a905-a6d216043f6f",
    "cost_per_unit": "3000.0000",
-   "journal_entry_id": "06c750ae-04bf-41d3-b646-f81a199a3b92",
+   "journal_entry_id": "42861de5-2dad-45cd-a896-27a7439b96c4",
    "details": {}
   }
  },
@@ -4647,7 +5766,7 @@
    "on": "2026-12-04",
    "document_no": "RN/26-27/0007",
    "source_key": "5d3b8a4c-9e67-4fa0-bc23-7b4eaf9f6d82",
-   "returns_movement_id": "9b546120-2f25-49e2-9c92-ed3d1eb570c2",
+   "returns_movement_id": "b356e693-6a7d-436a-a905-a6d216043f6f",
    "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
    "made_by": "store_keeper",
    "approved_by": "store_manager"
@@ -4723,91 +5842,64 @@
   }
  },
  {
-  "step": "Cancel the credit note (reversal)",
+  "step": "A second invoice (to be paid)",
   "method": "POST",
-  "path": "/accounting-billing/documents/0e0684f6-e445-41ce-b089-374f0cf02a5f/cancel",
+  "path": "/accounting-billing/documents",
   "params": null,
   "headers": {
    "x-workspace-id": "sales-uat"
   },
   "body": {
-   "reason": "Return not accepted",
-   "made_by": "accounts_executive",
-   "approved_by": "accounts_manager"
-  },
-  "status": 200,
-  "response": {
-   "document_id": "0e0684f6-e445-41ce-b089-374f0cf02a5f",
    "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
-   "kind": "credit_note",
-   "status": "cancelled",
+   "kind": "invoice",
    "own_party_id": "852e36a7-7b30-5886-a207-813198a2f620",
    "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
-   "ship_to_party_id": null,
-   "document_date": "2026-12-05",
-   "due_date": null,
-   "currency": "INR",
+   "document_date": "2026-12-08",
+   "due_date": "2027-01-01",
    "place_of_supply": "29",
    "own_gstin": "29AAECU0000U1Z1",
    "counterparty_gstin": "29AAECG0000G1Z8",
-   "taxable": "50000.00",
-   "tax": "9000.00",
-   "total": "59000.00",
-   "number": "CN/26-27/0001",
-   "against_document_id": "e6bf20fc-ea19-4435-9f84-d607d909a1ae",
-   "journal_entry_id": "cd01bfb1-ae0a-4bc5-99f0-1f721c902c8f",
-   "reversal_entry_id": "b3b077e9-4f86-49ac-86ad-0e4dbd047af3",
    "made_by": "accounts_executive",
-   "approved_by": "accounts_manager",
    "source_app": "tally_maker",
-   "version": 3,
-   "details": {
-    "reason": "10 valves returned damaged"
-   },
    "lines": [
     {
-     "against_line_id": "64090cf2-d5bc-4216-bd3b-4d2c8424f699",
      "item_id": "ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
-     "quantity": "10.0000",
-     "rate": "5000.0000",
-     "taxable": "50000.00",
+     "quantity": "100",
+     "rate": "5000.00",
+     "taxable": "500000.00",
      "tax_code_id": "9c7ea88c-223d-5b81-bf3c-2ed5acb5cfcf",
      "tax": {
-      "cgst": "4500.00",
-      "sgst": "4500.00"
+      "cgst": "45000.00",
+      "sgst": "45000.00"
      },
      "income_kind": "goods",
-     "details": {},
-     "document_line_id": "c063590f-fac6-4c19-a955-699f33aeb8f1",
-     "line_no": 1
+     "income_account_id": "4319fa8c-e5fa-5708-add5-a68ba46cc31e",
+     "details": {
+      "hsn": "8481",
+      "unit": "Nos",
+      "godown": "Main Location"
+     }
     }
-   ]
-  }
- },
- {
-  "step": "Cancel the invoice: entry and goods reversed",
-  "method": "POST",
-  "path": "/accounting-billing/documents/e6bf20fc-ea19-4435-9f84-d607d909a1ae/cancel",
-  "params": null,
-  "headers": {
-   "x-workspace-id": "sales-uat"
+   ],
+   "details": {
+    "voucher_type": "Sales",
+    "payment_terms": "Net 30",
+    "order_ref": "SO 0391"
+   },
+   "source_key": "9c3b5a7d-4e6f-4a8b-9c0d-1e2f3a4b5c6d",
+   "narration": "Being goods sold to Ganesh Engineering, SO 0402"
   },
-  "body": {
-   "reason": "Wrong rate",
-   "made_by": "accounts_executive",
-   "approved_by": "accounts_manager"
-  },
-  "status": 200,
+  "status": 201,
   "response": {
-   "document_id": "e6bf20fc-ea19-4435-9f84-d607d909a1ae",
+   "document_id": "01344b1e-56cd-4602-8f94-d71dfbfef0bf",
    "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
    "kind": "invoice",
-   "status": "cancelled",
+   "status": "draft",
    "own_party_id": "852e36a7-7b30-5886-a207-813198a2f620",
    "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
    "ship_to_party_id": null,
-   "document_date": "2026-12-02",
-   "due_date": "2027-01-16",
+   "document_date": "2026-12-08",
+   "due_date": "2027-01-01",
    "currency": "INR",
    "place_of_supply": "29",
    "own_gstin": "29AAECU0000U1Z1",
@@ -4815,16 +5907,88 @@
    "taxable": "500000.00",
    "tax": "90000.00",
    "total": "590000.00",
-   "number": "SI/26-27/0001",
+   "number": null,
    "against_document_id": null,
-   "journal_entry_id": "0cc16670-632e-461d-ae4b-6f78a1205379",
-   "reversal_entry_id": "a10a26d0-474f-4ab2-bca7-3eb623d29530",
+   "journal_entry_id": null,
+   "reversal_entry_id": null,
+   "made_by": "accounts_executive",
+   "approved_by": null,
+   "source_app": "tally_maker",
+   "source_key": "9c3b5a7d-4e6f-4a8b-9c0d-1e2f3a4b5c6d",
+   "narration": "Being goods sold to Ganesh Engineering, SO 0402",
+   "reason": null,
+   "version": 1,
+   "details": {
+    "voucher_type": "Sales",
+    "payment_terms": "Net 30",
+    "order_ref": "SO 0391"
+   },
+   "lines": [
+    {
+     "against_line_id": null,
+     "item_id": "ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
+     "quantity": "100.0000",
+     "rate": "5000.0000",
+     "taxable": "500000.00",
+     "tax_code_id": "9c7ea88c-223d-5b81-bf3c-2ed5acb5cfcf",
+     "tax": {
+      "cgst": "45000.00",
+      "sgst": "45000.00"
+     },
+     "income_kind": "goods",
+     "income_account_id": "4319fa8c-e5fa-5708-add5-a68ba46cc31e",
+     "details": {
+      "hsn": "8481",
+      "unit": "Nos",
+      "godown": "Main Location"
+     },
+     "document_line_id": "3e144d57-038b-477e-b1ed-a3deac80b853",
+     "line_no": 1
+    }
+   ]
+  }
+ },
+ {
+  "step": "Approve the second invoice",
+  "method": "POST",
+  "path": "/accounting-billing/documents/01344b1e-56cd-4602-8f94-d71dfbfef0bf/approve",
+  "params": null,
+  "headers": {
+   "x-workspace-id": "sales-uat"
+  },
+  "body": {
+   "approved_by": "accounts_manager"
+  },
+  "status": 200,
+  "response": {
+   "document_id": "01344b1e-56cd-4602-8f94-d71dfbfef0bf",
+   "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+   "kind": "invoice",
+   "status": "approved",
+   "own_party_id": "852e36a7-7b30-5886-a207-813198a2f620",
+   "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+   "ship_to_party_id": null,
+   "document_date": "2026-12-08",
+   "due_date": "2027-01-01",
+   "currency": "INR",
+   "place_of_supply": "29",
+   "own_gstin": "29AAECU0000U1Z1",
+   "counterparty_gstin": "29AAECG0000G1Z8",
+   "taxable": "500000.00",
+   "tax": "90000.00",
+   "total": "590000.00",
+   "number": "SI/26-27/0002",
+   "against_document_id": null,
+   "journal_entry_id": "c83c5d3c-c2a2-4ce3-895c-79dba08d985c",
+   "reversal_entry_id": null,
    "made_by": "accounts_executive",
    "approved_by": "accounts_manager",
    "source_app": "tally_maker",
-   "version": 4,
+   "source_key": "9c3b5a7d-4e6f-4a8b-9c0d-1e2f3a4b5c6d",
+   "narration": "Being goods sold to Ganesh Engineering, SO 0402",
+   "reason": null,
+   "version": 2,
    "details": {
-    "narration": "Being goods sold to Ganesh Engineering against SO 0391",
     "order_ref": "SO 0391",
     "voucher_type": "Sales",
     "payment_terms": "Net 30"
@@ -4842,15 +6006,2087 @@
       "sgst": "45000.00"
      },
      "income_kind": "goods",
+     "income_account_id": "4319fa8c-e5fa-5708-add5-a68ba46cc31e",
      "details": {
       "hsn": "8481",
       "unit": "Nos",
       "godown": "Main Location"
      },
-     "document_line_id": "64090cf2-d5bc-4216-bd3b-4d2c8424f699",
+     "document_line_id": "3e144d57-038b-477e-b1ed-a3deac80b853",
      "line_no": 1
     }
    ]
+  }
+ },
+ {
+  "step": "1. Record an advance (banking: awaiting posting)",
+  "method": "POST",
+  "path": "/accounting-banking/receipts",
+  "params": null,
+  "headers": {
+   "x-workspace-id": "sales-uat"
+  },
+  "body": {
+   "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+   "kind": "advance",
+   "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+   "number": "RV/26-27/0001",
+   "receipt_date": "2026-12-07",
+   "mode": "NEFT",
+   "bank_reference": "HDFC0000123",
+   "bank_account_id": "acc39f9c-7397-56cb-900e-e19619feb028",
+   "received": "100000.00",
+   "made_by": "accounts_executive",
+   "approved_by": "accounts_manager"
+  },
+  "status": 201,
+  "response": {
+   "receipt_id": "e4ce760c-7edf-4e1a-8616-0e0319c838d3",
+   "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+   "kind": "advance",
+   "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+   "number": "RV/26-27/0001",
+   "receipt_date": "2026-12-07",
+   "mode": "NEFT",
+   "bank_reference": "HDFC0000123",
+   "bank_account_id": "acc39f9c-7397-56cb-900e-e19619feb028",
+   "received": "100000.00",
+   "tds": "0",
+   "charges": "0",
+   "allocations": [],
+   "excess_as": null,
+   "made_by": "accounts_executive",
+   "approved_by": "accounts_manager",
+   "state": "awaiting_posting",
+   "journal_entry_id": null,
+   "source_key": "e4ce760c-7edf-4e1a-8616-0e0319c838d3",
+   "details": {},
+   "posting_request": {
+    "header": {
+     "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+     "entry_date": "2026-12-07",
+     "source_app": "banking",
+     "source_key": "e4ce760c-7edf-4e1a-8616-0e0319c838d3",
+     "source_doc_type": "customer_advance",
+     "source_doc_no": "RV/26-27/0001",
+     "event_type": "customer_advance",
+     "rule_version": 1,
+     "made_by": "accounts_executive",
+     "approved_by": "accounts_manager",
+     "facts": {
+      "receipt_no": "RV/26-27/0001",
+      "receipt_date": "2026-12-07",
+      "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+      "received": "100000.00",
+      "mode": "NEFT",
+      "bank_reference": "HDFC0000123"
+     }
+    },
+    "lines": [
+     {
+      "account_id": "acc39f9c-7397-56cb-900e-e19619feb028",
+      "side": "debit",
+      "amount": "100000.00",
+      "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+      "details": {}
+     },
+     {
+      "account_id": "009e7d53-2122-5784-b6be-5d3c39fd0f7f",
+      "side": "credit",
+      "amount": "100000.00",
+      "subledger_party_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+      "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+      "bill": {
+       "reference": "RV/26-27/0001",
+       "own_date": "2026-12-07"
+      },
+      "details": {}
+     }
+    ]
+   }
+  }
+ },
+ {
+  "step": "Record it again (same number)",
+  "method": "POST",
+  "path": "/accounting-banking/receipts",
+  "params": null,
+  "headers": {
+   "x-workspace-id": "sales-uat"
+  },
+  "body": {
+   "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+   "kind": "advance",
+   "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+   "number": "RV/26-27/0001",
+   "receipt_date": "2026-12-07",
+   "mode": "NEFT",
+   "bank_reference": "HDFC0000123",
+   "bank_account_id": "acc39f9c-7397-56cb-900e-e19619feb028",
+   "received": "100000.00",
+   "made_by": "accounts_executive",
+   "approved_by": "accounts_manager"
+  },
+  "status": 200,
+  "response": {
+   "receipt_id": "e4ce760c-7edf-4e1a-8616-0e0319c838d3",
+   "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+   "kind": "advance",
+   "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+   "number": "RV/26-27/0001",
+   "receipt_date": "2026-12-07",
+   "mode": "NEFT",
+   "bank_reference": "HDFC0000123",
+   "bank_account_id": "acc39f9c-7397-56cb-900e-e19619feb028",
+   "received": "100000.00",
+   "tds": "0.00",
+   "charges": "0.00",
+   "allocations": [],
+   "excess_as": null,
+   "made_by": "accounts_executive",
+   "approved_by": "accounts_manager",
+   "state": "awaiting_posting",
+   "journal_entry_id": null,
+   "source_key": "e4ce760c-7edf-4e1a-8616-0e0319c838d3",
+   "details": {},
+   "posting_request": {
+    "header": {
+     "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+     "entry_date": "2026-12-07",
+     "source_app": "banking",
+     "source_key": "e4ce760c-7edf-4e1a-8616-0e0319c838d3",
+     "source_doc_type": "customer_advance",
+     "source_doc_no": "RV/26-27/0001",
+     "event_type": "customer_advance",
+     "rule_version": 1,
+     "made_by": "accounts_executive",
+     "approved_by": "accounts_manager",
+     "facts": {
+      "receipt_no": "RV/26-27/0001",
+      "receipt_date": "2026-12-07",
+      "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+      "received": "100000.00",
+      "mode": "NEFT",
+      "bank_reference": "HDFC0000123"
+     }
+    },
+    "lines": [
+     {
+      "account_id": "acc39f9c-7397-56cb-900e-e19619feb028",
+      "side": "debit",
+      "amount": "100000.00",
+      "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+      "details": {}
+     },
+     {
+      "account_id": "009e7d53-2122-5784-b6be-5d3c39fd0f7f",
+      "side": "credit",
+      "amount": "100000.00",
+      "subledger_party_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+      "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+      "bill": {
+       "reference": "RV/26-27/0001",
+       "own_date": "2026-12-07"
+      },
+      "details": {}
+     }
+    ]
+   }
+  }
+ },
+ {
+  "step": "2. Post its posting_request to the books",
+  "method": "POST",
+  "path": "/accounting-core/entries",
+  "params": null,
+  "headers": {
+   "x-workspace-id": "sales-uat"
+  },
+  "body": {
+   "header": {
+    "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+    "entry_date": "2026-12-07",
+    "source_app": "banking",
+    "source_key": "e4ce760c-7edf-4e1a-8616-0e0319c838d3",
+    "source_doc_type": "customer_advance",
+    "source_doc_no": "RV/26-27/0001",
+    "event_type": "customer_advance",
+    "rule_version": 1,
+    "made_by": "accounts_executive",
+    "approved_by": "accounts_manager",
+    "facts": {
+     "receipt_no": "RV/26-27/0001",
+     "receipt_date": "2026-12-07",
+     "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+     "received": "100000.00",
+     "mode": "NEFT",
+     "bank_reference": "HDFC0000123"
+    }
+   },
+   "lines": [
+    {
+     "account_id": "acc39f9c-7397-56cb-900e-e19619feb028",
+     "side": "debit",
+     "amount": "100000.00",
+     "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+     "details": {}
+    },
+    {
+     "account_id": "009e7d53-2122-5784-b6be-5d3c39fd0f7f",
+     "side": "credit",
+     "amount": "100000.00",
+     "subledger_party_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+     "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+     "bill": {
+      "reference": "RV/26-27/0001",
+      "own_date": "2026-12-07"
+     },
+     "details": {}
+    }
+   ]
+  },
+  "status": 201,
+  "response": {
+   "journal_entry_id": "82f9de01-a811-4b7c-9594-188d997bf6e2",
+   "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+   "entry_date": "2026-12-07",
+   "source": "event",
+   "source_app": "banking",
+   "source_key": "e4ce760c-7edf-4e1a-8616-0e0319c838d3",
+   "source_doc_type": "customer_advance",
+   "source_doc_no": "RV/26-27/0001",
+   "source_refs": [],
+   "event_type": "customer_advance",
+   "rule_version": 1,
+   "facts": {
+    "receipt_no": "RV/26-27/0001",
+    "receipt_date": "2026-12-07",
+    "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+    "received": "100000.00",
+    "mode": "NEFT",
+    "bank_reference": "HDFC0000123"
+   },
+   "made_by": "accounts_executive",
+   "approved_by": "accounts_manager",
+   "narration": null,
+   "reverses_entry_id": null,
+   "reversal_reason": null,
+   "possible_duplicate_of": null,
+   "to_suspense": false,
+   "lines": [
+    {
+     "line_no": 1,
+     "account_id": "acc39f9c-7397-56cb-900e-e19619feb028",
+     "account_name": "HDFC Bank",
+     "side": "debit",
+     "amount": "100000.00",
+     "subledger_party_id": null,
+     "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+     "tags": null,
+     "note": null,
+     "bill": null,
+     "details": {}
+    },
+    {
+     "line_no": 2,
+     "account_id": "009e7d53-2122-5784-b6be-5d3c39fd0f7f",
+     "account_name": "Advance from Customers",
+     "side": "credit",
+     "amount": "100000.00",
+     "subledger_party_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+     "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+     "tags": null,
+     "note": null,
+     "bill": {
+      "reference": "RV/26-27/0001",
+      "own_date": "2026-12-07",
+      "due_date": null
+     },
+     "details": {}
+    }
+   ]
+  }
+ },
+ {
+  "step": "3. Tell banking it is posted",
+  "method": "POST",
+  "path": "/accounting-banking/receipts/e4ce760c-7edf-4e1a-8616-0e0319c838d3/posted",
+  "params": null,
+  "headers": {
+   "x-workspace-id": "sales-uat"
+  },
+  "body": {
+   "journal_entry_id": "82f9de01-a811-4b7c-9594-188d997bf6e2"
+  },
+  "status": 200,
+  "response": {
+   "receipt_id": "e4ce760c-7edf-4e1a-8616-0e0319c838d3",
+   "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+   "kind": "advance",
+   "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+   "number": "RV/26-27/0001",
+   "receipt_date": "2026-12-07",
+   "mode": "NEFT",
+   "bank_reference": "HDFC0000123",
+   "bank_account_id": "acc39f9c-7397-56cb-900e-e19619feb028",
+   "received": "100000.00",
+   "tds": "0.00",
+   "charges": "0.00",
+   "allocations": [],
+   "excess_as": null,
+   "made_by": "accounts_executive",
+   "approved_by": "accounts_manager",
+   "state": "posted",
+   "journal_entry_id": "82f9de01-a811-4b7c-9594-188d997bf6e2",
+   "source_key": "e4ce760c-7edf-4e1a-8616-0e0319c838d3",
+   "details": {},
+   "posting_request": null
+  }
+ },
+ {
+  "step": "Adjust the advance against the invoice",
+  "method": "POST",
+  "path": "/accounting-banking/adjustments",
+  "params": null,
+  "headers": {
+   "x-workspace-id": "sales-uat"
+  },
+  "body": {
+   "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+   "kind": "advance_adjusted",
+   "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+   "from_reference": "RV/26-27/0001",
+   "invoice_reference": "SI/26-27/0002",
+   "amount": "100000.00",
+   "adjustment_date": "2026-12-08",
+   "app_key": "adj/RV/26-27/0001",
+   "made_by": "accounts_executive",
+   "approved_by": "accounts_manager"
+  },
+  "status": 201,
+  "response": {
+   "adjustment_id": "f87fe6d8-fd08-47ee-aceb-716811afae11",
+   "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+   "kind": "advance_adjusted",
+   "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+   "from_reference": "RV/26-27/0001",
+   "invoice_reference": "SI/26-27/0002",
+   "amount": "100000.00",
+   "adjustment_date": "2026-12-08",
+   "made_by": "accounts_executive",
+   "approved_by": "accounts_manager",
+   "state": "awaiting_posting",
+   "journal_entry_id": null,
+   "app_key": "adj/RV/26-27/0001",
+   "source_key": "f87fe6d8-fd08-47ee-aceb-716811afae11",
+   "posting_request": {
+    "header": {
+     "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+     "entry_date": "2026-12-08",
+     "source_app": "banking",
+     "source_key": "f87fe6d8-fd08-47ee-aceb-716811afae11",
+     "source_doc_type": "advance_adjusted",
+     "source_doc_no": "SI/26-27/0002",
+     "event_type": "advance_adjusted",
+     "rule_version": 1,
+     "made_by": "accounts_executive",
+     "approved_by": "accounts_manager",
+     "facts": {
+      "adjustment_date": "2026-12-08",
+      "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+      "advance_no": "RV/26-27/0001",
+      "invoice_no": "SI/26-27/0002",
+      "amount": "100000.00"
+     }
+    },
+    "lines": [
+     {
+      "account_id": "009e7d53-2122-5784-b6be-5d3c39fd0f7f",
+      "side": "debit",
+      "amount": "100000.00",
+      "subledger_party_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+      "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+      "bill": {
+       "reference": "RV/26-27/0001",
+       "own_date": "2026-12-08"
+      },
+      "details": {}
+     },
+     {
+      "account_id": "f5ff1990-4be9-51a8-a7d4-0fc99b7add16",
+      "side": "credit",
+      "amount": "100000.00",
+      "subledger_party_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+      "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+      "bill": {
+       "reference": "SI/26-27/0002",
+       "own_date": "2026-12-08"
+      },
+      "details": {}
+     }
+    ]
+   }
+  }
+ },
+ {
+  "step": "Post the adjustment",
+  "method": "POST",
+  "path": "/accounting-core/entries",
+  "params": null,
+  "headers": {
+   "x-workspace-id": "sales-uat"
+  },
+  "body": {
+   "header": {
+    "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+    "entry_date": "2026-12-08",
+    "source_app": "banking",
+    "source_key": "f87fe6d8-fd08-47ee-aceb-716811afae11",
+    "source_doc_type": "advance_adjusted",
+    "source_doc_no": "SI/26-27/0002",
+    "event_type": "advance_adjusted",
+    "rule_version": 1,
+    "made_by": "accounts_executive",
+    "approved_by": "accounts_manager",
+    "facts": {
+     "adjustment_date": "2026-12-08",
+     "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+     "advance_no": "RV/26-27/0001",
+     "invoice_no": "SI/26-27/0002",
+     "amount": "100000.00"
+    }
+   },
+   "lines": [
+    {
+     "account_id": "009e7d53-2122-5784-b6be-5d3c39fd0f7f",
+     "side": "debit",
+     "amount": "100000.00",
+     "subledger_party_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+     "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+     "bill": {
+      "reference": "RV/26-27/0001",
+      "own_date": "2026-12-08"
+     },
+     "details": {}
+    },
+    {
+     "account_id": "f5ff1990-4be9-51a8-a7d4-0fc99b7add16",
+     "side": "credit",
+     "amount": "100000.00",
+     "subledger_party_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+     "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+     "bill": {
+      "reference": "SI/26-27/0002",
+      "own_date": "2026-12-08"
+     },
+     "details": {}
+    }
+   ]
+  },
+  "status": 201,
+  "response": {
+   "journal_entry_id": "23b5c1f9-7224-4f20-8ec8-b2c6e5d20d13",
+   "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+   "entry_date": "2026-12-08",
+   "source": "event",
+   "source_app": "banking",
+   "source_key": "f87fe6d8-fd08-47ee-aceb-716811afae11",
+   "source_doc_type": "advance_adjusted",
+   "source_doc_no": "SI/26-27/0002",
+   "source_refs": [],
+   "event_type": "advance_adjusted",
+   "rule_version": 1,
+   "facts": {
+    "adjustment_date": "2026-12-08",
+    "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+    "advance_no": "RV/26-27/0001",
+    "invoice_no": "SI/26-27/0002",
+    "amount": "100000.00"
+   },
+   "made_by": "accounts_executive",
+   "approved_by": "accounts_manager",
+   "narration": null,
+   "reverses_entry_id": null,
+   "reversal_reason": null,
+   "possible_duplicate_of": null,
+   "to_suspense": false,
+   "lines": [
+    {
+     "line_no": 1,
+     "account_id": "009e7d53-2122-5784-b6be-5d3c39fd0f7f",
+     "account_name": "Advance from Customers",
+     "side": "debit",
+     "amount": "100000.00",
+     "subledger_party_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+     "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+     "tags": null,
+     "note": null,
+     "bill": {
+      "reference": "RV/26-27/0001",
+      "own_date": "2026-12-08",
+      "due_date": null
+     },
+     "details": {}
+    },
+    {
+     "line_no": 2,
+     "account_id": "f5ff1990-4be9-51a8-a7d4-0fc99b7add16",
+     "account_name": "Trade Receivables",
+     "side": "credit",
+     "amount": "100000.00",
+     "subledger_party_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+     "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+     "tags": null,
+     "note": null,
+     "bill": {
+      "reference": "SI/26-27/0002",
+      "own_date": "2026-12-08",
+      "due_date": null
+     },
+     "details": {}
+    }
+   ]
+  }
+ },
+ {
+  "step": "Mark the adjustment posted",
+  "method": "POST",
+  "path": "/accounting-banking/adjustments/f87fe6d8-fd08-47ee-aceb-716811afae11/posted",
+  "params": null,
+  "headers": {
+   "x-workspace-id": "sales-uat"
+  },
+  "body": {
+   "journal_entry_id": "23b5c1f9-7224-4f20-8ec8-b2c6e5d20d13"
+  },
+  "status": 200,
+  "response": {
+   "adjustment_id": "f87fe6d8-fd08-47ee-aceb-716811afae11",
+   "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+   "kind": "advance_adjusted",
+   "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+   "from_reference": "RV/26-27/0001",
+   "invoice_reference": "SI/26-27/0002",
+   "amount": "100000.00",
+   "adjustment_date": "2026-12-08",
+   "made_by": "accounts_executive",
+   "approved_by": "accounts_manager",
+   "state": "posted",
+   "journal_entry_id": "23b5c1f9-7224-4f20-8ec8-b2c6e5d20d13",
+   "app_key": "adj/RV/26-27/0001",
+   "source_key": "f87fe6d8-fd08-47ee-aceb-716811afae11",
+   "posting_request": null
+  }
+ },
+ {
+  "step": "A receipt with maker = checker",
+  "method": "POST",
+  "path": "/accounting-banking/receipts",
+  "params": null,
+  "headers": {
+   "x-workspace-id": "sales-uat"
+  },
+  "body": {
+   "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+   "kind": "receipt",
+   "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+   "number": "RC/26-27/0099",
+   "receipt_date": "2026-12-12",
+   "mode": "NEFT",
+   "bank_account_id": "acc39f9c-7397-56cb-900e-e19619feb028",
+   "received": "490000.00",
+   "allocations": [
+    {
+     "reference": "SI/26-27/0002",
+     "amount": "490000.00"
+    }
+   ],
+   "made_by": "accounts_executive",
+   "approved_by": "accounts_executive"
+  },
+  "status": 422,
+  "response": {
+   "detail": {
+    "code": "maker_is_checker",
+    "reason": "The person who approves cannot be the one who made it."
+   }
+  }
+ },
+ {
+  "step": "A receipt with money left over and no excess_as",
+  "method": "POST",
+  "path": "/accounting-banking/receipts",
+  "params": null,
+  "headers": {
+   "x-workspace-id": "sales-uat"
+  },
+  "body": {
+   "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+   "kind": "receipt",
+   "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+   "number": "RC/26-27/0098",
+   "receipt_date": "2026-12-12",
+   "mode": "NEFT",
+   "bank_account_id": "acc39f9c-7397-56cb-900e-e19619feb028",
+   "received": "500000.00",
+   "allocations": [
+    {
+     "reference": "SI/26-27/0002",
+     "amount": "490000.00"
+    }
+   ],
+   "made_by": "accounts_executive",
+   "approved_by": "accounts_manager"
+  },
+  "status": 422,
+  "response": {
+   "detail": {
+    "code": "excess_not_placed",
+    "reason": "10000.00 is beyond the allocations: say where it goes (excess_as advance or on_account)."
+   }
+  }
+ },
+ {
+  "step": "A receipt allocating more than is open (recorded)",
+  "method": "POST",
+  "path": "/accounting-banking/receipts",
+  "params": null,
+  "headers": {
+   "x-workspace-id": "sales-uat"
+  },
+  "body": {
+   "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+   "kind": "receipt",
+   "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+   "number": "RC/26-27/0097",
+   "receipt_date": "2026-12-12",
+   "mode": "NEFT",
+   "bank_account_id": "acc39f9c-7397-56cb-900e-e19619feb028",
+   "received": "600000.00",
+   "allocations": [
+    {
+     "reference": "SI/26-27/0002",
+     "amount": "600000.00"
+    }
+   ],
+   "made_by": "accounts_executive",
+   "approved_by": "accounts_manager"
+  },
+  "status": 201,
+  "response": {
+   "receipt_id": "dd94152c-9910-4bcf-a583-9439a415fa50",
+   "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+   "kind": "receipt",
+   "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+   "number": "RC/26-27/0097",
+   "receipt_date": "2026-12-12",
+   "mode": "NEFT",
+   "bank_reference": null,
+   "bank_account_id": "acc39f9c-7397-56cb-900e-e19619feb028",
+   "received": "600000.00",
+   "tds": "0",
+   "charges": "0",
+   "allocations": [
+    {
+     "reference": "SI/26-27/0002",
+     "amount": "600000.00"
+    }
+   ],
+   "excess_as": null,
+   "made_by": "accounts_executive",
+   "approved_by": "accounts_manager",
+   "state": "awaiting_posting",
+   "journal_entry_id": null,
+   "source_key": "dd94152c-9910-4bcf-a583-9439a415fa50",
+   "details": {},
+   "posting_request": {
+    "header": {
+     "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+     "entry_date": "2026-12-12",
+     "source_app": "banking",
+     "source_key": "dd94152c-9910-4bcf-a583-9439a415fa50",
+     "source_doc_type": "customer_receipt",
+     "source_doc_no": "RC/26-27/0097",
+     "event_type": "customer_receipt",
+     "rule_version": 1,
+     "made_by": "accounts_executive",
+     "approved_by": "accounts_manager",
+     "facts": {
+      "receipt_no": "RC/26-27/0097",
+      "receipt_date": "2026-12-12",
+      "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+      "received": "600000.00",
+      "mode": "NEFT",
+      "tds": "0.00",
+      "charges": "0.00",
+      "excess": "0.00",
+      "allocations": [
+       {
+        "kind": "bill",
+        "account": "f5ff1990-4be9-51a8-a7d4-0fc99b7add16",
+        "reference": "SI/26-27/0002",
+        "amount": "600000.00"
+       }
+      ]
+     }
+    },
+    "lines": [
+     {
+      "account_id": "acc39f9c-7397-56cb-900e-e19619feb028",
+      "side": "debit",
+      "amount": "600000.00",
+      "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+      "details": {}
+     },
+     {
+      "account_id": "f5ff1990-4be9-51a8-a7d4-0fc99b7add16",
+      "side": "credit",
+      "amount": "600000.00",
+      "subledger_party_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+      "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+      "bill": {
+       "reference": "SI/26-27/0002",
+       "own_date": "2026-12-12"
+      },
+      "details": {}
+     }
+    ]
+   }
+  }
+ },
+ {
+  "step": "Post it: the books refuse it",
+  "method": "POST",
+  "path": "/accounting-core/entries",
+  "params": null,
+  "headers": {
+   "x-workspace-id": "sales-uat"
+  },
+  "body": {
+   "header": {
+    "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+    "entry_date": "2026-12-12",
+    "source_app": "banking",
+    "source_key": "dd94152c-9910-4bcf-a583-9439a415fa50",
+    "source_doc_type": "customer_receipt",
+    "source_doc_no": "RC/26-27/0097",
+    "event_type": "customer_receipt",
+    "rule_version": 1,
+    "made_by": "accounts_executive",
+    "approved_by": "accounts_manager",
+    "facts": {
+     "receipt_no": "RC/26-27/0097",
+     "receipt_date": "2026-12-12",
+     "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+     "received": "600000.00",
+     "mode": "NEFT",
+     "tds": "0.00",
+     "charges": "0.00",
+     "excess": "0.00",
+     "allocations": [
+      {
+       "kind": "bill",
+       "account": "f5ff1990-4be9-51a8-a7d4-0fc99b7add16",
+       "reference": "SI/26-27/0002",
+       "amount": "600000.00"
+      }
+     ]
+    }
+   },
+   "lines": [
+    {
+     "account_id": "acc39f9c-7397-56cb-900e-e19619feb028",
+     "side": "debit",
+     "amount": "600000.00",
+     "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+     "details": {}
+    },
+    {
+     "account_id": "f5ff1990-4be9-51a8-a7d4-0fc99b7add16",
+     "side": "credit",
+     "amount": "600000.00",
+     "subledger_party_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+     "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+     "bill": {
+      "reference": "SI/26-27/0002",
+      "own_date": "2026-12-12"
+     },
+     "details": {}
+    }
+   ]
+  },
+  "status": 422,
+  "response": {
+   "detail": {
+    "code": "allocation_exceeds_open",
+    "reason": "Line 2: SI/26-27/0002 has 490000.00 open; 600000.00 is allocated."
+   }
+  }
+ },
+ {
+  "step": "Receive the rest: 4,90,000 against the invoice",
+  "method": "POST",
+  "path": "/accounting-banking/receipts",
+  "params": null,
+  "headers": {
+   "x-workspace-id": "sales-uat"
+  },
+  "body": {
+   "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+   "kind": "receipt",
+   "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+   "number": "RC/26-27/0001",
+   "receipt_date": "2026-12-12",
+   "mode": "NEFT",
+   "bank_account_id": "acc39f9c-7397-56cb-900e-e19619feb028",
+   "received": "490000.00",
+   "allocations": [
+    {
+     "reference": "SI/26-27/0002",
+     "amount": "490000.00"
+    }
+   ],
+   "made_by": "accounts_executive",
+   "approved_by": "accounts_manager"
+  },
+  "status": 201,
+  "response": {
+   "receipt_id": "47b8e220-6f53-4c09-8cdf-dd175d139db7",
+   "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+   "kind": "receipt",
+   "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+   "number": "RC/26-27/0001",
+   "receipt_date": "2026-12-12",
+   "mode": "NEFT",
+   "bank_reference": null,
+   "bank_account_id": "acc39f9c-7397-56cb-900e-e19619feb028",
+   "received": "490000.00",
+   "tds": "0",
+   "charges": "0",
+   "allocations": [
+    {
+     "reference": "SI/26-27/0002",
+     "amount": "490000.00"
+    }
+   ],
+   "excess_as": null,
+   "made_by": "accounts_executive",
+   "approved_by": "accounts_manager",
+   "state": "awaiting_posting",
+   "journal_entry_id": null,
+   "source_key": "47b8e220-6f53-4c09-8cdf-dd175d139db7",
+   "details": {},
+   "posting_request": {
+    "header": {
+     "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+     "entry_date": "2026-12-12",
+     "source_app": "banking",
+     "source_key": "47b8e220-6f53-4c09-8cdf-dd175d139db7",
+     "source_doc_type": "customer_receipt",
+     "source_doc_no": "RC/26-27/0001",
+     "event_type": "customer_receipt",
+     "rule_version": 1,
+     "made_by": "accounts_executive",
+     "approved_by": "accounts_manager",
+     "facts": {
+      "receipt_no": "RC/26-27/0001",
+      "receipt_date": "2026-12-12",
+      "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+      "received": "490000.00",
+      "mode": "NEFT",
+      "tds": "0.00",
+      "charges": "0.00",
+      "excess": "0.00",
+      "allocations": [
+       {
+        "kind": "bill",
+        "account": "f5ff1990-4be9-51a8-a7d4-0fc99b7add16",
+        "reference": "SI/26-27/0002",
+        "amount": "490000.00"
+       }
+      ]
+     }
+    },
+    "lines": [
+     {
+      "account_id": "acc39f9c-7397-56cb-900e-e19619feb028",
+      "side": "debit",
+      "amount": "490000.00",
+      "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+      "details": {}
+     },
+     {
+      "account_id": "f5ff1990-4be9-51a8-a7d4-0fc99b7add16",
+      "side": "credit",
+      "amount": "490000.00",
+      "subledger_party_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+      "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+      "bill": {
+       "reference": "SI/26-27/0002",
+       "own_date": "2026-12-12"
+      },
+      "details": {}
+     }
+    ]
+   }
+  }
+ },
+ {
+  "step": "Post the receipt",
+  "method": "POST",
+  "path": "/accounting-core/entries",
+  "params": null,
+  "headers": {
+   "x-workspace-id": "sales-uat"
+  },
+  "body": {
+   "header": {
+    "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+    "entry_date": "2026-12-12",
+    "source_app": "banking",
+    "source_key": "47b8e220-6f53-4c09-8cdf-dd175d139db7",
+    "source_doc_type": "customer_receipt",
+    "source_doc_no": "RC/26-27/0001",
+    "event_type": "customer_receipt",
+    "rule_version": 1,
+    "made_by": "accounts_executive",
+    "approved_by": "accounts_manager",
+    "facts": {
+     "receipt_no": "RC/26-27/0001",
+     "receipt_date": "2026-12-12",
+     "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+     "received": "490000.00",
+     "mode": "NEFT",
+     "tds": "0.00",
+     "charges": "0.00",
+     "excess": "0.00",
+     "allocations": [
+      {
+       "kind": "bill",
+       "account": "f5ff1990-4be9-51a8-a7d4-0fc99b7add16",
+       "reference": "SI/26-27/0002",
+       "amount": "490000.00"
+      }
+     ]
+    }
+   },
+   "lines": [
+    {
+     "account_id": "acc39f9c-7397-56cb-900e-e19619feb028",
+     "side": "debit",
+     "amount": "490000.00",
+     "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+     "details": {}
+    },
+    {
+     "account_id": "f5ff1990-4be9-51a8-a7d4-0fc99b7add16",
+     "side": "credit",
+     "amount": "490000.00",
+     "subledger_party_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+     "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+     "bill": {
+      "reference": "SI/26-27/0002",
+      "own_date": "2026-12-12"
+     },
+     "details": {}
+    }
+   ]
+  },
+  "status": 201,
+  "response": {
+   "journal_entry_id": "30d4ffca-2c76-4f73-9e76-328a817ec4ac",
+   "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+   "entry_date": "2026-12-12",
+   "source": "event",
+   "source_app": "banking",
+   "source_key": "47b8e220-6f53-4c09-8cdf-dd175d139db7",
+   "source_doc_type": "customer_receipt",
+   "source_doc_no": "RC/26-27/0001",
+   "source_refs": [],
+   "event_type": "customer_receipt",
+   "rule_version": 1,
+   "facts": {
+    "receipt_no": "RC/26-27/0001",
+    "receipt_date": "2026-12-12",
+    "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+    "received": "490000.00",
+    "mode": "NEFT",
+    "tds": "0.00",
+    "charges": "0.00",
+    "excess": "0.00",
+    "allocations": [
+     {
+      "kind": "bill",
+      "account": "f5ff1990-4be9-51a8-a7d4-0fc99b7add16",
+      "reference": "SI/26-27/0002",
+      "amount": "490000.00"
+     }
+    ]
+   },
+   "made_by": "accounts_executive",
+   "approved_by": "accounts_manager",
+   "narration": null,
+   "reverses_entry_id": null,
+   "reversal_reason": null,
+   "possible_duplicate_of": null,
+   "to_suspense": false,
+   "lines": [
+    {
+     "line_no": 1,
+     "account_id": "acc39f9c-7397-56cb-900e-e19619feb028",
+     "account_name": "HDFC Bank",
+     "side": "debit",
+     "amount": "490000.00",
+     "subledger_party_id": null,
+     "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+     "tags": null,
+     "note": null,
+     "bill": null,
+     "details": {}
+    },
+    {
+     "line_no": 2,
+     "account_id": "f5ff1990-4be9-51a8-a7d4-0fc99b7add16",
+     "account_name": "Trade Receivables",
+     "side": "credit",
+     "amount": "490000.00",
+     "subledger_party_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+     "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+     "tags": null,
+     "note": null,
+     "bill": {
+      "reference": "SI/26-27/0002",
+      "own_date": "2026-12-12",
+      "due_date": null
+     },
+     "details": {}
+    }
+   ]
+  }
+ },
+ {
+  "step": "Mark the receipt posted",
+  "method": "POST",
+  "path": "/accounting-banking/receipts/47b8e220-6f53-4c09-8cdf-dd175d139db7/posted",
+  "params": null,
+  "headers": {
+   "x-workspace-id": "sales-uat"
+  },
+  "body": {
+   "journal_entry_id": "30d4ffca-2c76-4f73-9e76-328a817ec4ac"
+  },
+  "status": 200,
+  "response": {
+   "receipt_id": "47b8e220-6f53-4c09-8cdf-dd175d139db7",
+   "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+   "kind": "receipt",
+   "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+   "number": "RC/26-27/0001",
+   "receipt_date": "2026-12-12",
+   "mode": "NEFT",
+   "bank_reference": null,
+   "bank_account_id": "acc39f9c-7397-56cb-900e-e19619feb028",
+   "received": "490000.00",
+   "tds": "0.00",
+   "charges": "0.00",
+   "allocations": [
+    {
+     "reference": "SI/26-27/0002",
+     "amount": "490000.00"
+    }
+   ],
+   "excess_as": null,
+   "made_by": "accounts_executive",
+   "approved_by": "accounts_manager",
+   "state": "posted",
+   "journal_entry_id": "30d4ffca-2c76-4f73-9e76-328a817ec4ac",
+   "source_key": "47b8e220-6f53-4c09-8cdf-dd175d139db7",
+   "details": {},
+   "posting_request": null
+  }
+ },
+ {
+  "step": "Half-done work (awaiting posting)",
+  "method": "GET",
+  "path": "/accounting-banking/receipts",
+  "params": {
+   "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+   "state": "awaiting_posting"
+  },
+  "headers": {
+   "x-workspace-id": "sales-uat"
+  },
+  "body": null,
+  "status": 200,
+  "response": [
+   {
+    "receipt_id": "dd94152c-9910-4bcf-a583-9439a415fa50",
+    "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+    "kind": "receipt",
+    "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+    "number": "RC/26-27/0097",
+    "receipt_date": "2026-12-12",
+    "mode": "NEFT",
+    "bank_reference": null,
+    "bank_account_id": "acc39f9c-7397-56cb-900e-e19619feb028",
+    "received": "600000.00",
+    "tds": "0.00",
+    "charges": "0.00",
+    "allocations": [
+     {
+      "reference": "SI/26-27/0002",
+      "amount": "600000.00"
+     }
+    ],
+    "excess_as": null,
+    "made_by": "accounts_executive",
+    "approved_by": "accounts_manager",
+    "state": "awaiting_posting",
+    "journal_entry_id": null,
+    "source_key": "dd94152c-9910-4bcf-a583-9439a415fa50",
+    "details": {},
+    "posting_request": {
+     "header": {
+      "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+      "entry_date": "2026-12-12",
+      "source_app": "banking",
+      "source_key": "dd94152c-9910-4bcf-a583-9439a415fa50",
+      "source_doc_type": "customer_receipt",
+      "source_doc_no": "RC/26-27/0097",
+      "event_type": "customer_receipt",
+      "rule_version": 1,
+      "made_by": "accounts_executive",
+      "approved_by": "accounts_manager",
+      "facts": {
+       "receipt_no": "RC/26-27/0097",
+       "receipt_date": "2026-12-12",
+       "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+       "received": "600000.00",
+       "mode": "NEFT",
+       "tds": "0.00",
+       "charges": "0.00",
+       "excess": "0.00",
+       "allocations": [
+        {
+         "kind": "bill",
+         "account": "f5ff1990-4be9-51a8-a7d4-0fc99b7add16",
+         "reference": "SI/26-27/0002",
+         "amount": "600000.00"
+        }
+       ]
+      }
+     },
+     "lines": [
+      {
+       "account_id": "acc39f9c-7397-56cb-900e-e19619feb028",
+       "side": "debit",
+       "amount": "600000.00",
+       "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+       "details": {}
+      },
+      {
+       "account_id": "f5ff1990-4be9-51a8-a7d4-0fc99b7add16",
+       "side": "credit",
+       "amount": "600000.00",
+       "subledger_party_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+       "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+       "bill": {
+        "reference": "SI/26-27/0002",
+        "own_date": "2026-12-12"
+       },
+       "details": {}
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "step": "Ganesh's open items after payment",
+  "method": "GET",
+  "path": "/accounting-core/books/380ae7ba-31e9-56e6-b297-9b36c299561f/open-items",
+  "params": {
+   "party_id": "dcd8f864-487a-52aa-81dd-35036b56a146"
+  },
+  "headers": {
+   "x-workspace-id": "sales-uat"
+  },
+  "body": null,
+  "status": 200,
+  "response": {
+   "items": [
+    {
+     "account_id": "f5ff1990-4be9-51a8-a7d4-0fc99b7add16",
+     "reference": "SI/26-27/0001",
+     "own_date": "2026-12-02",
+     "due_date": "2027-01-16",
+     "side": "debit",
+     "amount": "613600.00",
+     "open": "554600.00"
+    }
+   ],
+   "totals": [
+    {
+     "account_id": "f5ff1990-4be9-51a8-a7d4-0fc99b7add16",
+     "amount": "554600.00",
+     "side": "debit"
+    }
+   ],
+   "next_cursor": null,
+   "note": "Counts bill lines only (bills, credits and reversals); settlements come in round 3."
+  }
+ },
+ {
+  "step": "The book's number series",
+  "method": "GET",
+  "path": "/accounting-billing/series",
+  "params": {
+   "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f"
+  },
+  "headers": {
+   "x-workspace-id": "sales-uat"
+  },
+  "body": null,
+  "status": 200,
+  "response": [
+   {
+    "number_series_id": "a8235900-a38d-535b-af15-5f8d64ba69ef",
+    "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+    "kind": "cash_memo_summary",
+    "gstin": null,
+    "fiscal_year": 2026,
+    "prefix": "CS/26-27/",
+    "width": 4,
+    "next_number": 1,
+    "next": "CS/26-27/0001",
+    "made_by": null
+   },
+   {
+    "number_series_id": "6f4fd091-a970-5a44-8c1e-3c8caea1a3ef",
+    "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+    "kind": "credit_note",
+    "gstin": null,
+    "fiscal_year": 2026,
+    "prefix": "CN/26-27/",
+    "width": 4,
+    "next_number": 2,
+    "next": "CN/26-27/0002",
+    "made_by": null
+   },
+   {
+    "number_series_id": "7d4ae68f-aa26-584e-9220-a2753570bf7d",
+    "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+    "kind": "debit_note",
+    "gstin": null,
+    "fiscal_year": 2026,
+    "prefix": "DN/26-27/",
+    "width": 4,
+    "next_number": 2,
+    "next": "DN/26-27/0002",
+    "made_by": null
+   },
+   {
+    "number_series_id": "bfa469f0-fa61-5dc6-b9a4-fdad0119f032",
+    "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+    "kind": "invoice",
+    "gstin": null,
+    "fiscal_year": 2026,
+    "prefix": "SI/26-27/",
+    "width": 4,
+    "next_number": 3,
+    "next": "SI/26-27/0003",
+    "made_by": null
+   },
+   {
+    "number_series_id": "7d188d7b-d96b-5d30-8bd4-7a1133763d6d",
+    "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+    "kind": "service_invoice",
+    "gstin": null,
+    "fiscal_year": 2026,
+    "prefix": "SV/26-27/",
+    "width": 4,
+    "next_number": 1,
+    "next": "SV/26-27/0001",
+    "made_by": null
+   }
+  ]
+ },
+ {
+  "step": "Next year's series before the book has 2027-28",
+  "method": "POST",
+  "path": "/accounting-billing/series",
+  "params": null,
+  "headers": {
+   "x-workspace-id": "sales-uat"
+  },
+  "body": {
+   "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+   "kind": "invoice",
+   "fiscal_year": 2027,
+   "prefix": "SI/27-28/",
+   "width": 4,
+   "start": 1,
+   "made_by": "accounts_manager"
+  },
+  "status": 422,
+  "response": {
+   "detail": {
+    "code": "fiscal_year_not_found",
+    "reason": "The book has no fiscal year starting in 2027."
+   }
+  }
+ },
+ {
+  "step": "Add fiscal year 2027-28 to the book",
+  "method": "POST",
+  "path": "/accounting-core/books/380ae7ba-31e9-56e6-b297-9b36c299561f/fiscal-years",
+  "params": null,
+  "headers": {
+   "x-workspace-id": "sales-uat"
+  },
+  "body": {
+   "first_year": 2027
+  },
+  "status": 201,
+  "response": {
+   "fiscal_year_id": "1f9aee45-145e-411e-998f-f8eb68bbb987",
+   "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+   "start_date": "2027-04-01",
+   "end_date": "2028-03-31"
+  }
+ },
+ {
+  "step": "Set up next year's invoice series, starting at 0420",
+  "method": "POST",
+  "path": "/accounting-billing/series",
+  "params": null,
+  "headers": {
+   "x-workspace-id": "sales-uat"
+  },
+  "body": {
+   "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+   "kind": "invoice",
+   "fiscal_year": 2027,
+   "prefix": "SI/27-28/",
+   "width": 4,
+   "start": 420,
+   "made_by": "accounts_manager"
+  },
+  "status": 201,
+  "response": {
+   "number_series_id": "1ca36532-28fc-4a2b-8667-fe2f0c076fac",
+   "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+   "kind": "invoice",
+   "gstin": null,
+   "fiscal_year": 2027,
+   "prefix": "SI/27-28/",
+   "width": 4,
+   "next_number": 420,
+   "next": "SI/27-28/0420",
+   "made_by": "accounts_manager"
+  }
+ },
+ {
+  "step": "The same series again",
+  "method": "POST",
+  "path": "/accounting-billing/series",
+  "params": null,
+  "headers": {
+   "x-workspace-id": "sales-uat"
+  },
+  "body": {
+   "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+   "kind": "invoice",
+   "fiscal_year": 2027,
+   "prefix": "SI/27-28/",
+   "width": 4,
+   "start": 420,
+   "made_by": "accounts_manager"
+  },
+  "status": 409,
+  "response": {
+   "detail": {
+    "code": "series_exists",
+    "reason": "The book has a invoice series for 2027 already: one per kind and year (a new prefix starts with the next year's)."
+   }
+  }
+ },
+ {
+  "step": "Create a stock item",
+  "method": "POST",
+  "path": "/accounting-inventory/items",
+  "params": null,
+  "headers": {
+   "x-workspace-id": "sales-uat"
+  },
+  "body": {
+   "name": "Gate Valve DN80",
+   "kind": "goods",
+   "unit": "NOS",
+   "hsn_sac": "8481",
+   "default_tax_code_id": "9c7ea88c-223d-5b81-bf3c-2ed5acb5cfcf",
+   "standard_cost": "4200.00",
+   "made_by": "accounts_manager",
+   "source_app": "tally_maker",
+   "source_key": "stockitem-gate-valve-dn80",
+   "details": {
+    "stock_group": "Valves"
+   }
+  },
+  "status": 201,
+  "response": {
+   "item_id": "2f96e020-707c-4d53-bec5-9bbda4bfefe6",
+   "name": "Gate Valve DN80",
+   "kind": "goods",
+   "unit": "NOS",
+   "hsn_sac": "8481",
+   "default_tax_code_id": "9c7ea88c-223d-5b81-bf3c-2ed5acb5cfcf",
+   "standard_cost": "4200.00",
+   "details": {
+    "stock_group": "Valves"
+   },
+   "active": true,
+   "source_app": "tally_maker",
+   "source_key": "stockitem-gate-valve-dn80",
+   "made_by": "accounts_manager"
+  }
+ },
+ {
+  "step": "Send the same item again",
+  "method": "POST",
+  "path": "/accounting-inventory/items",
+  "params": null,
+  "headers": {
+   "x-workspace-id": "sales-uat"
+  },
+  "body": {
+   "name": "Gate Valve DN80",
+   "kind": "goods",
+   "unit": "NOS",
+   "hsn_sac": "8481",
+   "default_tax_code_id": "9c7ea88c-223d-5b81-bf3c-2ed5acb5cfcf",
+   "standard_cost": "4200.00",
+   "made_by": "accounts_manager",
+   "source_app": "tally_maker",
+   "source_key": "stockitem-gate-valve-dn80",
+   "details": {
+    "stock_group": "Valves"
+   }
+  },
+  "status": 200,
+  "response": {
+   "item_id": "2f96e020-707c-4d53-bec5-9bbda4bfefe6",
+   "name": "Gate Valve DN80",
+   "kind": "goods",
+   "unit": "NOS",
+   "hsn_sac": "8481",
+   "default_tax_code_id": "9c7ea88c-223d-5b81-bf3c-2ed5acb5cfcf",
+   "standard_cost": "4200.0000",
+   "details": {
+    "stock_group": "Valves"
+   },
+   "active": true,
+   "source_app": "tally_maker",
+   "source_key": "stockitem-gate-valve-dn80",
+   "made_by": "accounts_manager"
+  }
+ },
+ {
+  "step": "Another item with that name (other case, outer spaces)",
+  "method": "POST",
+  "path": "/accounting-inventory/items",
+  "params": null,
+  "headers": {
+   "x-workspace-id": "sales-uat"
+  },
+  "body": {
+   "name": "  GATE VALVE DN80 ",
+   "kind": "goods",
+   "unit": "NOS",
+   "hsn_sac": "8481",
+   "default_tax_code_id": "9c7ea88c-223d-5b81-bf3c-2ed5acb5cfcf",
+   "standard_cost": "4200.00",
+   "made_by": "accounts_manager",
+   "source_app": "tally_maker",
+   "source_key": "stockitem-x",
+   "details": {
+    "stock_group": "Valves"
+   }
+  },
+  "status": 409,
+  "response": {
+   "detail": {
+    "code": "item_name_taken",
+    "reason": "An item named 'GATE VALVE DN80' exists in this workspace (capitals and spaces aside), active or not."
+   }
+  }
+ },
+ {
+  "step": "A name that differs only by an inner space",
+  "method": "POST",
+  "path": "/accounting-inventory/items",
+  "params": null,
+  "headers": {
+   "x-workspace-id": "sales-uat"
+  },
+  "body": {
+   "name": "Gate Valve  DN80",
+   "kind": "goods",
+   "unit": "NOS",
+   "hsn_sac": "8481",
+   "default_tax_code_id": "9c7ea88c-223d-5b81-bf3c-2ed5acb5cfcf",
+   "standard_cost": "4200.00",
+   "made_by": "accounts_manager",
+   "source_app": "tally_maker",
+   "source_key": "stockitem-y",
+   "details": {
+    "stock_group": "Valves"
+   }
+  },
+  "status": 201,
+  "response": {
+   "item_id": "42ad4a06-0a61-4e8a-a194-6aa0769bb47f",
+   "name": "Gate Valve  DN80",
+   "kind": "goods",
+   "unit": "NOS",
+   "hsn_sac": "8481",
+   "default_tax_code_id": "9c7ea88c-223d-5b81-bf3c-2ed5acb5cfcf",
+   "standard_cost": "4200.00",
+   "details": {
+    "stock_group": "Valves"
+   },
+   "active": true,
+   "source_app": "tally_maker",
+   "source_key": "stockitem-y",
+   "made_by": "accounts_manager"
+  }
+ },
+ {
+  "step": "Delete an item used on an invoice",
+  "method": "DELETE",
+  "path": "/accounting-inventory/items/ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
+  "params": null,
+  "headers": {
+   "x-workspace-id": "sales-uat"
+  },
+  "body": null,
+  "status": 409,
+  "response": {
+   "detail": {
+    "code": "item_in_use",
+    "reason": "Hydraulic Valve is on billing lines or movements: it is never deleted. Deactivate it (POST .../deactivate): it then goes on nothing new."
+   }
+  }
+ },
+ {
+  "step": "P&C: create a customer (Tally ledger)",
+  "method": "POST",
+  "path": "/parties-and-contacts/parties",
+  "params": null,
+  "headers": {
+   "x-workspace-id": "sales-uat"
+  },
+  "body": {
+   "source_app": "tally_maker",
+   "source_key": "ledger-nilgiri-pumps",
+   "party_kind": "organization",
+   "legal_name": "Nilgiri Pumps Private Limited",
+   "identifiers": [
+    {
+     "scheme_code": "IN_GST",
+     "value": "29aaecn0000n1zm",
+     "jurisdiction_scope_code": "IN-KA",
+     "standing_code": "active",
+     "registration_type_code": "regular"
+    },
+    {
+     "scheme_code": "IN_PAN",
+     "value": "AAECN0000N",
+     "jurisdiction_scope_code": "IN"
+    }
+   ],
+   "addresses": [
+    {
+     "display_name": "Head office",
+     "address_lines": [
+      "12, 3rd Main",
+      "Peenya Industrial Area"
+     ],
+     "locality": "Bengaluru",
+     "state_code": "IN-KA",
+     "postal_code": "560058",
+     "country_code": "IN",
+     "purposes": [
+      "billing",
+      "shipping"
+     ]
+    }
+   ],
+   "relationship": "customer",
+   "with_party_id": "852e36a7-7b30-5886-a207-813198a2f620"
+  },
+  "status": 201,
+  "response": {
+   "party_id": "08001311-12a9-4f10-8960-5405c445d215",
+   "party_kind": "organization",
+   "legal_name": "Nilgiri Pumps Private Limited",
+   "legal_form_code": null,
+   "identifiers": [
+    {
+     "scheme_code": "IN_GST",
+     "value": "29AAECN0000N1ZM",
+     "jurisdiction_scope_code": "IN-KA",
+     "gst_state_code": "29",
+     "standing_code": "active",
+     "registration_type_code": "regular",
+     "since": null,
+     "until": null
+    },
+    {
+     "scheme_code": "IN_PAN",
+     "value": "AAECN0000N",
+     "jurisdiction_scope_code": "IN",
+     "gst_state_code": null,
+     "standing_code": null,
+     "registration_type_code": null,
+     "since": null,
+     "until": null
+    }
+   ],
+   "addresses": [
+    {
+     "business_location_id": "4c7b31e8-35aa-4e75-83e7-514367cb145b",
+     "display_name": "Head office",
+     "address_lines": [
+      "12, 3rd Main",
+      "Peenya Industrial Area"
+     ],
+     "locality": "Bengaluru",
+     "state_code": "IN-KA",
+     "gst_state_code": "29",
+     "postal_code": "560058",
+     "country_code": "IN",
+     "purposes": [
+      "billing",
+      "shipping"
+     ],
+     "since": null,
+     "until": null
+    }
+   ],
+   "relationships": [
+    {
+     "relationship_code": "customer",
+     "with_party_id": "852e36a7-7b30-5886-a207-813198a2f620",
+     "since": null,
+     "until": null
+    }
+   ]
+  }
+ },
+ {
+  "step": "P&C: send it again",
+  "method": "POST",
+  "path": "/parties-and-contacts/parties",
+  "params": null,
+  "headers": {
+   "x-workspace-id": "sales-uat"
+  },
+  "body": {
+   "source_app": "tally_maker",
+   "source_key": "ledger-nilgiri-pumps",
+   "party_kind": "organization",
+   "legal_name": "Nilgiri Pumps Private Limited",
+   "identifiers": [
+    {
+     "scheme_code": "IN_GST",
+     "value": "29aaecn0000n1zm",
+     "jurisdiction_scope_code": "IN-KA",
+     "standing_code": "active",
+     "registration_type_code": "regular"
+    },
+    {
+     "scheme_code": "IN_PAN",
+     "value": "AAECN0000N",
+     "jurisdiction_scope_code": "IN"
+    }
+   ],
+   "addresses": [
+    {
+     "display_name": "Head office",
+     "address_lines": [
+      "12, 3rd Main",
+      "Peenya Industrial Area"
+     ],
+     "locality": "Bengaluru",
+     "state_code": "IN-KA",
+     "postal_code": "560058",
+     "country_code": "IN",
+     "purposes": [
+      "billing",
+      "shipping"
+     ]
+    }
+   ],
+   "relationship": "customer",
+   "with_party_id": "852e36a7-7b30-5886-a207-813198a2f620"
+  },
+  "status": 200,
+  "response": {
+   "party_id": "08001311-12a9-4f10-8960-5405c445d215",
+   "party_kind": "organization",
+   "legal_name": "Nilgiri Pumps Private Limited",
+   "legal_form_code": null,
+   "identifiers": [
+    {
+     "scheme_code": "IN_GST",
+     "value": "29AAECN0000N1ZM",
+     "jurisdiction_scope_code": "IN-KA",
+     "gst_state_code": "29",
+     "standing_code": "active",
+     "registration_type_code": "regular",
+     "since": null,
+     "until": null
+    },
+    {
+     "scheme_code": "IN_PAN",
+     "value": "AAECN0000N",
+     "jurisdiction_scope_code": "IN",
+     "gst_state_code": null,
+     "standing_code": null,
+     "registration_type_code": null,
+     "since": null,
+     "until": null
+    }
+   ],
+   "addresses": [
+    {
+     "business_location_id": "4c7b31e8-35aa-4e75-83e7-514367cb145b",
+     "display_name": "Head office",
+     "address_lines": [
+      "12, 3rd Main",
+      "Peenya Industrial Area"
+     ],
+     "locality": "Bengaluru",
+     "state_code": "IN-KA",
+     "gst_state_code": "29",
+     "postal_code": "560058",
+     "country_code": "IN",
+     "purposes": [
+      "billing",
+      "shipping"
+     ],
+     "since": null,
+     "until": null
+    }
+   ],
+   "relationships": [
+    {
+     "relationship_code": "customer",
+     "with_party_id": "852e36a7-7b30-5886-a207-813198a2f620",
+     "since": null,
+     "until": null
+    }
+   ]
+  }
+ },
+ {
+  "step": "P&C: no address",
+  "method": "POST",
+  "path": "/parties-and-contacts/parties",
+  "params": null,
+  "headers": {
+   "x-workspace-id": "sales-uat"
+  },
+  "body": {
+   "source_app": "tally_maker",
+   "source_key": "ledger-x",
+   "party_kind": "organization",
+   "legal_name": "Nilgiri Pumps Private Limited",
+   "identifiers": [
+    {
+     "scheme_code": "IN_GST",
+     "value": "29aaecn0000n1zm",
+     "jurisdiction_scope_code": "IN-KA",
+     "standing_code": "active",
+     "registration_type_code": "regular"
+    },
+    {
+     "scheme_code": "IN_PAN",
+     "value": "AAECN0000N",
+     "jurisdiction_scope_code": "IN"
+    }
+   ],
+   "addresses": [],
+   "relationship": "customer",
+   "with_party_id": "852e36a7-7b30-5886-a207-813198a2f620"
+  },
+  "status": 422,
+  "response": {
+   "detail": {
+    "code": "address_required",
+    "reason": "Send at least one address."
+   }
+  }
+ },
+ {
+  "step": "P&C: attach our ledger id to Ganesh",
+  "method": "POST",
+  "path": "/parties-and-contacts/parties/dcd8f864-487a-52aa-81dd-35036b56a146/source-keys",
+  "params": null,
+  "headers": {
+   "x-workspace-id": "sales-uat"
+  },
+  "body": {
+   "source_app": "tally_maker",
+   "source_key": "ledger-ganesh-engineering"
+  },
+  "status": 201,
+  "response": {
+   "party_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+   "source_app": "tally_maker",
+   "source_key": "ledger-ganesh-engineering"
+  }
+ },
+ {
+  "step": "Cancel the debit note (reversal)",
+  "method": "POST",
+  "path": "/accounting-billing/documents/2b99bff8-b725-4c63-a1d4-df02aeca4b95/cancel",
+  "params": null,
+  "headers": {
+   "x-workspace-id": "sales-uat"
+  },
+  "body": {
+   "reason": "Price kept at 5,000",
+   "made_by": "accounts_executive",
+   "approved_by": "accounts_manager"
+  },
+  "status": 200,
+  "response": {
+   "document_id": "2b99bff8-b725-4c63-a1d4-df02aeca4b95",
+   "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+   "kind": "debit_note",
+   "status": "cancelled",
+   "own_party_id": "852e36a7-7b30-5886-a207-813198a2f620",
+   "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+   "ship_to_party_id": null,
+   "document_date": "2026-12-06",
+   "due_date": "2027-01-05",
+   "currency": "INR",
+   "place_of_supply": "29",
+   "own_gstin": "29AAECU0000U1Z1",
+   "counterparty_gstin": "29AAECG0000G1Z8",
+   "taxable": "20000.00",
+   "tax": "3600.00",
+   "total": "23600.00",
+   "number": "DN/26-27/0001",
+   "against_document_id": "d54ef0df-0c17-4bbd-b200-85a66dc7a9f7",
+   "journal_entry_id": "70db4f55-770b-4427-93b3-7adbe81254cc",
+   "reversal_entry_id": "a277c430-b2bf-453a-b8f8-e26ae1e3db87",
+   "made_by": "accounts_executive",
+   "approved_by": "accounts_manager",
+   "source_app": "tally_maker",
+   "source_key": null,
+   "narration": null,
+   "reason": "Agreed price 5,200 a valve, billed at 5,000",
+   "version": 3,
+   "details": {},
+   "lines": [
+    {
+     "against_line_id": "c68080c5-5ff3-4b93-8f0c-410b636bdac3",
+     "item_id": "ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
+     "quantity": "100.0000",
+     "rate": "200.0000",
+     "taxable": "20000.00",
+     "tax_code_id": "9c7ea88c-223d-5b81-bf3c-2ed5acb5cfcf",
+     "tax": {
+      "cgst": "1800.00",
+      "sgst": "1800.00"
+     },
+     "income_kind": "goods",
+     "income_account_id": null,
+     "details": {},
+     "document_line_id": "33ab69f7-2b47-4124-9cb2-4ba803a730f7",
+     "line_no": 1
+    }
+   ]
+  }
+ },
+ {
+  "step": "Cancel the credit note (reversal)",
+  "method": "POST",
+  "path": "/accounting-billing/documents/64b1cb49-49de-4e78-9f95-47a7a0f050fb/cancel",
+  "params": null,
+  "headers": {
+   "x-workspace-id": "sales-uat"
+  },
+  "body": {
+   "reason": "Return not accepted",
+   "made_by": "accounts_executive",
+   "approved_by": "accounts_manager"
+  },
+  "status": 200,
+  "response": {
+   "document_id": "64b1cb49-49de-4e78-9f95-47a7a0f050fb",
+   "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+   "kind": "credit_note",
+   "status": "cancelled",
+   "own_party_id": "852e36a7-7b30-5886-a207-813198a2f620",
+   "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+   "ship_to_party_id": null,
+   "document_date": "2026-12-05",
+   "due_date": null,
+   "currency": "INR",
+   "place_of_supply": "29",
+   "own_gstin": "29AAECU0000U1Z1",
+   "counterparty_gstin": "29AAECG0000G1Z8",
+   "taxable": "50000.00",
+   "tax": "9000.00",
+   "total": "59000.00",
+   "number": "CN/26-27/0001",
+   "against_document_id": "d54ef0df-0c17-4bbd-b200-85a66dc7a9f7",
+   "journal_entry_id": "94d94e5a-7876-44ff-93e0-0cf64bbefe9a",
+   "reversal_entry_id": "90bebfb3-c939-4132-bb03-ff2570a1aa59",
+   "made_by": "accounts_executive",
+   "approved_by": "accounts_manager",
+   "source_app": "tally_maker",
+   "source_key": null,
+   "narration": null,
+   "reason": null,
+   "version": 3,
+   "details": {
+    "reason": "10 valves returned damaged"
+   },
+   "lines": [
+    {
+     "against_line_id": "c68080c5-5ff3-4b93-8f0c-410b636bdac3",
+     "item_id": "ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
+     "quantity": "10.0000",
+     "rate": "5000.0000",
+     "taxable": "50000.00",
+     "tax_code_id": "9c7ea88c-223d-5b81-bf3c-2ed5acb5cfcf",
+     "tax": {
+      "cgst": "4500.00",
+      "sgst": "4500.00"
+     },
+     "income_kind": "goods",
+     "income_account_id": null,
+     "details": {},
+     "document_line_id": "676eaea3-0e40-4799-b707-45eba4ba8bca",
+     "line_no": 1
+    }
+   ]
+  }
+ },
+ {
+  "step": "Cancel the invoice: its entry only",
+  "method": "POST",
+  "path": "/accounting-billing/documents/d54ef0df-0c17-4bbd-b200-85a66dc7a9f7/cancel",
+  "params": null,
+  "headers": {
+   "x-workspace-id": "sales-uat"
+  },
+  "body": {
+   "reason": "Wrong rate",
+   "made_by": "accounts_executive",
+   "approved_by": "accounts_manager"
+  },
+  "status": 200,
+  "response": {
+   "document_id": "d54ef0df-0c17-4bbd-b200-85a66dc7a9f7",
+   "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+   "kind": "invoice",
+   "status": "cancelled",
+   "own_party_id": "852e36a7-7b30-5886-a207-813198a2f620",
+   "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+   "ship_to_party_id": null,
+   "document_date": "2026-12-02",
+   "due_date": "2027-01-16",
+   "currency": "INR",
+   "place_of_supply": "29",
+   "own_gstin": "29AAECU0000U1Z1",
+   "counterparty_gstin": "29AAECG0000G1Z8",
+   "taxable": "500000.00",
+   "tax": "90000.00",
+   "total": "590000.00",
+   "number": "SI/26-27/0001",
+   "against_document_id": null,
+   "journal_entry_id": "ad124fc6-f771-4863-b36a-2a7f46cf78e3",
+   "reversal_entry_id": "27be911f-14cf-4482-bb7c-ffb358acf50a",
+   "made_by": "accounts_executive",
+   "approved_by": "accounts_manager",
+   "source_app": "tally_maker",
+   "source_key": "7a1e5c3b-2d4f-4e6a-8b9c-0d1e2f3a4b5c",
+   "narration": "Being goods sold to Ganesh Engineering against SO 0391",
+   "reason": null,
+   "version": 4,
+   "details": {
+    "order_ref": "SO 0391",
+    "voucher_type": "Sales",
+    "payment_terms": "Net 30"
+   },
+   "lines": [
+    {
+     "against_line_id": null,
+     "item_id": "ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
+     "quantity": "100.0000",
+     "rate": "5000.0000",
+     "taxable": "500000.00",
+     "tax_code_id": "9c7ea88c-223d-5b81-bf3c-2ed5acb5cfcf",
+     "tax": {
+      "cgst": "45000.00",
+      "sgst": "45000.00"
+     },
+     "income_kind": "goods",
+     "income_account_id": "4319fa8c-e5fa-5708-add5-a68ba46cc31e",
+     "details": {
+      "hsn": "8481",
+      "unit": "Nos",
+      "godown": "Main Location"
+     },
+     "document_line_id": "c68080c5-5ff3-4b93-8f0c-410b636bdac3",
+     "line_no": 1
+    }
+   ]
+  }
+ },
+ {
+  "step": "Goods back for the cancelled invoice (return against the issue)",
+  "method": "POST",
+  "path": "/accounting-inventory/movements",
+  "params": null,
+  "headers": {
+   "x-workspace-id": "sales-uat"
+  },
+  "body": {
+   "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+   "item_id": "ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
+   "kind": "returned",
+   "quantity": "100",
+   "on": "2026-12-09",
+   "document_no": "SI/26-27/0001",
+   "returns_movement_id": "98d8d60b-203a-462f-afdf-b4c7348aac23",
+   "source_key": "3b0e5a7f-2c4d-4e6f-9081-ab2c3d4e5f60",
+   "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+   "made_by": "store_keeper",
+   "approved_by": "store_manager"
+  },
+  "status": 201,
+  "response": {
+   "stock_movement_id": "781e6e1b-1dc0-4512-a9cf-a0e3e1f6be23",
+   "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+   "item_id": "ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
+   "quantity": "100",
+   "kind": "returned",
+   "stock_method": "perpetual",
+   "source_key": "3b0e5a7f-2c4d-4e6f-9081-ab2c3d4e5f60",
+   "document_no": "SI/26-27/0001",
+   "movement_date": "2026-12-09",
+   "source_document_line_id": null,
+   "returns_movement_id": "98d8d60b-203a-462f-afdf-b4c7348aac23",
+   "cost_per_unit": "3000.0000",
+   "journal_entry_id": "acfebc86-b0f0-4d95-8fad-e86605d9c07a",
+   "details": {}
   }
  },
  {
@@ -4900,6 +8136,7 @@
       "sgst": "45000.00"
      },
      "income_kind": "goods",
+     "income_account_id": "4319fa8c-e5fa-5708-add5-a68ba46cc31e",
      "details": {
       "hsn": "8481",
       "unit": "Nos",
@@ -4911,8 +8148,7 @@
    "details": {
     "voucher_type": "Sales",
     "payment_terms": "Net 30",
-    "order_ref": "SO 0391",
-    "narration": "Being goods sold to Ganesh Engineering against SO 0391"
+    "order_ref": "SO 0391"
    }
   },
   "status": 422,
@@ -4940,8 +8176,16 @@
      "route": "/accounting-billing/documents",
      "field": "lines.godown",
      "count": 1,
-     "first_seen": "2026-12-09T11:30:07.650705+05:30",
-     "last_seen": "2026-12-09T11:30:07.650705+05:30"
+     "first_seen": "2026-12-10T16:26:47.024356+05:30",
+     "last_seen": "2026-12-10T16:26:47.024356+05:30"
+    },
+    {
+     "source_app": null,
+     "route": "/accounting-billing/documents/{document_id}/approve",
+     "field": "issue_goods",
+     "count": 1,
+     "first_seen": "2026-12-10T16:26:42.672379+05:30",
+     "last_seen": "2026-12-10T16:26:42.672379+05:30"
     }
    ],
    "next_cursor": null
@@ -4971,6 +8215,13 @@
      "credit": null
     },
     {
+     "account_id": "acc39f9c-7397-56cb-900e-e19619feb028",
+     "name": "HDFC Bank",
+     "nature": "asset",
+     "debit": "590000.00",
+     "credit": null
+    },
+    {
      "account_id": "806019d2-e7d2-5959-90ad-f158d19a0675",
      "name": "Inventory",
      "nature": "asset",
@@ -4978,11 +8229,25 @@
      "credit": "9000.00"
     },
     {
+     "account_id": "aa966ef5-f9f5-59f6-8c35-242ae508baae",
+     "name": "Output CGST",
+     "nature": "liability",
+     "debit": null,
+     "credit": "45000.00"
+    },
+    {
+     "account_id": "aa88f665-17b5-5222-9bb9-667e83f3ec6c",
+     "name": "Output SGST",
+     "nature": "liability",
+     "debit": null,
+     "credit": "45000.00"
+    },
+    {
      "account_id": "4319fa8c-e5fa-5708-add5-a68ba46cc31e",
      "name": "Sales – Domestic",
      "nature": "income",
-     "debit": "1000.00",
-     "credit": null
+     "debit": null,
+     "credit": "499000.00"
     },
     {
      "account_id": "e64eac07-390b-58bf-bf3f-457e634805c9",
@@ -4992,8 +8257,8 @@
      "credit": "1000.00"
     }
    ],
-   "total_debit": "10000.00",
-   "total_credit": "10000.00"
+   "total_debit": "599000.00",
+   "total_credit": "599000.00"
   }
  }
 ]

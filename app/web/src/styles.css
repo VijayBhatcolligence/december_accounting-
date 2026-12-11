@@ -474,3 +474,110 @@ tr.carry td { color: var(--ink-2); }
 .sends__block--pnc .sends__to { color: #7a3e9d; }
 .sends__block--ours .sends__to { color: #5b6b62; }
 .sends__block .engine-entry { max-height: 340px; }
+
+/* A screen part with no place in the engine or P&C yet: shown, not saved (9-Dec: our app keeps nothing) */
+.not-saved { margin: 8px 0; padding: 8px 12px; border: 1px dashed #b45309; border-radius: 6px; background: #fff7ed; color: #7c2d12; font-size: 13px; }
+.not-saved b { margin-right: 6px; }
+
+/* Tally's sub-screens and our "sends" panel, folded below the heart of the voucher (9-Dec, Bijay) */
+.more-details { margin: 12px 0; border: 1px solid var(--line, #d8dee4); border-radius: 6px; padding: 6px 12px; }
+.more-details > summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
+.more-details[open] > summary { margin-bottom: 8px; }
+.party-line { margin: 4px 0 10px; font-size: 13px; color: #334155; }
+
+/* ---------- Voucher top line (Tally: type tag + No. left, date + weekday right; e1/invoice_01, _07) ---------- */
+.vch-top { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s3); margin-bottom: var(--s2); }
+.vch-top__left { display: flex; align-items: center; gap: var(--s3); flex-wrap: wrap; }
+.vch-tag { background: var(--bar); color: var(--bar-ink); font-weight: 650; padding: 3px 10px; border-radius: var(--r); }
+.vch-no { color: var(--ink-2); display: inline-flex; align-items: center; gap: 6px; }
+.vch-no output { color: var(--ink); font-weight: 650; font-variant-numeric: tabular-nums; }
+.vch-no input { width: 16ch; }
+.vch-date { display: flex; flex-direction: column; align-items: flex-end; background: none; border: 1px solid transparent; border-radius: var(--r); padding: 2px 6px; cursor: pointer; color: var(--ink); font: inherit; }
+.vch-date:hover { border-color: var(--line); background: var(--sunk); }
+.vch-date b { font-weight: 650; font-variant-numeric: tabular-nums; }
+.vch-date span { font-size: var(--fs-sm); color: var(--ink-2); }
+
+/* One line per closed pop-up (L-03) */
+.summary-line { margin: 2px 0; font-size: var(--fs); color: var(--ink-2); display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; }
+.summary-line__open { background: none; border: 0; padding: 0; font: inherit; font-weight: 650; color: var(--accent); cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
+.summary-line__open:focus-visible { background: var(--focus); outline: none; }
+.summary-line__text { color: var(--ink); overflow-wrap: anywhere; }
+.alloc-line { display: block; padding: 0 10px 4px; font-size: var(--fs-sm); color: var(--ink-2); }
+.grid tr.ledger-line td:first-child select { font-style: normal; }
+.grid tr.tax-line td { color: var(--ink); }
+.grid tr.tax-line td:first-child { padding: 4px 10px; }
+.btn--x { width: 28px; padding: 0; color: var(--ink-3); border-color: transparent; background: transparent; }
+.btn--ghost { color: var(--accent); border-style: dashed; }
+.entry-fold .entry { margin-top: 0; }
+
+/* ---------- Pop-ups (Tally's sub-screens as boxes over the voucher) ---------- */
+.popup-backdrop { position: fixed; inset: 0; z-index: 50; display: flex; align-items: flex-start; justify-content: center; padding: 8vh 12px 12px; background: rgba(15, 30, 40, 0.32); overflow: auto; }
+.popup { width: min(560px, 100%); background: var(--card); color: var(--ink); border: 1px solid var(--line-2); border-radius: var(--r-lg); box-shadow: var(--shadow-lg); outline: none; }
+.popup--wide { width: min(820px, 100%); }
+.popup:focus-visible { box-shadow: var(--shadow-lg), 0 0 0 3px var(--focus-ring); }
+.popup__screen { font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: 0.06em; color: var(--bar-ink-2); background: var(--bar); padding: 4px 12px; border-radius: var(--r-lg) var(--r-lg) 0 0; }
+.popup__title { margin: 0; padding: 10px 14px; font-size: var(--fs-md); font-weight: 650; text-align: center; border-bottom: 1px solid var(--line); background: var(--head); }
+.popup__body { padding: 12px 14px; max-height: 62vh; overflow: auto; }
+.popup__body .field { grid-template-columns: minmax(120px, 42%) minmax(0, 1fr); }
+.popup__body .note { font-size: var(--fs-sm); color: var(--ink-3); margin: 4px 0 8px; }
+.popup__body .list { margin-top: 4px; }
+.popup__foot { display: flex; gap: 8px; justify-content: flex-end; padding: 8px 14px; border-top: 1px solid var(--line); background: var(--sunk); border-radius: 0 0 var(--r-lg) var(--r-lg); }
+.popup__foot .btn kbd { margin-right: 6px; }
+.popup--yesno { width: min(260px, 100%); padding: 14px 16px; text-align: center; margin-top: 30vh; }
+.yesno__q { margin: 0 0 10px; font-weight: 650; font-size: var(--fs-md); }
+.yesno__a { margin: 0; }
+.picklist__title { font-size: var(--fs-sm); font-weight: 650; color: var(--ink-2); margin-bottom: 4px; }
+.popup .menu__item { width: 100%; text-align: left; }
+
+/* ---------- Backend badge (ours, not Tally's) and field marks ---------- */
+.badge-backend { flex: none; font-size: var(--fs-xs); font-weight: 650; letter-spacing: 0.03em; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--bar-line); color: var(--bar-ink); background: rgba(255, 255, 255, 0.08); white-space: nowrap; }
+.badge-backend--ext { background: #1d4f91; border-color: #8fb3e3; }
+.badge-backend--own { background: #146c43; border-color: #9fd1b5; }
+.badge-double { flex: none; font-size: var(--fs-xs); font-weight: 700; padding: 3px 8px; border-radius: 999px; background: var(--bad); color: #fff; }
+.marks { display: inline-flex; gap: 4px; }
+.chip--parked { color: #1d4f91; background: #e8f0fa; }
+.chip--notsaved { color: #7c2d12; background: #fff7ed; }
+
+/* ---------- Phone width ---------- */
+@media (max-width: 700px) {
+  .app { grid-template-columns: minmax(0, 1fr); }
+  .keys { position: static; height: auto; border-left: 0; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 4px; }
+  .keys button { width: auto; }
+  .keys button:first-child { margin-bottom: 0; }
+  .topbar { position: static; height: auto; flex-wrap: wrap; row-gap: 4px; padding: 6px var(--s3); }
+  .topbar__brand { border-right: 0; padding-right: 0; }
+  .main { padding: var(--s3); }
+  .field, .voucher-head .field, .popup__body .field { grid-template-columns: minmax(0, 1fr); }
+  .field__note { grid-column: 1; }
+  .voucher-head { grid-template-columns: minmax(0, 1fr) !important; }
+  .grid { display: block; overflow-x: auto; }
+  .vch-top { flex-wrap: wrap; }
+}
+
+/* ---------- Dark (follows the system setting) ---------- */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #0f161b; --card: #172128; --sunk: #131c22; --head: #1b262e;
+    --line: #2a3841; --line-2: #36464f; --line-strong: #5a6b76;
+    --ink: #e6edf1; --ink-2: #b3c0c8; --ink-3: #93a3ad;
+    --accent: #6ea8f0; --accent-2: #8bbaf4; --accent-soft: #1b2b40;
+    --hot: #ff8a7a; --focus: #4a3f10; --focus-line: #d9ae2b; --focus-ring: rgba(217, 174, 43, 0.35);
+    --row-hover: #1d2a32;
+    --ok: #7fd3a6; --ok-bg: #12301f; --ok-line: #2f6b49;
+    --bad: #ff8a7a; --bad-bg: #3a1714; --bad-line: #7a2c25;
+    --warn: #f0c060; --warn-bg: #33270b;
+    color-scheme: dark;
+  }
+  input, select, textarea, .list, .grid, .seg button, .keys button:hover, .menu__item { background-color: var(--card); color: var(--ink); }
+  kbd { background: var(--sunk); color: var(--ink); }
+  .problem b { background: var(--card); }
+  .engine-entry { background: var(--sunk); border-color: var(--line); color: var(--ink); }
+  .not-saved, .chip--notsaved { background: #33200f; color: #f6c69a; border-color: #8a4b12; }
+  .chip--parked { background: var(--accent-soft); color: var(--accent); }
+  .party-line { color: var(--ink-2); }
+  td.empty { background: var(--sunk); }
+  .btn { background: var(--card); color: var(--ink); }
+  .btn.btn--primary { background: #1559a6; color: #fff; border-color: #0f4a8c; }
+  .menu__item:disabled { background: var(--sunk); }
+  .menu__item:disabled .menu__tag { background: var(--line); }
+}

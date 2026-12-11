@@ -1,0 +1,107 @@
+{
+ "http": 200,
+ "body": {
+  "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+  "as_of": "2026-12-31",
+  "rows": [
+   {
+    "account_id": "a1468a7e-80e8-57ef-8d95-f8138240ec62",
+    "name": "Cost of Goods Sold",
+    "nature": "expense",
+    "code": null,
+    "group_id": null,
+    "group_name": "ungrouped",
+    "statement_line": null,
+    "active": true,
+    "debit": "9000.00",
+    "credit": null
+   },
+   {
+    "account_id": "acc39f9c-7397-56cb-900e-e19619feb028",
+    "name": "HDFC Bank",
+    "nature": "asset",
+    "code": null,
+    "group_id": null,
+    "group_name": "ungrouped",
+    "statement_line": null,
+    "active": true,
+    "debit": "590000.00",
+    "credit": null
+   },
+   {
+    "account_id": "806019d2-e7d2-5959-90ad-f158d19a0675",
+    "name": "Inventory",
+    "nature": "asset",
+    "code": null,
+    "group_id": null,
+    "group_name": "ungrouped",
+    "statement_line": null,
+    "active": true,
+    "debit": null,
+    "credit": "9000.00"
+   },
+   {
+    "account_id": "aa966ef5-f9f5-59f6-8c35-242ae508baae",
+    "name": "Output CGST",
+    "nature": "liability",
+    "code": null,
+    "group_id": null,
+    "group_name": "ungrouped",
+    "statement_line": null,
+    "active": true,
+    "debit": null,
+    "credit": "90000.00"
+   },
+   {
+    "account_id": "aa88f665-17b5-5222-9bb9-667e83f3ec6c",
+    "name": "Output SGST",
+    "nature": "liability",
+    "code": null,
+    "group_id": null,
+    "group_name": "ungrouped",
+    "statement_line": null,
+    "active": true,
+    "debit": null,
+    "credit": "90000.00"
+   },
+   {
+    "account_id": "4319fa8c-e5fa-5708-add5-a68ba46cc31e",
+    "name": "Sales \u2013 Domestic",
+    "nature": "income",
+    "code": null,
+    "group_id": null,
+    "group_name": "ungrouped",
+    "statement_line": null,
+    "active": true,
+    "debit": null,
+    "credit": "999000.00"
+   },
+   {
+    "account_id": "e64eac07-390b-58bf-bf3f-457e634805c9",
+    "name": "Sales \u2013 Export",
+    "nature": "income",
+    "code": null,
+    "group_id": null,
+    "group_name": "ungrouped",
+    "statement_line": null,
+    "active": true,
+    "debit": null,
+    "credit": "1000.00"
+   },
+   {
+    "account_id": "f5ff1990-4be9-51a8-a7d4-0fc99b7add16",
+    "name": "Trade Receivables",
+    "nature": "asset",
+    "code": null,
+    "group_id": null,
+    "group_name": "ungrouped",
+    "statement_line": null,
+    "active": true,
+    "debit": "590000.00",
+    "credit": null
+   }
+  ],
+  "total_debit": "1189000.00",
+  "total_credit": "1189000.00"
+ }
+}

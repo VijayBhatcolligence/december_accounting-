@@ -47,3 +47,10 @@ Contacts (Shivaprasad) · **APP** our app keeps it (a Tally setting or a screen 
 
 Event 001 (one sales invoice) needs none of them. They were on our F11 screen only because the screen copied the full
 "Show all features" list from the S2 video. They are now hidden, as in Tally's default view, and listed above.
+
+## 4. UI rules learned (check every voucher screen against these)
+
+| Date | Rule | Where it broke | Fixed |
+|---|---|---|---|
+| 10-Dec | **A quantity only goes on a goods ledger.** In Item Invoice the Sales ledger takes the items (quantity × rate), so it lists only the ledgers the engine's rule allows for goods (Sales – Domestic, Sales – Export). A service ledger (Service Income – Installation, AMC) never gets a quantity: it is an amount on a "ledger below the items" line, or a line in Accounting Invoice (Ctrl+H). Sales Returns and Discount Allowed belong to notes, not to an invoice. Tally itself lets you pick any Sales Accounts ledger; we follow the accounting, and the engine refuses items on a service ledger anyway. | F8 Sales: the Sales ledger list showed Installation and AMC (Bijay) | `app/web/src/screens/SalesVoucher.tsx`, ledgers carry `income_kind` from the engine rule (`server/src/bridge/masters.ts`); test in `server/test/event002_003.test.ts` |
+| 10-Dec | **Every voucher built must be reachable by its Tally key.** | F6 Receipt and F7 Journal were built but their keys were off in Event 001 scope | `app/web/src/App.tsx` |

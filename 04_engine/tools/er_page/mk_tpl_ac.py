@@ -1,5 +1,5 @@
 """Derive er_tpl_accounting_core.html from er_tpl.html (Manoj's ER renderer) for Aryan's accounting engine:
-schemas accounting_core, accounting_billing, accounting_tax, accounting_inventory (9-Dec, accounting-anchor 097152e).
+schemas accounting_core, accounting_billing, accounting_tax, accounting_inventory (10-Dec, accounting-anchor 47ab7f3).
 Usage: python mk_tpl_ac.py er_tpl.html er_tpl_accounting_core.html api_part.js"""
 import io
 import sys
@@ -14,11 +14,11 @@ def rep(a, b):
     s = s.replace(a, b)
 
 
-rep('<title>Business Engine ER</title>', '<title>Accounting Engine Schema and API</title>
-<meta name="claude:search" content="An interactive entity-relationship diagram of an accounting engine database: books, posting rules, journal entries, billing documents, tax codes and stock movements, drawn as linked tables in coloured bands. Below it, every API route with its fields, real request and response examples, refusal codes and a test run of a sales invoice. Also called an ER diagram, schema map or API reference.">')
+rep('<title>Business Engine ER</title>', '''<title>Accounting Engine Schema and API</title>
+<meta name="claude:search" content="An interactive entity-relationship diagram of an accounting engine database: books, posting rules, journal entries, billing documents, tax codes, stock movements and customer receipts, drawn as linked tables in coloured bands. Below it, every API route with its fields, real request and response examples, refusal codes and a test run of a sales invoice. Also called an ER diagram, schema map or API reference.">''')
 # two more hues: tax (amber) and inventory (rose), light + both dark blocks
-rep('    --pc:#0f766e; --pc-soft:#ecfdf5; --pc-line:#0f766e;', '    --pc:#0f766e; --pc-soft:#ecfdf5; --pc-line:#0f766e;\n    --tax:#a16207; --tax-soft:#fef3c7; --tax-band:#fdf8e6; --inv:#be185d; --inv-soft:#fce7f3; --inv-band:#fdf0f6;')
-s = s.replace('    --pc:#4fd1bf; --pc-soft:#123331; --pc-line:#4fd1bf;', '    --pc:#4fd1bf; --pc-soft:#123331; --pc-line:#4fd1bf;\n    --tax:#e3b341; --tax-soft:#3a2e0e; --tax-band:#1f1a0c; --inv:#f472b6; --inv-soft:#3f1530; --inv-band:#22111b;')
+rep('    --pc:#0f766e; --pc-soft:#ecfdf5; --pc-line:#0f766e;', '    --pc:#0f766e; --pc-soft:#ecfdf5; --pc-line:#0f766e;\n    --tax:#a16207; --tax-soft:#fef3c7; --tax-band:#fdf8e6; --inv:#be185d; --inv-soft:#fce7f3; --inv-band:#fdf0f6; --bank:#4338ca; --bank-soft:#e0e7ff; --bank-band:#f3f4fe;')
+s = s.replace('    --pc:#4fd1bf; --pc-soft:#123331; --pc-line:#4fd1bf;', '    --pc:#4fd1bf; --pc-soft:#123331; --pc-line:#4fd1bf;\n    --tax:#e3b341; --tax-soft:#3a2e0e; --tax-band:#1f1a0c; --inv:#f472b6; --inv-soft:#3f1530; --inv-band:#22111b; --bank:#a5b4fc; --bank-soft:#1e1b4b; --bank-band:#14132b;')
 assert s.count('--tax-band') == 3
 rep("/* Layout: Manoj's ER page (canvas of tables, bands per side, details and every table below), whole engine schema. */",
     "/* Layout: Manoj's ER page (canvas of tables, bands per side, details, every table below) + the API, route by route, with real answers. */")
@@ -56,9 +56,9 @@ rep('  @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
   .find li{margin:6px 0}
   @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}''')
 rep('''<div class="brand"><strong>Business Engine schema</strong><span>Manoj's engine · schemas <code>fin</code> and <code>pc</code> · {{tables}} tables · commit 923409b</span></div>''',
-    '''<div class="brand"><strong>Accounting engine: tables and API</strong><span>Aryan's engine · 4 schemas · {{tables}} tables · 35 routes · branch <code>accounting-anchor</code> @ <code>097152e</code> (09-Dec)</span></div>''')
+    '''<div class="brand"><strong>Accounting engine: tables and API</strong><span>Aryan's engine · 5 schemas · {{tables}} tables · 49 routes · branch <code>accounting-anchor</code> @ <code>47ab7f3</code> (10-Dec, PR #90)</span></div>''')
 rep('''<button data-view="all" class="on">All</button><button data-view="purchase">Purchase &amp; books</button><button data-view="vendor">Vendor</button><button data-view="customer">Customer</button>''',
-    '''<button data-view="all" class="on">All</button><button data-view="core">Books core</button><button data-view="docs">Billing, tax, stock</button>''')
+    '''<button data-view="all" class="on">All</button><button data-view="core">Books core</button><button data-view="docs">Billing, tax, stock, banking</button>''')
 rep('''aria-label="Entity-relationship diagram of the engine schema"''', '''aria-label="Entity-relationship diagram of the accounting engine schemas"''')
 # legend
 rep('''      <div class="row"><svg viewBox="0 0 64 18"><path class="lf" d="M4 9H60"/></svg><span>foreign key inside Finance</span></div>
@@ -74,7 +74,8 @@ rep('''      <div class="row"><svg viewBox="0 0 64 18"><path class="lf" d="M4 9H
       <div class="row"><span class="badge" style="background:var(--creditor)">ac</span><span>posted entries: the books</span></div>
       <div class="row"><span class="badge" style="background:var(--debtor)">billing</span><span>documents, lines, number series</span></div>
       <div class="row"><span class="badge" style="background:var(--inv)">inventory</span><span>items, stock movements, stock method</span></div>
-      <div class="row"><span class="badge" style="background:var(--tax)">tax</span><span>regimes, codes, components, registrations</span></div>''')
+      <div class="row"><span class="badge" style="background:var(--tax)">tax</span><span>regimes, codes, components, registrations</span></div>
+      <div class="row"><span class="badge" style="background:var(--bank)">banking</span><span>customer receipts, advances, adjustments</span></div>''')
 rep('''    <div class="chips" id="list"></div>''',
     '''    <nav class="nav" aria-label="Parts of this page"><a href="#details">Tables</a><a href="#api-part">API, route by route</a><a href="#run-part">Event 001, both ways</a><a href="#codes-part">Refusal codes</a><a href="#find-part">What we found</a><a href="#reference">Every table in full</a></nav>
     <div class="chips" id="list"></div>''')
@@ -98,15 +99,22 @@ rep('''const MIG = {
   '0045': 'billing, tax and inventory: documents, series, tax codes, items, stock movements',
   '0046': 'event door and app_holding retired (event, event_refusal, app_holding, journal_entry.event_id dropped)',
   '0047': 'never silent: field_report (unknown fields counted) and details on journal lines',
+  '0048': 'debit notes: document.reason, the DN/ series, debit_note_approved rule v2 (v1 retired)',
+  '0049': 'a line names its Sales ledger (income_account_id), document narration and the app\\'s own key (source_key, unique per app)',
+  '0050': 'US invoice with Texas sales tax (US sample book), GST12, the tax check',
+  'acct_0051': 'number series and items set up through the engine (made_by; item active, source_key), no-tax codes EXEMPT, NON-GST, ZERO-LUT, US-NO-TAX',
+  'acct_0052': 'billing and inventory separated: stock_movement.source_document_line_id, no foreign key into billing',
+  'pc_0053': 'P&C: apps create a party (pc.party_source_key, GSTIN registration type, address purposes)',
+  'acct_0054': 'banking: receipt, receipt_allocation, adjustment; bank and advance accounts; receipt and advance rules; notes cleared against their invoice',
 };''')
 rep('''const SIDE = id => /^fin\\.(purchase_invoice|journal_|branch|fiscal_year|document_sequence|supplier_invoice)/.test(id) ? 'purchase'
   : /^fin\\.(customer_request|debtor_)/.test(id) ? 'customer'
   : /^fin\\.(vendor_request|creditor_|party_bank_account)/.test(id) ? 'vendor' : 'shared';''',
-    '''const SIDE = id => id.startsWith('accounting_billing.') ? 'billing' : id.startsWith('accounting_tax.') ? 'tax'
+    '''const SIDE = id => id.startsWith('accounting_billing.') ? 'billing' : id.startsWith('accounting_tax.') ? 'tax' : id.startsWith('accounting_banking.') ? 'banking'
   : id.startsWith('accounting_inventory.') ? 'inventory'
   : /\\.(event_type|posting_rule|posting_rule_line)$/.test(id) ? 'rules'
   : /\\.(journal_entry|journal_line|line_fact|invoice_number)$/.test(id) ? 'posting' : 'shared';
-const VIEWS = { core: ['rules', 'posting'], docs: ['billing', 'tax', 'inventory', 'posting'] };''')
+const VIEWS = { core: ['rules', 'posting'], docs: ['billing', 'tax', 'inventory', 'banking', 'posting'] };''')
 rep('''const COLUMNS = [
   ['fin.supplier_invoice_extraction', 'fin.purchase_invoice', 'fin.purchase_invoice_history'],
   ['fin.purchase_invoice_line', 'fin.journal_entry', 'fin.journal_line'],
@@ -121,7 +129,7 @@ rep('''const COLUMNS = [
   ['fin.debtor_category', 'fin.debtor_location', 'fin.debtor_credit_limit'],
   ['fin.debtor_account', 'fin.debtor_account_history', 'fin.debtor_tax_registration'],
   ['fin.customer_request', 'fin.customer_request_history'],
-];''', '''const A = n => 'accounting_core.' + n, BI = n => 'accounting_billing.' + n, IV = n => 'accounting_inventory.' + n, TX = n => 'accounting_tax.' + n;
+];''', '''const A = n => 'accounting_core.' + n, BI = n => 'accounting_billing.' + n, IV = n => 'accounting_inventory.' + n, TX = n => 'accounting_tax.' + n, BK = n => 'accounting_banking.' + n;
 const COLUMNS = [
   [A('event_type'), A('posting_rule'), A('posting_rule_line')],
   [A('book'), A('account'), A('vocabulary_word')],
@@ -134,20 +142,22 @@ const COLUMNS = [
   [IV('item'), IV('book_setting')],
   [TX('tax_code'), TX('tax_component')],
   [TX('tax_regime'), TX('tax_registration')],
+  [BK('receipt'), BK('receipt_allocation')],
+  [BK('adjustment')],
 ];''')
 rep("const left = s.side === 'customer';", "const left = s.side === 'rules';")
 rep("const isVis = t => view === 'all' || t.side === 'shared' || t.side === view;",
     "const isVis = t => view === 'all' || t.side === 'shared' || VIEWS[view].includes(t.side);")
 rep("BANDS.filter(([sd]) => view === 'all' || sd === 'shared' || sd === view)", "BANDS.filter(([sd]) => view === 'all' || sd === 'shared' || VIEWS[view].includes(sd))")
 rep("const hue = t => t.side === 'vendor' ? 'creditor' : t.side === 'customer' ? 'debtor' : t.side === 'purchase' ? 'acct' : t.schema === 'pc' ? 'pc' : 'shared-fin';",
-    "const hue = t => ({ posting: 'creditor', billing: 'debtor', rules: 'acct', tax: 'tax', inventory: 'inv' })[t.side] || 'pc';")
+    "const hue = t => ({ posting: 'creditor', billing: 'debtor', rules: 'acct', tax: 'tax', inventory: 'inv', banking: 'bank' })[t.side] || 'pc';")
 rep('''      <text x="12" y="25" style="font:bold 14px Consolas,ui-monospace,monospace"><tspan opacity=".7">${t.schema}.</tspan>${esc(t.name)}</text>''',
     '''      <text x="12" y="25" style="font:bold 14px Consolas,ui-monospace,monospace">${esc(t.name)}</text>''')
 rep("w = Math.max(w, tw(t.schema + '.' + t.name, FH1) + tw(t.kind, FK) + 40);", "w = Math.max(w, tw(t.name, FH1) + tw(t.kind, FK) + 40);")
 rep('''const BANDS = [['purchase', 'PURCHASE VOUCHER + BOOKS', 'var(--acct)', 'var(--acct-band)'], ['vendor', 'VENDOR', 'var(--creditor)', 'var(--creditor-band)'], ['shared', 'SHARED', 'var(--pc)', 'var(--shared-band)'], ['customer', 'CUSTOMER', 'var(--debtor)', 'var(--debtor-band)']];''',
-    '''const BANDS = [['rules', 'RULES (CA-APPROVED)', 'var(--acct)', 'var(--acct-band)'], ['shared', 'BOOKS + CHART', 'var(--pc)', 'var(--shared-band)'], ['posting', 'POSTED ENTRIES', 'var(--creditor)', 'var(--creditor-band)'], ['billing', 'BILLING', 'var(--debtor)', 'var(--debtor-band)'], ['inventory', 'INVENTORY', 'var(--inv)', 'var(--inv-band)'], ['tax', 'TAX', 'var(--tax)', 'var(--tax-band)']];''')
+    '''const BANDS = [['rules', 'RULES (CA-APPROVED)', 'var(--acct)', 'var(--acct-band)'], ['shared', 'BOOKS + CHART', 'var(--pc)', 'var(--shared-band)'], ['posting', 'POSTED ENTRIES', 'var(--creditor)', 'var(--creditor-band)'], ['billing', 'BILLING', 'var(--debtor)', 'var(--debtor-band)'], ['inventory', 'INVENTORY', 'var(--inv)', 'var(--inv-band)'], ['tax', 'TAX', 'var(--tax)', 'var(--tax-band)'], ['banking', 'BANKING', 'var(--bank)', 'var(--bank-band)']];''')
 rep("const SIDE_LABEL = { purchase: 'Purchase voucher + books core', vendor: 'Vendor side', customer: 'Customer side', shared: 'Shared' };",
-    "const SIDE_LABEL = { rules: 'Rules', posting: 'Posted entries', shared: 'Books + chart', billing: 'Billing', tax: 'Tax', inventory: 'Inventory' };")
+    "const SIDE_LABEL = { rules: 'Rules', posting: 'Posted entries', shared: 'Books + chart', billing: 'Billing', tax: 'Tax', inventory: 'Inventory', banking: 'Banking' };")
 rep("${t.schema === 'fin' ? 'Finance' : 'Parties & Contacts'} · ${SIDE_LABEL[t.side]}", "${t.schema} · ${SIDE_LABEL[t.side]}")
 rep("<p>${esc(t.doc)} <i class=\"n\">(his model's docstring)</i></p>", "<p>${esc(t.doc)} <i class=\"n\">(Aryan's model docstring)</i></p>${USE[t.name] ? `<p><b>Used by:</b> ${USE[t.name]}</p>` : ''}")
 rep('''<h2>${esc(t.schema)}.${esc(t.name)}<small>''', '''<h2>${esc(t.name)}<small>''')
@@ -158,7 +168,7 @@ start = s.index('    det.innerHTML = `<h2>Manoj\'s Business Engine')
 end = s.index('    return;\n  }\n  det.innerHTML = tableHTML(byId[selT], false);')
 s = s[:start] + '''    det.innerHTML = `<h2>Aryan's accounting engine<small>what the diagram covers</small></h2>
       <div class="kpis"><span><b>${C.tables}</b>tables</span><span><b>${C.columns}</b>columns</span><span><b>${C.fks}</b>foreign keys</span><span><b>${C.checks}</b>checks</span><span><b>${C.unique + C.unique_idx}</b>unique keys</span><span><b>${C.triggers}</b>triggers</span><span><b>${C.functions}</b>functions</span><span><b>${API.routes.length}</b>API routes</span></div>
-      <p>Four schemas of <code>foundry-erp/aikyat-business-engine-poc</code>, branch <code>accounting-anchor</code>, commit <code>097152e</code> (09-Dec-2026): <code>accounting_core</code> (the books, ${TABLES.filter(t => t.schema === 'accounting_core').length} tables), <code>accounting_billing</code> (${TABLES.filter(t => t.schema === 'accounting_billing').length}), <code>accounting_inventory</code> (${TABLES.filter(t => t.schema === 'accounting_inventory').length}) and <code>accounting_tax</code> (${TABLES.filter(t => t.schema === 'accounting_tax').length}). Use <b>All · Books core · Billing, tax, stock</b> at the top to see one part; books and the chart stay visible. Click a table for its keys, checks, triggers and columns; click a line for the link. Below: the API route by route, with real answers.</p>
+      <p>Five schemas of <code>foundry-erp/aikyat-business-engine-poc</code>, branch <code>accounting-anchor</code>, commit <code>47ab7f3</code> (10-Dec-2026, after PR #86–#90: tax check, set-up of series and items, billing and stock apart, P&amp;C creates a party, receipts through banking): <code>accounting_core</code> (the books, ${TABLES.filter(t => t.schema === 'accounting_core').length} tables), <code>accounting_billing</code> (${TABLES.filter(t => t.schema === 'accounting_billing').length}), <code>accounting_inventory</code> (${TABLES.filter(t => t.schema === 'accounting_inventory').length}) <code>accounting_tax</code> (${TABLES.filter(t => t.schema === 'accounting_tax').length}) and <code>accounting_banking</code> (${TABLES.filter(t => t.schema === 'accounting_banking').length}). Use <b>All · Books core · Billing, tax, stock, banking</b> at the top to see one part; books and the chart stay visible. Click a table for its keys, checks, triggers and columns; click a line for the link. Below: the API route by route, with real answers.</p>
       <div class="cols2"><div>
       <h3>In business words</h3>
       <ul>
@@ -166,13 +176,14 @@ s = s[:start] + '''    det.innerHTML = `<h2>Aryan's accounting engine<small>what
         <li><b>The CA approves a posting rule</b> once per action (for example <code>invoice_approved</code>): which lines, from which facts, on which accounts. A change is a new version.</li>
         <li><b>On Approve, the app sends an entry</b>: its facts and the lines the rule gives. The engine checks the lines against the rule and posts them, or refuses with a code.</li>
         <li><b>A posted entry never changes.</b> A cancel or a delete is a reversal: a new entry with the sides swapped. The invoice number stays used.</li>
-        <li><b>An invoice is a billing document</b> (since 8-Dec): saved as a draft, then approved. Approval takes the next number, posts the entry and, if asked, the goods out at cost, all or nothing. A credit note is against an approved invoice and never more than it.</li>
+        <li><b>An invoice is a billing document</b> (since 8-Dec): saved as a draft, then approved. Approval takes the next number and posts the entry, all or nothing. Since 10-Dec the goods go out by their own call to inventory, and the engine checks each line's tax against its tax code. A credit note is against an approved invoice and never more than it.</li>
         <li><b>Tax</b> holds the GST codes and our GSTINs; <b>inventory</b> the items, each goods movement and the book's stock method (perpetual or periodic). Billing and inventory post through the books' own door; the books call no one.</li>
+        <li><b>Banking</b> (10-Dec) records a customer's receipt or advance and hands back the entry to post; the app posts it in the books, then tells banking it is posted. Banking never writes to the books itself.</li>
       </ul>
       <h3>How this page was made</h3>
       <ul>
-        <li>His 47 Alembic migrations were run unchanged on an empty PostgreSQL 18 database. Every table, column, key, check, index and trigger here was read from it. Nothing is typed by hand.</li>
-        <li>The API part comes from the app's own OpenAPI (35 routes), and every example is a real answer: Event 001 was sent in-process (both ways: /entries and billing) to a throwaway copy of the database. No Docker, no server.</li>
+        <li>His 54 Alembic migrations were run unchanged on an empty PostgreSQL 18 database. Every table, column, key, check, index and trigger here was read from it. Nothing is typed by hand.</li>
+        <li>The API part comes from the app's own OpenAPI (49 routes), and every example is a real answer: Event 001 was sent in-process (both ways: /entries and billing) to a throwaway copy of the database. No Docker, no server.</li>
       </ul>
       </div><div>
       <h3>The migrations behind these tables</h3>
@@ -182,9 +193,9 @@ s = s[:start] + '''    det.innerHTML = `<h2>Aryan's accounting engine<small>what
       </div></div>`;
 ''' + s[end:]
 rep('''  const groups = [['purchase', 'Purchase voucher + books core', 'var(--acct)'], ['vendor', 'Vendor tables', 'var(--creditor)'], ['customer', 'Customer tables', 'var(--debtor)'], ['shared', 'Shared tables', 'var(--pc)']];''',
-    '''  const groups = [['shared', 'Books and chart', 'var(--pc)'], ['rules', 'Rules', 'var(--acct)'], ['posting', 'Posted entries', 'var(--creditor)'], ['billing', 'Billing', 'var(--debtor)'], ['inventory', 'Inventory', 'var(--inv)'], ['tax', 'Tax', 'var(--tax)']];''')
+    '''  const groups = [['shared', 'Books and chart', 'var(--pc)'], ['rules', 'Rules', 'var(--acct)'], ['posting', 'Posted entries', 'var(--creditor)'], ['billing', 'Billing', 'var(--debtor)'], ['inventory', 'Inventory', 'var(--inv)'], ['tax', 'Tax', 'var(--tax)'], ['banking', 'Banking', 'var(--bank)']];''')
 rep('''  const groups = [['purchase', 'Purchase + books', 'var(--acct)'], ['vendor', 'Vendor', 'var(--creditor)'], ['customer', 'Customer', 'var(--debtor)'], ['shared', 'Shared', 'var(--pc)']];''',
-    '''  const groups = [['shared', 'Books + chart', 'var(--pc)'], ['rules', 'Rules', 'var(--acct)'], ['posting', 'Posted entries', 'var(--creditor)'], ['billing', 'Billing', 'var(--debtor)'], ['inventory', 'Inventory', 'var(--inv)'], ['tax', 'Tax', 'var(--tax)']];''')
+    '''  const groups = [['shared', 'Books + chart', 'var(--pc)'], ['rules', 'Rules', 'var(--acct)'], ['posting', 'Posted entries', 'var(--creditor)'], ['billing', 'Billing', 'var(--debtor)'], ['inventory', 'Inventory', 'var(--inv)'], ['tax', 'Tax', 'var(--tax)'], ['banking', 'Banking', 'var(--bank)']];''')
 rep("${esc(t.schema === 'pc' ? 'pc.' + t.name : t.name)}", "${esc(t.name)}")
 # API renderer
 rep('// ───────────────────────────── go ─────────────────────────────',

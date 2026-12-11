@@ -1,79 +1,51 @@
 # app: the Tally maker
 
-A Tally-like accounting app on the shared Aikyat core. **The server does all the processing**: tax, the entry, every check. The screens only show and send. The design is in [../ARCHITECTURE.md](../ARCHITECTURE.md).
+TallyPrime's screens, on Aryan's accounting engine and Shivaprasad's Parties & Contacts (P&C).
 
-**Status 01-Dec-2026:** the whole S1 path works end to end, through the screens and in the tests. Company → GST → ledgers → customer (maker submits, checker approves) → unit and item → sales voucher (F8) → approval → Day Book and Trial Balance. The balances equal the CA's answer key for specimen A1.
+**Since 9-Dec-2026 our app keeps no data of its own.** There is no database and there are no migrations.
+- Every screen reads from, or writes to, the engine or P&C, through a thin server in between.
+- The thin server adds the engine's headers, turns Tally's fields into the engine's fields, and passes the call on.
+- A screen whose data has no place in the engine or P&C yet is still shown, as Tally has it, with a **Not saved** note that gives the reason. Its Accept is refused with `NOT_SAVED`.
+- The old app, with its own database (14 migrations, 73 routes), is kept in git branch `backup/own-backend-2026-12-09`.
 
-## Run it (Windows, first time)
+## Run it
 
 ```bash
 cd december_start/app
 npm install
-npm run db:local init        # a PostgreSQL cluster for this app: %LOCALAPPDATA%\aikyat-tally, port 55441
-npm run db:migrate           # the core schema rev 19 + our additions + reference data
-npm run dev                  # server on :4100 and screens on http://localhost:5180
+npm run dev        # server on :4100, screens on http://localhost:5180
 ```
 
-After a restart of the PC: `npm run db:local start`, then `npm run dev`. To start the books again: `npm run db:reset`.
-Using Docker or Supabase instead: copy `.env.example` to `.env`, set `DATABASE_URL`, and skip `db:local`.
+- **Real engine:** put `ENGINE_URL=http://localhost:8000` (wherever Aryan's engine runs) in `app/.env`. The workspace is `sales-uat` by default (`ENGINE_WORKSPACE`).
+- **Without it:** `start.cmd` sets `ENGINE_STANDIN=on`. That starts the engine's **test double** (`server/test/fake_engine.ts`), which is not the real engine.
+- **Approvals:** `APPROVALS=on` turns on maker-checker. The maker's voucher waits as an engine draft, and the Accounts Manager approves it.
+
+## Where each screen's data lives
+
+| Screen | Reads | Writes |
+|---|---|---|
+| Company, F3 | P&C own companies (R2), engine books | none: no create route (E12) |
+| F11 Features | engine stock setting; Maintain Accounts and Bill-wise always on (E4) | `PUT /accounting-inventory/settings/{book}` |
+| Ledgers | engine accounts; customers from P&C (R3) | `POST /accounting-core/accounts` (name and nature only); customers: not saved (P1) |
+| Items, units | engine items and tax codes | not saved (E16) |
+| F8 Sales | items, tax codes, party (P&C R1, on the voucher date) | billing document: `POST …/documents` → `GET …/preview` → `POST …/approve`; Optional = draft; Alter = `PUT` draft only (E1); Cancel = `POST …/cancel` |
+| Sales Order, Delivery Note | none | not saved (E19) |
+| Day Book | engine entries, each read once (E10); names from P&C | none |
+| Trial Balance | engine trial balance, plus customers under Trade Receivables (counterparty-totals, E11) | none |
+
+## The code
+
+- `server/src/routes.ts`: every route the screens call.
+- `server/src/bridge/`: the mapping.
+  - `context.ts`: the company and its book.
+  - `masters.ts`: company, F11, ledgers, items, party details.
+  - `sales.ts`: F8 Sales on billing documents.
+  - `reports.ts`: Day Book, Trial Balance, balances.
+- `server/src/engine/client.ts`: the engine's routes and shapes.
+- `server/src/shared/reference.ts`: Tally's fixed lists, the GST state codes and the 28 ledger groups. This is reference data, not company data.
 
 ## Test it
 
 ```bash
-npm test                     # needs TEST_DATABASE_URL (default: tally_maker_test on the local cluster; it is dropped and rebuilt)
+npm test           # Event 001 through our server against the engine's test double; no database needed
 ```
-
-The tests:
-- the invoice arithmetic and the journal rules on their own;
-- **S1 through the API**: the whole setup chain, then A1, checking the balances against the CA's answer key;
-- maker ≠ checker, the same invoice number refused twice, and the journal refusing an edit.
-
-## The demo (S1)
-
-1. **C** Create → Company (ABC Industries Pvt Ltd, state 29, PAN AAACA1234A) → GST details (29AAACA1234A1Z5).
-2. Create → Ledger: Sales – Domestic Goods (Sales Accounts, GST applicable); Output CGST and Output SGST (Duties & Taxes, Central / State Tax); XYZ Traders (Sundry Debtors, GSTIN 29ABCFX1234K1Z2, 30 days).
-3. Create → Unit NOS → Stock Item "Brass ball valve 1" (industrial)" (HSN 8481, 18%).
-4. Switch to **Accounts Manager** → **A** Approvals → approve XYZ Traders.
-5. Switch to **Accounts Executive** → **F8** → invoice TI/26-27/0101, 2-Nov-2026, 100 × ₹1,000. The entry appears as you type (worked out by the server). Then **Ctrl+A**.
-6. Accounts Manager → Approvals → approve → **D** Day Book, **T** Trial Balance.
-7. For the Tally check: `GET http://localhost:4100/api/reports/ledger-balances` → save it as `05_verification/runs/ours_tb.json` → `python tools/compare.py …`.
-
-## How the code is laid out
-
-```
-server/src/
-  main.ts, app.ts          start the server; the error shape { code, message, field }
-  config.ts                settings from the environment only (DATABASE_URL, PORT, WORKSPACE)
-  db/migrations/           0001 core schema rev 19 (untouched copy of 04_engine/schema/out.sql)
-                           0002 the Tally maker's additions, each naming its gap (06_gaps/)
-                           0003 reference data: GST states, Schedule III heads, Tally's 28 groups
-  db/                      pool + tx (one transaction per command), migrate, localdb
-  modules/                 one folder per module; a module calls another only through its exported functions
-    company/   KERNEL      company, GST registration (branch), books, years, users        SET-01…04
-    chart/     KERNEL      Tally groups ↔ Schedule III heads, ledgers                      SET-05…07
-    journal/   KERNEL      postEntry(): the ONLY door to the books                          all events
-    parties/               customers: request (maker) → approval (checker) → account        SET-08
-    inventory/             units and stock items                                            SET-09
-    sales/                 sales voucher: preview, submit, approve → journal                AE-EV-001
-    reports/               Day Book, Trial Balance, ledger balances, setup status           readers
-    routes.ts              the API, thin: parse input, call the module in one transaction
-server/test/               unit tests + the S1 end-to-end test against PostgreSQL
-web/src/                   React screens: App (Gateway, keys), screens/*, api.ts (every call goes to the server)
-```
-
-## API (all JSON; `x-user: ae | am` says who is acting)
-
-| Area | Calls |
-| --- | --- |
-| Company | `GET/POST /api/company` · `POST /api/company/gst` |
-| Chart | `GET /api/groups` · `GET/POST /api/ledgers` |
-| Customers | `POST /api/customers` · `GET /api/customers/requests?stage=` · `POST /api/customers/requests/:id/approve` · `/reject` |
-| Inventory | `GET/POST /api/units` · `GET/POST /api/items` |
-| Sales | `POST /api/sales-vouchers/preview` · `POST /api/sales-vouchers` · `GET /api/sales-vouchers?stage=` · `GET /api/sales-vouchers/:id` · `POST …/:id/approve` · `…/:id/reject` |
-| Reports | `GET /api/reports/day-book?from&to` · `/trial-balance` · `/ledger-balances` · `GET /api/setup-status` · `GET /api/health` |
-
-## Next
-
-- **S2 credit note (E2), S3 debit note (E4)**: same tables (`document_type`, `against_sales_invoice_id`), new screens.
-- **M1 payment, receipt, contra, journal**: the journal already accepts these voucher types (GAP-002).
-- Deploy: server on Render, database on Supabase. Set `DATABASE_URL`; the server migrates when it starts.

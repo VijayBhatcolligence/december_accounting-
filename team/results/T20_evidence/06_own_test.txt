@@ -1,0 +1,29 @@
+
+[1m[7m[36m RUN [39m[27m[22m [36mv2.1.9 [39m[90mC:/Users/bijay/OneDrive/Desktop/role_wise_procure_to_pay/december_start/backend_own[39m
+
+ [32m✓[39m test/ganesh.e2e.test.ts [2m([22m[2m19 tests[22m[2m)[22m[33m 8028[2mms[22m[39m
+   [33m[2m✓[22m[39m S2: Ganesh Engineering, new customer to fully paid (same as the Tally run)[2m > [22mstep 0 · M1 Company Creation (t_0057), M2 F11 (t_0083), M3 GST Details (t_0124) [33m571[2mms[22m[39m
+   [33m[2m✓[22m[39m S2: Ganesh Engineering, new customer to fully paid (same as the Tally run)[2m > [22mafter the run: F11 changes are dated, in India time, and never reach back over posted vouchers [33m302[2mms[22m[39m
+ [32m✓[39m test/event001.e2e.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 6422[2mms[22m[39m
+   [33m[2m✓[22m[39m Event 001: Sales SI/26-27/0420, as in the TallyPrime run of 3-Dec-2026[2m > [22msetup_01–03: company, F11 as Tally defaults it, GST registration 29AAECU0000U1Z1 [33m376[2mms[22m[39m
+   [33m[2m✓[22m[39m Event 001: Sales SI/26-27/0420, as in the TallyPrime run of 3-Dec-2026[2m > [22msetup_04–09: Sales – Domestic, Output CGST, Output SGST, Ganesh Engineering, NOS, Hydraulic Valve [33m314[2mms[22m[39m
+   [33m[2m✓[22m[39m Event 001: Sales SI/26-27/0420, as in the TallyPrime run of 3-Dec-2026[2m > [22mTally Optional (L) and Alter: number fixed with Automatic numbering; a posted voucher is altered, then cancelled (X) [33m831[2mms[22m[39m
+   [33m[2m✓[22m[39m Event 001: Sales SI/26-27/0420, as in the TallyPrime run of 3-Dec-2026[2m > [22mTally numbering r06, r07: Manual Override lets the number change; repeats allowed unless Prevent duplicates [33m331[2mms[22m[39m
+ [32m✓[39m test/event002_003.e2e.test.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 6766[2mms[22m[39m
+   [33m[2m✓[22m[39m Events 002 and 003, as in the TallyPrime runs of 4-Dec-2026[2m > [22msetup_01–03: company, F11 as Tally defaults it, GST registration 29AAECU0000U1Z1 [33m462[2mms[22m[39m
+   [33m[2m✓[22m[39m Events 002 and 003, as in the TallyPrime runs of 4-Dec-2026[2m > [22msetup_04–09: Sales – Domestic, Output CGST, Output SGST, Ganesh Engineering, NOS, Hydraulic Valve [33m371[2mms[22m[39m
+   [33m[2m✓[22m[39m Events 002 and 003, as in the TallyPrime runs of 4-Dec-2026[2m > [22minvoice_01–07: Sales in Item Invoice mode, no number typed → SI/26-27/0420; entry as Tally posted it [33m462[2mms[22m[39m
+ [32m✓[39m test/engine.e2e.test.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 8018[2mms[22m[39m
+   [33m[2m✓[22m[39m Our app on the engine: Event 001, Aryan's 5 steps[2m > [22mset-up in our app: company with GSTIN 29AAECU0000U1Z1, ledgers, Ganesh with P&C's sample GSTIN, item, numbering [33m821[2mms[22m[39m
+   [33m[2m✓[22m[39m Our app on the engine: Event 001, Aryan's 5 steps[2m > [22msteps 1–3 (8-Dec): Accept saves a billing draft, the engine previews its entry (same 4 lines as ours), approve numbers and posts it [33m453[2mms[22m[39m
+   [33m[2m✓[22m[39m Our app on the engine: Event 001, Aryan's 5 steps[2m > [22mAlter (Tally) of a posted invoice: the approved document does not change, so our app does not send it (E1) [33m450[2mms[22m[39m
+ [32m✓[39m test/a1.e2e.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 6078[2mms[22m[39m
+   [33m[2m✓[22m[39m S1: specimen A1 in our Tally maker[2m > [22msetup: company, GST, ledgers, customer (maker → checker), unit and item [33m870[2mms[22m[39m
+ [32m✓[39m test/sales.calc.test.ts [2m([22m[2m5 tests[22m[2m)[22m[90m 18[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m6 passed[39m[22m[90m (6)[39m
+[2m      Tests [22m [1m[32m63 passed[39m[22m[90m (63)[39m
+[2m   Start at [22m 18:02:07
+[2m   Duration [22m 47.91s[2m (transform 1.37s, setup 0ms, collect 6.60s, tests 35.33s, environment 4ms, prepare 2.58s)[22m
+
+exit 0

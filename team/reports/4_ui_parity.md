@@ -1,0 +1,106 @@
+# Report 4 · UI parity · Event 001 (F8 Sales, with 001b and 001c) · 11-Dec-2026 · app code as on 11-Dec
+
+Result: 32 screen rows checked: **2 pass · 3 pass on one backend only · 3 deliberate · 1 to verify · 23 fail**. 10 of the 23 are L-03 (a sub-screen drawn inline instead of a pop-up). 8 rows are new since audit TA4. Backend needs: **9 for Backend 1.1**, **6 for Backend 1.2**. No field is added or dropped by any fix proposed here.
+
+Written by ui (task #15, brief v3 §10 Phase 4). Analysis only: no code changed, Tally not driven.
+
+## How to read it
+
+- **Tally side.** Every row cites a screenshot or video frame, or says **unverified** with its check V-nn (`team/parity/to_verify.md`). Tally steps follow `team/events/AE-EV-001/parity.md` (row "P-n" = its step n).
+- **I opened these myself:** `e1/invoice_01` (blank voucher: Party A/c name empty, Cash first in the list, Create; bottom bar Q: Quit, A: Accept, D: Delete, X: Cancel Vch; right bar F2 … F12) and `e1/invoice_07` (date top right with weekday; Provide GST/e-Way Bill details : Yes above Narration; total line 100 NOS … 5,90,000.00). Every other Tally image is cited from TA4 and parity.md, which the analyst opened.
+- **Our side** is read from the code: `app/web/src/screens/SalesVoucher.tsx` (SV), `voucherParts.tsx` (VP), `ui.tsx`, `App.tsx`, `scope.ts` (SCOPE = event-001, VARIANTS_001 on).
+- **Backends.** 1.1 = Aryan's engine + P&C, through `app/server/src` (routes.ts, bridge/). 1.2 = ours, `backend_own/src` (own). An "#n" is a recorded engine answer in `04_engine/tools/er_page/be_flow.json`.
+- **Paths, short:** `e1/` = `deliverables/aryan/event-001/screens/tally/`; `e2/` = `deliverables/aryan/event-002/screens/tally/`; `1b/`, `1c/` = `deliverables/aryan/event-001/variants/001b_…/`, `001c_…/screens/tally/`; `vid t_NNNN` = `03_tally/fields/frames/all/t_NNNN.jpg`.
+- **Result values:** pass · part (passes on one backend or one aspect only) · deliberate (a listed choice) · to verify · fail.
+
+## A. F8 Sales, plain invoice (Event 001 main)
+
+| # | Step | Expected (Tally) | Actual (ours) | Result | Evidence | Missing field / function: 1.1 · 1.2 | Action | Owner | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| U-01 | P-1: F8 opens | Accounting Invoice on a new company; with an existing company, last mode **unverified (V-01)** | Always Item Invoice (SV:50) | fail | `e1/invoice_00` | none · none | Follow V-01; Event 001 itself uses Item Invoice | ui | open, waits V-01 |
+| U-02 | P-2: Change mode | "H: Change Mode" opens the box "Change Voucher Mode" with the list Item Invoice / Accounting Invoice / As Voucher. Ctrl+H **unverified (V-18)** | Ctrl+H toggles between 2 modes (SV:220). Also a "Mode (Ctrl+H)" select field in the header, which Tally does not have (SV:270) | fail | `e1/invoice_00` | none · none | A Change Voucher Mode box with Tally's list. "As Voucher" is shown as not built. Remove the header select (it is a screen control, not a sent field) | ui | open |
+| U-03 | P-3: No. | Shown top left beside the "Sales" tag before anything is typed: SI/26-27/0420 | Shown before saving, peeked (SV:88), but as a field in the header grid. **1.1:** the engine series gives SI/26-27/0001 (routes.ts:84) | part | `e1/invoice_01`; #40 peek | **1.1:** set the series start 420 through `POST /accounting-billing/series` (#103; not wired, F-14) · **1.2:** its numbering route exists (`/api/voucher-types/:code/numbering`) | No. beside the type tag, top left | ui (place); integration (1.1 series) | open |
+| U-04 | P-4: Date | Top right with the weekday; changed by F2. Shown before the party is picked: **unverified (V-21)** | First input field of the header (SV:252); F2 not bound (App.tsx) | fail | `e1/invoice_07` (seen: 2-Dec-26 Wednesday) | none · none | Date top right; F2 opens a date box | ui | open |
+| U-05 | P-5: Party A/c name | Empty; cursor here; "List of Ledger Accounts" with Create, **Cash** first, then the customers | **Auto-picks the first customer** (SV:100, new). Only P&C customers are listed: no Cash, no Create | fail | `e1/invoice_01` (seen) | **1.1:** P&C create party (`POST /parties-and-contacts/parties`, #110; not wired, P1). Cash in the list is scenario D (E23), not Event 001 · **1.2:** create exists (T12 request → approve, `/api/customers`) | Start empty. Create from the list: key **unverified (V-22)** | ui (empty start); integration (create on 1.1) | open |
+| U-06 | P-6: Dispatch Details | **Pop-up right after Party A/c name** (F12 "Provide Dispatch, Order, and Export details" = Yes): Delivery Note No(s), Dispatch Doc No., Dispatched through, Destination, Carrier Name/Agent, Bill of Lading/LR-RR No., Date, Motor Vehicle No. | Shown only when "Provide GST/e-Way Bill details" = Yes, inline below Narration (SV:363–366) (L-03) | fail | `e1/invoice_02`, `e1/invoice_06`; vid t_0664–0671 | none: the same 7 fields go to `document.details.dispatch` (1.1, TA3 row 42) · `tally.document_detail` (1.2, 0006) | Pop-up after the party; Ctrl+A accepts, Esc goes back; one summary line stays on the voucher | ui | open (L-03) |
+| U-07 | P-6B (001c): Delivery Note No(s) | First field of that Dispatch pop-up: "List of Tracking Numbers" (New Number, ♦ Not Applicable, open notes). Picking a note fills item, qty, rate and ledger | **Two places**: a list inside the hidden Dispatch block (VP:41–55) and a typed field below Narration (SV:356) | fail | `1c/inv_01`, `1c/inv_03` | **1.1:** `GET /api/vouchers` answers [] (routes.ts:104), so the list is always empty: the engine has no delivery-note document list (E19) · **1.2:** `/api/vouchers?type=delivery_note` exists | One field, in the pop-up only; typed only while 1.1 has no list | ui; Aryan (E19) | open |
+| U-08 | P-7: Party Details | **Pop-up after Dispatch**, filled from the party, editable: Buyer (Bill to), Mailing Name, Address, State, Country, GST Registration type, GSTIN/UIN, Place of Supply; "L: Fetch Details Using GSTIN/UIN" | A one-line read-only strip, always shown (`PartyLine`, SV:495). The full read-only `PartyDetailsPart` (VP:70) exists but is not used. Registration type is empty | fail | `e1/invoice_03`; vid t_0673–0677 | **1.1:** registration type: P&C R1 has `registration_type_code` (pc_0053), but the bridge returns null (`bridge/masters.ts:137`; TA3 row 40) · **1.2:** returned (`document_detail.ts:76`) | Pop-up after Dispatch, read-only now (editing would add fields: question to the lead) | ui; integration (1.1 reg. type) | open (L-03) |
+| U-09 | P-8: Sales ledger | Empty; the user picks. Which ledgers the list shows: **unverified (V-06)** | Auto-picked when only one goods ledger exists (SV:102). Goods ledgers only: **deliberate** (L-01) | fail | `e1/invoice_01` | 1.1: `income_kind` on the ledger list (bridge/masters.ts:96) · **1.2: the ledger list has no `income_kind`** (`chart.service.ts:19–31`), so the L-01 filter (SV:43) shows **no Sales ledger at all** (new) | Start empty; keep L-01 | ui (default); own or integration adapter (1.2 `income_kind`) | open |
+| U-10 | P-9: Name of Item | Empty; the user picks. Item list title **unverified (V-23)** | **Auto-picks the first item** on line 1 (SV:103, new) | fail | parity.md P-9; `e1/invoice_01` (empty grid) | none · none | Start empty | ui | open |
+| U-11 | P-10a: Negative stock | Box "Warning: Negative stock (-)200 NOS · Press any key to continue", on leaving Quantity (F12 "Warn on negative Stock Balance" = Yes) | No warning | fail | `e2/invoice_01`; run log §4 | **1.1:** a quantity-on-hand read at a date: **no recorded route** (be_flow has only items, settings, movements; to ask Aryan) · **1.2:** stock tables and `/api/reports/stock-item-vouchers` exist; a quantity-at-date read: to check | Warning box after Quantity; the save is not stopped | ui; engine (ask), own | open |
+| U-12 | P-11: Rate | 5,000.00 offered from earlier sales; editable | The screen asks `/api/sales-vouchers/last-rate` (SV:187). **1.1 always answers null** ("not read yet", routes.ts:90), so no rate is offered (new; TA4 listed this row as "same as Tally") · 1.2 answers (backend_own routes.ts:156) | part | `03_tally/reference/sales_rate_default.md` | **1.1:** a read of the party's earlier invoice lines for the item: route **unverified** (integration to check the engine's document list) · 1.2: done | none for the UI | integration | open |
+| U-13 | P-13: Tax lines | The user picks Output CGST, then Output SGST under the items; Tally fills the amount on pick. Pick every time: **unverified (V-07)** | Rows added by the server, read-only (SV:302) | deliberate (pending V-07) | vid t_0700; `e1/invoice_07`; `e2/invoice_04` | none: the engine works out the tax from its tax code (#59). A pick list that is not sent would be a fake control | Keep as is until V-07. If V-07 confirms the pick, show the rows at Tally's place; still no new field | ui, after V-07 | waits V-07 |
+| U-14 | Ledger lines below the items | Same column, straight after the items: End of List → ledger list | A separate table "Ledger below the items" with "+ Ledger line" (SV:320–332). Enter on End of List jumps to Credit days and skips it (SV:158) | fail | `e2/invoice_03` | none · none | One column; End of List moves to the ledger line, then on | ui | open |
+| U-15 | P-14: Provide GST/e-Way Bill details | **Above Narration**, shows **Yes**. Always Yes, or last answer: **unverified (V-02)** | Below Narration, default **No** (SV:79, 363) | fail | `e1/invoice_07` (seen) | none: sent as `details.provide_gst_details` (1.1, TA3 row 38) · 1.2 same field | Above Narration; default per V-02 | ui | open, default waits V-02 |
+| U-16 | P-15: Additional Details | **Pop-up on Yes**, screen "Statutory Details", box "Additional Details : Local Sales - Taxable": 11 fields | Inline block (`EwayPart`, SV:368). Words and lists match (♦ None, ♦ Not Applicable) | fail | `e1/invoice_04` | none: `details.eway` (1.1, TA3 rows 43–44). Dispatch from / Ship to are typed, not read from P&C (D-5: owner question) · 1.2 same | Pop-up on Yes; summary line after | ui | open (L-03) |
+| U-17 | P-16: Bill-wise Details | **Pop-up near the end**, editable: New Ref · Name = the voucher No. · **30 Days from the party** (due date in brackets) · Amount, Dr | Always-open read-only block above Narration (SV:334–353); credit days **typed, blank** | fail | `e1/invoice_05`; vid t_0722–0730 | **1.1:** the party's default credit period has **no home** (P&C refuses `credit_days`; the engine has no customer master: D-6, **Q-07 open**). The due date itself is sent as `document.due_date` (#41) · **1.2:** stored (`parties.service.ts:75`) but **not returned** by the ledger list or party details | Pop-up at Tally's moment; credit days filled when a backend gives them, typed otherwise | ui; Bijay (Q-07); own (1.2 expose) | open (L-03) |
+| U-18 | P-17: Narration vs Bill-wise | Exact order Bill-wise → Narration, or Narration → Bill-wise: **unverified (V-03)** | Bill-wise block → Narration → GST question | to verify | `e1/invoice_07` (cursor in Narration after Bill-wise, by file order) | none | Follow V-03 | analyst (V-03), then ui | waits V-03 |
+| U-19 | P-18: Accept | Ctrl+A or Enter past Narration → box "Accept ? Yes or No". In UAT Valves: **unverified (V-04)** | Ctrl+A saves at once (`ui.tsx` Panel) | fail | vid t_0734 | none · none | Accept? Yes/No box; N goes back | ui | open |
+| U-20 | P-19: e-Way Bill question | After the save: "Do you want to send voucher details for e-Way Bill generation? Yes or No" | None | deliberate (A-31 "not needed") | `e1/invoice_08`; vid t_0744 | none | Keep listed | – | deliberate |
+| U-21 | P-21: Quit | Esc or Q → box "Quit ? Yes or No". On a filled Sales voucher: **unverified (V-05)** | Esc leaves the screen at once, **even from inside a field**, and the typed voucher is lost (App.tsx: `Escape → back()`) | fail | vid t_1236; `e1/invoice_01` (Q: Quit button, seen) | none · none | Quit? Yes/No box when something is typed | ui | open |
+| U-22 | Voucher buttons | Right bar: F2 Date, F3 Company, F4–F10 vouchers, F Autofill, H Change Mode, I More Details, O Related Reports, L Optional, T Post-Dated; bottom bar: Q Quit, A Accept, D Delete, X Cancel Vch; F12 Configure. Their Ctrl/Alt keys: **unverified (V-18)** | Key bar: Esc, Alt+K, F3, F11, F6, F7, F8, Alt+F5, Alt+F6, Ctrl+F8, Alt+F8. No F2, H, I, Q, A or F12 button; Accept is a footer button | fail (partial) | `e1/invoice_01`, `e1/invoice_07` (seen) | F12 values (P-0.3) are fixed in the code; a home for Tally-only settings is needed before F12 can be shown (1.1: screen settings parked in engine `details`, TA3 row 38 · 1.2: `tally` schema) | Add F2, H, Q, A to the bar. I, O, L, T, D, X, F12: listed as not built for Event 001 | ui | open |
+| U-23 | Non-Tally parts | – | "The entry this voucher will post" (open), "What this screen sends" (folded), "Event for the Accounting Engine": each labelled "not a Tally screen" (SV:382–424) | deliberate | CLAUDE.md §2 (two answers) | none | Keep them after the voucher; fold the entry preview too | ui | deliberate |
+| U-24 | Current balance (party, sales ledger) | Shown under each; blank before the first posting, 5,90,000.00 Dr after | **1.1:** read from trial balance + counterparty totals (#11, #13). **1.2:** `/api/reports/ledger-balances` returns a list keyed by name and ignores `party` (backend_own `reports.service.ts:42–54`, routes.ts:324); the screen expects a record keyed by account id and party id, so it shows **blank** (new) | part | `e1/invoice_07`; `e2/invoice_01` | 1.1 done · **1.2:** the read in the shape the screen uses, or an adapter | none for the UI | own or integration (task 0.5 adapter) | open |
+| U-25 | Item total line | "100 NOS … 5,90,000.00" under the items | Same (SV:310–312) | pass | `e1/invoice_07` (seen) | – | – | – | – |
+| U-26 | Title | "Accounting Voucher Creation"; type tag "Sales" top left | Title the same; type shown in a sub line "Sales (F8) · Item Invoice · Ctrl+H: change mode" | pass (title) | `e1/invoice_01` (seen) | – | Tag at top left with the No. (with U-03) | ui | minor |
+
+## B. Event 001 variants: 001b (against a Sales Order) and 001c (against a Delivery Note)
+
+| # | Step | Expected (Tally) | Actual (ours) | Result | Evidence | Missing field / function: 1.1 · 1.2 | Action | Owner | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| U-27 | 001b: Order No. on the invoice | **Stock Item Allocations pop-up** after the item ("Item Allocations for: Hydraulic Valve"): List of Orders (Name, Due On, Balance), ♦ Not Applicable, New Number | An "Order No." column in the item grid (SV:282–291) | fail | `1b/new_03`, `1b/new_04`, `1b/inv_05` | **1.1:** `pending-orders` answers [] (routes.ts:71), so the column never shows (E19, E20) · **1.2:** no pending-orders route | Item Allocations pop-up after the item | ui; Aryan (E19, E20); own | open (L-03) |
+| U-28 | 001b: Order Details, Reference No. & Date | From **I: More Details** (list: Dispatch, Export, Voucher Narration, Order, Party, Consignee, Reference No. & Date …). Whether the invoice keeps an "Order No(s)" row: **unverified (V-19)** | An "Order Details No/Yes" select (not a Tally question, SV:359) or a read-only block with "Order No(s)" (SV:371–380); no Reference No. & Date; no More Details | fail | `1b/inv_02`, `1b/inv_03`, `1b/inv_04` | none: sent in `details` (orderNo, termsOfPayment …) | I: More Details list; the same fields in its pop-ups. No new field | ui | open (L-03), waits V-19 |
+| U-29 | 001c: invoice from a note | Picking the note fills item, qty, rate and sales ledger; Tracking No. in the **Stock Item Allocations pop-up** | A "Tracking No." column (SV:292). **1.1:** `GET /api/vouchers/:id` answers 404 (routes.ts:105), so nothing is filled | fail | `1c/inv_02`–`inv_04`; vid t_0691 | **1.1:** note documents (E19) · 1.2: `/api/vouchers/:id` exists | Allocation pop-up; with U-07 | ui; Aryan (E19) | open (L-03) |
+| U-30 | Ctrl+F8 Sales Order | After the party, **one pop-up**: Order Details + Dispatch Details (no Dispatch Doc No.). Due on in the Item Allocations pop-up, the order date by default | Inline blocks; a "Due on" column (TA4 O-01, O-02) | fail | `1b/so_new_02`, `1b/so_new_04`; vid 490–493 | **1.1:** the order is not saved (E19) · 1.2: saved as a voucher | Same pop-ups as above | ui; Aryan (E19) | open (L-03) |
+| U-31 | Alt+F8 Delivery Note | Order Details (Order No(s) list first) + Dispatch Details pop-up; Tracking No. in the Item Allocations pop-up. Activation prompt "Activate now?" | Inline block with a select; Tracking No. as a column (TA4 O-03, O-04). Activation prompt **same as Tally** | fail | `1c/dn_00`–`dn_02`; vid 612–620 | **1.1:** the note is an engine movement (routes.ts:108); not listed back (E19) · 1.2: saved as a voucher | Same pop-ups | ui | open (L-03) |
+| U-32 | SO / DN titles | "Order Voucher Creation" / "Inventory Voucher Creation" | "Voucher Creation" (TA4 O-05) | fail | vid t_0013, t_0073 (TA4) | none | Tally's titles | ui | open |
+
+## C. What each backend must give the screen (from A and B)
+
+**Backend 1.1 (Aryan's engine + P&C)**: 9 needs
+
+| # | Need | Rows | Owner | Kind |
+| --- | --- | --- | --- | --- |
+| N1-1 | Series with start 420, so the peeked No. is SI/26-27/0420: wire `POST /accounting-billing/series` (#103) | U-03 | integration | route exists, not wired (F-14) |
+| N1-2 | GST Registration type on Party Details: read `registration_type_code` (pc_0053) | U-08 | integration | route exists, not wired |
+| N1-3 | Party create from the party list: `POST /parties-and-contacts/parties` (#110) | U-05 | integration (P1) | route exists, not wired |
+| N1-4 | The party's default credit period (30 Days) | U-17 | Bijay first (Q-07 / D-6), then Shivaprasad or Aryan | no home |
+| N1-5 | Quantity on hand at a date, for the negative-stock warning | U-11 | Aryan (ask) | no recorded route: **unverified** |
+| N1-6 | Last sale rate for a party and an item | U-12 | integration (check the engine's document reads) | **unverified** |
+| N1-7 | Sales Order and Delivery Note documents: list, read, pending balance | U-07, U-27, U-29–U-31 | Aryan (E19, E20) | gap open |
+| N1-8 | Dispatch, e-Way and Order Details have no named owner; they sit in `document.details` | U-06, U-16, U-28 | Bijay (TA3 §4 owners) | owner question; the UI needs nothing new |
+| N1-9 | Which party fields come from the engine's `pc` routes and which from Shivaprasad's hosted API | U-05, U-08 | Bijay (routing map, brief §1; Q-10) | open |
+
+**Backend 1.2 (ours, `backend_own/`)**: 6 needs
+
+| # | Need | Rows | Owner |
+| --- | --- | --- | --- |
+| N2-1 | `income_kind` (goods / service) on the ledger list: without it the Sales ledger list is empty (L-01 filter) | U-09 | own, or the integration adapter (task 0.5) |
+| N2-2 | The party's `credit_days` (already stored) on the ledger list or party details | U-17 | own |
+| N2-3 | Ledger balances keyed by account id and by party, as the screen reads them | U-24 | own, or the adapter |
+| N2-4 | A pending-orders read (order, item, due on, balance) | U-27 | own |
+| N2-5 | Quantity on hand at a date (to check whether the stock tables already give it) | U-11 | own |
+| N2-6 | `/api/tax-codes` (used by Accounting Invoice only; not Event 001 main) | – | own |
+
+## D. Work for the UI (proposal for the Phase 5 plan; nothing built before Bijay's yes)
+
+1. A pop-up building block: opens at a set field, Ctrl+A accepts, Esc goes back, one summary line stays (L-03). Rows U-06, U-07, U-08, U-16, U-17, U-27–U-31.
+2. The F8 order as Tally: Party → Dispatch → Party Details → Sales ledger → items → ledger lines → Provide GST (above Narration) → Additional Details → Bill-wise → Narration → Accept (U-14, U-15, U-18).
+3. Boxes: Accept?, Quit?, Negative stock warning (U-19, U-21, U-11). The warning needs N1-5 / N2-5.
+4. Header: No. and type tag top left; date top right with F2; party, sales ledger and item start empty (U-03, U-04, U-05, U-09, U-10, U-26).
+5. The Change Voucher Mode box; F2, H, Q, A on the key bar (U-02, U-22).
+6. Every fix keeps the fields the screen sends today; `app/server/test/` must pass unchanged.
+
+## E. Questions for the lead (none changes a field)
+
+- **Party Details editable?** Tally lets the user edit it on the voucher (`e1/invoice_03`). An edit would need fields our contract does not have, so the proposal is read-only. Bijay decides.
+- **Tax lines (U-13):** wait for V-07 before changing anything.
+- **Defaults (U-01, U-15):** wait for V-01 and V-02.
+
+## Counts
+
+- 32 rows: A 26, B 6. Pass 2 (U-25, U-26) · part 3 (U-03, U-12, U-24) · deliberate 3 (U-13, U-20, U-23) · to verify 1 (U-18) · fail 23.
+- L-03 rows: 10 (U-06, U-07, U-08, U-16, U-17, U-27, U-28, U-29, U-30, U-31).
+- Rows that rest on an unverified Tally point: 13 (U-01, U-02, U-04, U-05, U-09, U-10, U-13, U-15, U-18, U-19, U-21, U-22, U-28), through 12 checks (V-01…V-07, V-18, V-19, V-21, V-22, V-23). Two more rows have an unverified backend point (U-11, U-12).
+- New since TA4: 8 (U-05 party auto-picked, U-09 1.2 has no `income_kind`, U-10 item auto-picked, U-12 no rate on 1.1, U-17 1.2 credit days not returned, U-21 Esc from inside a field, U-22 key bar, U-24 1.2 balances blank).
+- Lessons: L-01 holds (SV:43). L-02 holds (App.tsx: F6, F7, F8, Alt+F5, Alt+F6, Ctrl+F8, Alt+F8 open their screens in Event 001 scope). L-03 open on 10 rows.

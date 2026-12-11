@@ -1,0 +1,13 @@
+# Hosted P&C unauthenticated probe, 2026-12-11T15:31:29+05:30. No Authorization header sent.
+GET https://parties-contacts.aikyat.com/healthz -> {"status":"ok"} | HTTP 200
+
+GET https://parties-contacts.aikyat.com/readyz ->  | HTTP 404
+
+GET https://parties-contacts.aikyat.com/openapi.json ->  | HTTP 404
+
+GET https://parties-contacts.staging.aikyat.com/healthz -> {"status":"ok"} | HTTP 200
+
+GET https://parties-contacts.staging.aikyat.com/readyz ->  | HTTP 404
+
+GET https://parties-contacts.staging.aikyat.com/openapi.json ->  | HTTP 404
+

@@ -1,0 +1,751 @@
+{
+ "source": "02_events/event_library_v2.xlsx",
+ "count": 149,
+ "events": [
+  {
+   "id": "AE-EV-001",
+   "area": "Sales accounting",
+   "name": "Credit sale of goods within Karnataka"
+  },
+  {
+   "id": "AE-EV-002",
+   "area": "Sales accounting",
+   "name": "Credit sale of goods to another state (inter-state)"
+  },
+  {
+   "id": "AE-EV-003",
+   "area": "Sales accounting",
+   "name": "Sale of services (annual maintenance contract billing)"
+  },
+  {
+   "id": "AE-EV-004",
+   "area": "Sales accounting",
+   "name": "Advance received from customer against sales order (goods)"
+  },
+  {
+   "id": "AE-EV-005",
+   "area": "Sales accounting",
+   "name": "Adjustment of customer advance against final invoice"
+  },
+  {
+   "id": "AE-EV-006",
+   "area": "Sales accounting",
+   "name": "Export sale under LUT (zero-rated) [Conditional - exporters only]"
+  },
+  {
+   "id": "AE-EV-007",
+   "area": "Sales accounting",
+   "name": "Cash sale at counter"
+  },
+  {
+   "id": "AE-EV-008",
+   "area": "Sales returns",
+   "name": "Sales return of goods with GST credit note"
+  },
+  {
+   "id": "AE-EV-009",
+   "area": "Sales returns",
+   "name": "Post-sale cash discount (financial credit note without GST)"
+  },
+  {
+   "id": "AE-EV-010",
+   "area": "Debit notes and credit notes",
+   "name": "Debit note to customer for upward price revision"
+  },
+  {
+   "id": "AE-EV-011",
+   "area": "Purchase accounting",
+   "name": "Purchase of raw materials on credit (intra-state)"
+  },
+  {
+   "id": "AE-EV-012",
+   "area": "Purchase accounting",
+   "name": "Purchase of raw materials from another state (IGST)"
+  },
+  {
+   "id": "AE-EV-013",
+   "area": "Purchase accounting",
+   "name": "Purchase of consumables from unregistered supplier"
+  },
+  {
+   "id": "AE-EV-014",
+   "area": "Purchase accounting",
+   "name": "Purchase attracting TDS on purchase of goods [Conditional]"
+  },
+  {
+   "id": "AE-EV-015",
+   "area": "Purchase accounting",
+   "name": "Import of goods with customs duty and IGST [Conditional]"
+  },
+  {
+   "id": "AE-EV-016",
+   "area": "Purchase accounting",
+   "name": "Freight inward through goods transport agency (GTA) under RCM"
+  },
+  {
+   "id": "AE-EV-017",
+   "area": "Purchase accounting",
+   "name": "Supplier invoice received before goods (GRN pending)"
+  },
+  {
+   "id": "AE-EV-018",
+   "area": "Purchase accounting",
+   "name": "Professional fees bill (consultancy) with TDS"
+  },
+  {
+   "id": "AE-EV-019",
+   "area": "Purchase accounting",
+   "name": "Contractor bill (civil repair work) with TDS"
+  },
+  {
+   "id": "AE-EV-020",
+   "area": "Purchase accounting",
+   "name": "Legal fees from an advocate (RCM + TDS)"
+  },
+  {
+   "id": "AE-EV-021",
+   "area": "Purchase returns",
+   "name": "Purchase return - debit note issued to supplier"
+  },
+  {
+   "id": "AE-EV-022",
+   "area": "Purchase returns",
+   "name": "Supplier credit note received for quantity discount"
+  },
+  {
+   "id": "AE-EV-023",
+   "area": "Purchase returns",
+   "name": "Goods rejected at gate before booking"
+  },
+  {
+   "id": "AE-EV-024",
+   "area": "Direct expenses",
+   "name": "Factory electricity bill"
+  },
+  {
+   "id": "AE-EV-025",
+   "area": "Direct expenses",
+   "name": "Job work charges [Conditional - manufacturers using job workers]"
+  },
+  {
+   "id": "AE-EV-026",
+   "area": "Direct expenses",
+   "name": "Loading and unloading (hamali) charges paid in cash"
+  },
+  {
+   "id": "AE-EV-027",
+   "area": "Direct expenses",
+   "name": "Diesel for DG set purchased from fuel station"
+  },
+  {
+   "id": "AE-EV-028",
+   "area": "Indirect expenses",
+   "name": "Office rent from registered landlord (GST + TDS)"
+  },
+  {
+   "id": "AE-EV-029",
+   "area": "Indirect expenses",
+   "name": "Rent of commercial property from unregistered landlord (RCM) [Conditional]"
+  },
+  {
+   "id": "AE-EV-030",
+   "area": "Indirect expenses",
+   "name": "Telephone and internet bill"
+  },
+  {
+   "id": "AE-EV-031",
+   "area": "Indirect expenses",
+   "name": "Newspaper advertisement"
+  },
+  {
+   "id": "AE-EV-032",
+   "area": "Indirect expenses",
+   "name": "Annual maintenance of air-conditioners"
+  },
+  {
+   "id": "AE-EV-033",
+   "area": "Indirect expenses",
+   "name": "Staff lunch catering (blocked ITC)"
+  },
+  {
+   "id": "AE-EV-034",
+   "area": "Indirect expenses",
+   "name": "Air tickets booked through travel agent"
+  },
+  {
+   "id": "AE-EV-035",
+   "area": "Indirect expenses",
+   "name": "Printing and stationery purchase"
+  },
+  {
+   "id": "AE-EV-036",
+   "area": "Indirect expenses",
+   "name": "Software subscription (SaaS) annual renewal"
+  },
+  {
+   "id": "AE-EV-037",
+   "area": "Employee reimbursements",
+   "name": "Outstation travel claim (hotel, taxi, food)"
+  },
+  {
+   "id": "AE-EV-038",
+   "area": "Employee reimbursements",
+   "name": "Local conveyance claim"
+  },
+  {
+   "id": "AE-EV-039",
+   "area": "Employee reimbursements",
+   "name": "Settlement of travel advance against claim"
+  },
+  {
+   "id": "AE-EV-040",
+   "area": "Employee reimbursements",
+   "name": "Payment of approved reimbursements in weekly batch"
+  },
+  {
+   "id": "AE-EV-041",
+   "area": "Employee reimbursements",
+   "name": "Mobile phone reimbursement paid through payroll"
+  },
+  {
+   "id": "AE-EV-042",
+   "area": "Petty cash",
+   "name": "Petty cash expenses booked from vouchers"
+  },
+  {
+   "id": "AE-EV-043",
+   "area": "Petty cash",
+   "name": "Replenishment of petty cash imprest"
+  },
+  {
+   "id": "AE-EV-044",
+   "area": "Petty cash",
+   "name": "Petty cash shortage found on count"
+  },
+  {
+   "id": "AE-EV-045",
+   "area": "Cash receipts and payments",
+   "name": "Cash received from customer against invoice"
+  },
+  {
+   "id": "AE-EV-046",
+   "area": "Cash receipts and payments",
+   "name": "Cash deposited into bank"
+  },
+  {
+   "id": "AE-EV-047",
+   "area": "Cash receipts and payments",
+   "name": "Cash withdrawn from bank for office cash"
+  },
+  {
+   "id": "AE-EV-048",
+   "area": "Cash receipts and payments",
+   "name": "Request to pay a vendor more than Rs 10,000 in cash"
+  },
+  {
+   "id": "AE-EV-049",
+   "area": "Bank receipts and payments",
+   "name": "Customer receipt directly credited to bank (NEFT)"
+  },
+  {
+   "id": "AE-EV-050",
+   "area": "Bank receipts and payments",
+   "name": "Vendor payment through NEFT"
+  },
+  {
+   "id": "AE-EV-051",
+   "area": "Bank receipts and payments",
+   "name": "Vendor payment through RTGS (high value)"
+  },
+  {
+   "id": "AE-EV-052",
+   "area": "Bank receipts and payments",
+   "name": "Bank charges debited by bank"
+  },
+  {
+   "id": "AE-EV-053",
+   "area": "Bank receipts and payments",
+   "name": "Interest credited by bank on fixed deposit"
+  },
+  {
+   "id": "AE-EV-054",
+   "area": "Bank receipts and payments",
+   "name": "Cheque issued but not presented"
+  },
+  {
+   "id": "AE-EV-055",
+   "area": "Bank receipts and payments",
+   "name": "Cheque deposited but not cleared"
+  },
+  {
+   "id": "AE-EV-056",
+   "area": "Bank receipts and payments",
+   "name": "Customer cheque dishonoured"
+  },
+  {
+   "id": "AE-EV-057",
+   "area": "Bank transfers",
+   "name": "Transfer between two bank accounts"
+  },
+  {
+   "id": "AE-EV-058",
+   "area": "Bank receipts and payments",
+   "name": "Auto-debit for loan EMI"
+  },
+  {
+   "id": "AE-EV-059",
+   "area": "Bank receipts and payments",
+   "name": "ECS/NACH payment of a utility bill"
+  },
+  {
+   "id": "AE-EV-060",
+   "area": "Bank receipts and payments",
+   "name": "Failed payment reversal (NEFT returned)"
+  },
+  {
+   "id": "AE-EV-061",
+   "area": "Bank receipts and payments",
+   "name": "UPI receipt from customer"
+  },
+  {
+   "id": "AE-EV-062",
+   "area": "Bank receipts and payments",
+   "name": "Stale cheque written back"
+  },
+  {
+   "id": "AE-EV-063",
+   "area": "Bank receipts and payments",
+   "name": "Payment gateway settlement net of fees [Conditional]"
+  },
+  {
+   "id": "AE-EV-064",
+   "area": "Bank reconciliation",
+   "name": "Daily bank statement download and auto-match"
+  },
+  {
+   "id": "AE-EV-065",
+   "area": "Bank reconciliation",
+   "name": "Unidentified credit in bank parked in suspense"
+  },
+  {
+   "id": "AE-EV-066",
+   "area": "Bank reconciliation",
+   "name": "Clearing of suspense after identification"
+  },
+  {
+   "id": "AE-EV-067",
+   "area": "Bank reconciliation",
+   "name": "Month-end bank reconciliation statement"
+  },
+  {
+   "id": "AE-EV-068",
+   "area": "Customer ledger verification",
+   "name": "Allocation of on-account receipt to invoices"
+  },
+  {
+   "id": "AE-EV-069",
+   "area": "Customer ledger verification",
+   "name": "TDS deducted by customer recorded (26AS based)"
+  },
+  {
+   "id": "AE-EV-070",
+   "area": "Customer ledger verification",
+   "name": "Customer balance confirmation reconciliation"
+  },
+  {
+   "id": "AE-EV-071",
+   "area": "Vendor ledger verification",
+   "name": "Advance paid to vendor adjusted against bill"
+  },
+  {
+   "id": "AE-EV-072",
+   "area": "Vendor ledger verification",
+   "name": "Vendor statement reconciliation"
+  },
+  {
+   "id": "AE-EV-073",
+   "area": "Vendor ledger verification",
+   "name": "Vendor bank account change request"
+  },
+  {
+   "id": "AE-EV-074",
+   "area": "Vendor ledger verification",
+   "name": "Debit balance in vendor ledger investigated"
+  },
+  {
+   "id": "AE-EV-075",
+   "area": "General ledger verification",
+   "name": "Expense posted to wrong ledger - rectification"
+  },
+  {
+   "id": "AE-EV-076",
+   "area": "General ledger verification",
+   "name": "Capital item wrongly expensed - reclassification"
+  },
+  {
+   "id": "AE-EV-077",
+   "area": "General ledger verification",
+   "name": "Round-off ledger review"
+  },
+  {
+   "id": "AE-EV-078",
+   "area": "Journal entries",
+   "name": "Write-back of old payable no longer payable"
+  },
+  {
+   "id": "AE-EV-079",
+   "area": "Journal entries",
+   "name": "Bad debt write-off"
+  },
+  {
+   "id": "AE-EV-080",
+   "area": "Journal entries",
+   "name": "Exchange gain on realisation of export receivable [Conditional]"
+  },
+  {
+   "id": "AE-EV-081",
+   "area": "Provisions and accruals",
+   "name": "Audit fee provision (monthly/quarterly)"
+  },
+  {
+   "id": "AE-EV-082",
+   "area": "Provisions and accruals",
+   "name": "Electricity and utility provision"
+  },
+  {
+   "id": "AE-EV-083",
+   "area": "Provisions and accruals",
+   "name": "Rent accrual where invoice is delayed"
+  },
+  {
+   "id": "AE-EV-084",
+   "area": "Provisions and accruals",
+   "name": "Professional fee accrual for services received"
+  },
+  {
+   "id": "AE-EV-085",
+   "area": "Provisions and accruals",
+   "name": "Interest accrual on term loan"
+  },
+  {
+   "id": "AE-EV-086",
+   "area": "Provisions and accruals",
+   "name": "Reversal of prior month provision"
+  },
+  {
+   "id": "AE-EV-087",
+   "area": "Provisions and accruals",
+   "name": "Statutory bonus provision [Conditional - Payment of Bonus Act / Code on Wages]"
+  },
+  {
+   "id": "AE-EV-088",
+   "area": "Prepaid expenses",
+   "name": "Annual insurance premium paid in advance"
+  },
+  {
+   "id": "AE-EV-089",
+   "area": "Prepaid expenses",
+   "name": "Monthly amortisation of prepaid expenses"
+  },
+  {
+   "id": "AE-EV-090",
+   "area": "Fixed assets and depreciation",
+   "name": "Purchase of plant and machinery"
+  },
+  {
+   "id": "AE-EV-091",
+   "area": "Fixed assets and depreciation",
+   "name": "Installation charges capitalised with asset"
+  },
+  {
+   "id": "AE-EV-092",
+   "area": "Fixed assets and depreciation",
+   "name": "Capital advance paid for asset"
+  },
+  {
+   "id": "AE-EV-093",
+   "area": "Fixed assets and depreciation",
+   "name": "Monthly depreciation run"
+  },
+  {
+   "id": "AE-EV-094",
+   "area": "Fixed assets and depreciation",
+   "name": "Sale of old machinery"
+  },
+  {
+   "id": "AE-EV-095",
+   "area": "Fixed assets and depreciation",
+   "name": "Asset discarded / scrapped"
+  },
+  {
+   "id": "AE-EV-096",
+   "area": "Fixed assets and depreciation",
+   "name": "Capitalisation from capital work-in-progress [Conditional]"
+  },
+  {
+   "id": "AE-EV-097",
+   "area": "Loans and advances",
+   "name": "Term loan disbursed by bank"
+  },
+  {
+   "id": "AE-EV-098",
+   "area": "Loans and advances",
+   "name": "Salary advance to employee"
+  },
+  {
+   "id": "AE-EV-099",
+   "area": "Loans and advances",
+   "name": "Security deposit paid for premises"
+  },
+  {
+   "id": "AE-EV-100",
+   "area": "Loans and advances",
+   "name": "Loan received from director [Conditional - companies]"
+  },
+  {
+   "id": "AE-EV-101",
+   "area": "Salary and payroll accounting",
+   "name": "Monthly payroll journal from payroll register"
+  },
+  {
+   "id": "AE-EV-102",
+   "area": "Salary and payroll accounting",
+   "name": "Net salary payment through bank"
+  },
+  {
+   "id": "AE-EV-103",
+   "area": "Salary and payroll accounting",
+   "name": "PF and ESI payment"
+  },
+  {
+   "id": "AE-EV-104",
+   "area": "Salary and payroll accounting",
+   "name": "Professional tax payment (Karnataka)"
+  },
+  {
+   "id": "AE-EV-105",
+   "area": "Salary and payroll accounting",
+   "name": "Full and final settlement of resigned employee [Conditional]"
+  },
+  {
+   "id": "AE-EV-106",
+   "area": "Statutory dues and reconciliations",
+   "name": "Monthly TDS deposit by challan"
+  },
+  {
+   "id": "AE-EV-107",
+   "area": "Statutory dues and reconciliations",
+   "name": "Interest on late deposit of TDS"
+  },
+  {
+   "id": "AE-EV-108",
+   "area": "Statutory dues and reconciliations",
+   "name": "Advance tax payment"
+  },
+  {
+   "id": "AE-EV-109",
+   "area": "Statutory dues and reconciliations",
+   "name": "Quarterly TDS return working"
+  },
+  {
+   "id": "AE-EV-110",
+   "area": "TDS accounting",
+   "name": "Short deduction of TDS corrected"
+  },
+  {
+   "id": "AE-EV-111",
+   "area": "TDS accounting",
+   "name": "Lower deduction certificate applied"
+  },
+  {
+   "id": "AE-EV-112",
+   "area": "TDS accounting",
+   "name": "TDS payable ledger reconciliation"
+  },
+  {
+   "id": "AE-EV-113",
+   "area": "GST accounting",
+   "name": "Monthly GST set-off (GSTR-3B)"
+  },
+  {
+   "id": "AE-EV-114",
+   "area": "GST accounting",
+   "name": "Deposit into GST electronic cash ledger (PMT-06)"
+  },
+  {
+   "id": "AE-EV-115",
+   "area": "GST accounting",
+   "name": "Discharge of RCM liability"
+  },
+  {
+   "id": "AE-EV-116",
+   "area": "GST accounting",
+   "name": "GSTR-2B reconciliation with purchase register"
+  },
+  {
+   "id": "AE-EV-117",
+   "area": "GST accounting",
+   "name": "ITC reversal - supplier not paid within 180 days"
+  },
+  {
+   "id": "AE-EV-118",
+   "area": "GST accounting",
+   "name": "Blocked ITC wrongly claimed - reversal"
+  },
+  {
+   "id": "AE-EV-119",
+   "area": "GST accounting",
+   "name": "Interest on delayed GST payment"
+  },
+  {
+   "id": "AE-EV-120",
+   "area": "GST accounting",
+   "name": "GSTR-1 vs sales register reconciliation"
+  },
+  {
+   "id": "AE-EV-121",
+   "area": "Inter-branch / inter-company transactions",
+   "name": "Stock transfer to branch in another state [Conditional]"
+  },
+  {
+   "id": "AE-EV-122",
+   "area": "Inter-branch / inter-company transactions",
+   "name": "Expense paid by head office for branch"
+  },
+  {
+   "id": "AE-EV-123",
+   "area": "Inter-branch / inter-company transactions",
+   "name": "Inter-branch account reconciliation"
+  },
+  {
+   "id": "AE-EV-124",
+   "area": "Inter-branch / inter-company transactions",
+   "name": "Cross-charge of shared services to group company [Conditional]"
+  },
+  {
+   "id": "AE-EV-125",
+   "area": "Outstanding receivables and payables",
+   "name": "Weekly receivables ageing and overdue list"
+  },
+  {
+   "id": "AE-EV-126",
+   "area": "Outstanding receivables and payables",
+   "name": "Weekly payment proposal for due bills"
+  },
+  {
+   "id": "AE-EV-127",
+   "area": "Outstanding receivables and payables",
+   "name": "MSME 45-day payment monitoring"
+  },
+  {
+   "id": "AE-EV-128",
+   "area": "Outstanding receivables and payables",
+   "name": "Provision for doubtful debts as per company policy"
+  },
+  {
+   "id": "AE-EV-129",
+   "area": "Supporting document management",
+   "name": "Daily voucher filing and scanning"
+  },
+  {
+   "id": "AE-EV-130",
+   "area": "Supporting document management",
+   "name": "Follow-up of missing supporting documents"
+  },
+  {
+   "id": "AE-EV-131",
+   "area": "Accounting error identification and rectification",
+   "name": "Duplicate purchase invoice entry reversed"
+  },
+  {
+   "id": "AE-EV-132",
+   "area": "Accounting error identification and rectification",
+   "name": "Entry posted in wrong accounting period"
+  },
+  {
+   "id": "AE-EV-133",
+   "area": "Financial statement schedules and reconciliations",
+   "name": "Trade receivables ageing schedule (Schedule III)"
+  },
+  {
+   "id": "AE-EV-134",
+   "area": "Financial statement schedules and reconciliations",
+   "name": "Trade payables schedule with MSME disclosure"
+  },
+  {
+   "id": "AE-EV-135",
+   "area": "Financial statement schedules and reconciliations",
+   "name": "Fixed asset register to GL reconciliation"
+  },
+  {
+   "id": "AE-EV-136",
+   "area": "Financial statement schedules and reconciliations",
+   "name": "Monthly trial balance review"
+  },
+  {
+   "id": "AE-EV-137",
+   "area": "Masters",
+   "name": "New supplier approved - ledger created"
+  },
+  {
+   "id": "AE-EV-138",
+   "area": "Masters",
+   "name": "Employee joined - staff ledgers mapped"
+  },
+  {
+   "id": "AE-EV-139",
+   "area": "Masters",
+   "name": "New stock item created - valuation mapping"
+  },
+  {
+   "id": "AE-EV-140",
+   "area": "Context events",
+   "name": "Purchase order raised - filed"
+  },
+  {
+   "id": "AE-EV-141",
+   "area": "Context events",
+   "name": "Sales order confirmed - filed"
+  },
+  {
+   "id": "AE-EV-142",
+   "area": "Purchase accounting",
+   "name": "Goods received - GRNI accrued [Policy option]"
+  },
+  {
+   "id": "AE-EV-143",
+   "area": "Inventory adjustments",
+   "name": "Stock count variance - evaporation (normal vs abnormal loss)"
+  },
+  {
+   "id": "AE-EV-144",
+   "area": "Inventory adjustments",
+   "name": "Inventory written down to NRV"
+  },
+  {
+   "id": "AE-EV-145",
+   "area": "Inventory adjustments",
+   "name": "Closing stock for monthly MIS (periodic method)"
+  },
+  {
+   "id": "AE-EV-146",
+   "area": "Journal entries",
+   "name": "Month-end revaluation of open foreign-currency balance [Conditional]"
+  },
+  {
+   "id": "AE-EV-147",
+   "area": "Provisions and accruals",
+   "name": "Gratuity and leave encashment provision"
+  },
+  {
+   "id": "AE-EV-148",
+   "area": "Statutory dues and reconciliations",
+   "name": "Current tax provision"
+  },
+  {
+   "id": "AE-EV-149",
+   "area": "Statutory dues and reconciliations",
+   "name": "Deferred tax adjustment"
+  }
+ ]
+}

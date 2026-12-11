@@ -1,0 +1,6 @@
+
+> @tally-own/backend@0.1.0 db:local
+> tsx src/db/localdb.ts start
+
+PostgreSQL started (port 55441, data C:\Users\bijay\AppData\Local\aikyat-tally\pgdata)
+exit 0

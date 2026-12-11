@@ -1,0 +1,1 @@
+{"detail":{"code":"series_exists","reason":"The book has a invoice series for 2026 already: one per kind and year (a new prefix starts with the next year's)."}} HTTP 409

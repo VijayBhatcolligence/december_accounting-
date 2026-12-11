@@ -1,0 +1,1220 @@
+{
+ "meta": {
+  "engine_commit": "f98e5ac",
+  "database": "aikyat_engine_f98e5ac_t22",
+  "port": 8010,
+  "after": "the one be_flow replay"
+ },
+ "calls": [
+  {
+   "i": 0,
+   "step": "Stock method now (perpetual from be_flow 39)",
+   "method": "GET",
+   "path": "/accounting-inventory/settings/380ae7ba-31e9-56e6-b297-9b36c299561f",
+   "body": null,
+   "status": 200,
+   "response": {
+    "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+    "stock_method": "perpetual",
+    "changed_by": "accounts_manager",
+    "changed_at": "2026-12-11T18:03:37.685600+05:30"
+   }
+  },
+  {
+   "i": 1,
+   "step": "Set the stock method: periodic",
+   "method": "PUT",
+   "path": "/accounting-inventory/settings/380ae7ba-31e9-56e6-b297-9b36c299561f",
+   "body": {
+    "stock_method": "periodic",
+    "changed_by": "accounts.manager"
+   },
+   "status": 200,
+   "response": {
+    "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+    "stock_method": "periodic",
+    "changed_by": "accounts.manager",
+    "changed_at": "2026-12-11T18:05:13.962337+05:30"
+   }
+  },
+  {
+   "i": 2,
+   "step": "Periodic: an invoice draft (2 valves)",
+   "method": "POST",
+   "path": "/accounting-billing/documents",
+   "body": {
+    "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+    "kind": "invoice",
+    "own_party_id": "852e36a7-7b30-5886-a207-813198a2f620",
+    "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+    "document_date": "2026-12-10",
+    "due_date": "2026-12-10",
+    "place_of_supply": "29",
+    "own_gstin": "29AAECU0000U1Z1",
+    "counterparty_gstin": "29AAECG0000G1Z8",
+    "made_by": "accounts.executive",
+    "source_app": "tally_maker",
+    "source_key": "9987587c-245f-4124-88f7-42285c1ba256",
+    "lines": [
+     {
+      "item_id": "ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
+      "quantity": "2",
+      "rate": "5000.00",
+      "taxable": "10000.00",
+      "tax_code_id": "9c7ea88c-223d-5b81-bf3c-2ed5acb5cfcf",
+      "tax": {
+       "cgst": "900.00",
+       "sgst": "900.00"
+      },
+      "income_kind": "goods",
+      "income_account_id": "4319fa8c-e5fa-5708-add5-a68ba46cc31e"
+     }
+    ]
+   },
+   "status": 201,
+   "response": {
+    "document_id": "e1365f11-e600-483c-a42c-997b8240ee06",
+    "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+    "kind": "invoice",
+    "status": "draft",
+    "own_party_id": "852e36a7-7b30-5886-a207-813198a2f620",
+    "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+    "ship_to_party_id": null,
+    "document_date": "2026-12-10",
+    "due_date": "2026-12-10",
+    "currency": "INR",
+    "amounts_are": "exclusive",
+    "place_of_supply": "29",
+    "own_gstin": "29AAECU0000U1Z1",
+    "counterparty_gstin": "29AAECG0000G1Z8",
+    "taxable": "10000.00",
+    "tax": "1800.00",
+    "total": "11800.00",
+    "number": null,
+    "against_document_id": null,
+    "journal_entry_id": null,
+    "reversal_entry_id": null,
+    "made_by": "accounts.executive",
+    "approved_by": null,
+    "source_app": "tally_maker",
+    "source_key": "9987587c-245f-4124-88f7-42285c1ba256",
+    "narration": null,
+    "reason": null,
+    "version": 1,
+    "details": {},
+    "lines": [
+     {
+      "against_line_id": null,
+      "item_id": "ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
+      "quantity": "2.0000",
+      "rate": "5000.0000",
+      "discount": null,
+      "taxable": "10000.00",
+      "tax_code_id": "9c7ea88c-223d-5b81-bf3c-2ed5acb5cfcf",
+      "tax": {
+       "cgst": "900.00",
+       "sgst": "900.00"
+      },
+      "income_kind": "goods",
+      "income_account_id": "4319fa8c-e5fa-5708-add5-a68ba46cc31e",
+      "details": {},
+      "document_line_id": "0a79bff0-5d44-4b0b-b51d-919cef8d552d",
+      "line_no": 1
+     }
+    ]
+   }
+  },
+  {
+   "i": 3,
+   "step": "Periodic: approve it",
+   "method": "POST",
+   "path": "/accounting-billing/documents/e1365f11-e600-483c-a42c-997b8240ee06/approve",
+   "body": {
+    "approved_by": "policy:company-auto-approve"
+   },
+   "status": 200,
+   "response": {
+    "document_id": "e1365f11-e600-483c-a42c-997b8240ee06",
+    "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+    "kind": "invoice",
+    "status": "approved",
+    "own_party_id": "852e36a7-7b30-5886-a207-813198a2f620",
+    "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+    "ship_to_party_id": null,
+    "document_date": "2026-12-10",
+    "due_date": "2026-12-10",
+    "currency": "INR",
+    "amounts_are": "exclusive",
+    "place_of_supply": "29",
+    "own_gstin": "29AAECU0000U1Z1",
+    "counterparty_gstin": "29AAECG0000G1Z8",
+    "taxable": "10000.00",
+    "tax": "1800.00",
+    "total": "11800.00",
+    "number": "SI/26-27/0003",
+    "against_document_id": null,
+    "journal_entry_id": "837214ed-618e-4a9d-b7b8-06ff89bc511d",
+    "reversal_entry_id": null,
+    "made_by": "accounts.executive",
+    "approved_by": "policy:company-auto-approve",
+    "source_app": "tally_maker",
+    "source_key": "9987587c-245f-4124-88f7-42285c1ba256",
+    "narration": null,
+    "reason": null,
+    "version": 2,
+    "details": {},
+    "lines": [
+     {
+      "against_line_id": null,
+      "item_id": "ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
+      "quantity": "2.0000",
+      "rate": "5000.0000",
+      "discount": null,
+      "taxable": "10000.00",
+      "tax_code_id": "9c7ea88c-223d-5b81-bf3c-2ed5acb5cfcf",
+      "tax": {
+       "cgst": "900.00",
+       "sgst": "900.00"
+      },
+      "income_kind": "goods",
+      "income_account_id": "4319fa8c-e5fa-5708-add5-a68ba46cc31e",
+      "details": {},
+      "document_line_id": "0a79bff0-5d44-4b0b-b51d-919cef8d552d",
+      "line_no": 1
+     }
+    ]
+   }
+  },
+  {
+   "i": 4,
+   "step": "Periodic: goods out for the invoice line (own call)",
+   "method": "POST",
+   "path": "/accounting-inventory/movements",
+   "body": {
+    "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+    "item_id": "ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
+    "kind": "issued",
+    "quantity": "2",
+    "on": "2026-12-10",
+    "document_no": "SI/26-27/0003",
+    "source_document_line_id": "0a79bff0-5d44-4b0b-b51d-919cef8d552d",
+    "source_key": "a185700a-e852-47cc-802c-1e092f7e357c",
+    "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+    "made_by": "accounts.executive",
+    "approved_by": "policy:company-auto-approve"
+   },
+   "status": 201,
+   "response": {
+    "stock_movement_id": "44216728-9d38-4760-953c-f6de8cf27b92",
+    "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+    "item_id": "ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
+    "quantity": "-2",
+    "kind": "issued",
+    "stock_method": "periodic",
+    "source_key": "a185700a-e852-47cc-802c-1e092f7e357c",
+    "document_no": "SI/26-27/0003",
+    "movement_date": "2026-12-10",
+    "source_document_line_id": "0a79bff0-5d44-4b0b-b51d-919cef8d552d",
+    "returns_movement_id": null,
+    "cost_per_unit": "3000.0000",
+    "made_by": "accounts.executive",
+    "approved_by": "policy:company-auto-approve",
+    "journal_entry_id": null,
+    "details": {}
+   }
+  },
+  {
+   "i": 5,
+   "step": "Periodic: the same goods-out again (same source_key)",
+   "method": "POST",
+   "path": "/accounting-inventory/movements",
+   "body": {
+    "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+    "item_id": "ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
+    "kind": "issued",
+    "quantity": "2",
+    "on": "2026-12-10",
+    "document_no": "SI/26-27/0003",
+    "source_document_line_id": "0a79bff0-5d44-4b0b-b51d-919cef8d552d",
+    "source_key": "a185700a-e852-47cc-802c-1e092f7e357c",
+    "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+    "made_by": "accounts.executive",
+    "approved_by": "policy:company-auto-approve"
+   },
+   "status": 200,
+   "response": {
+    "stock_movement_id": "44216728-9d38-4760-953c-f6de8cf27b92",
+    "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+    "item_id": "ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
+    "quantity": "-2.0000",
+    "kind": "issued",
+    "stock_method": "periodic",
+    "source_key": "a185700a-e852-47cc-802c-1e092f7e357c",
+    "document_no": "SI/26-27/0003",
+    "movement_date": "2026-12-10",
+    "source_document_line_id": "0a79bff0-5d44-4b0b-b51d-919cef8d552d",
+    "returns_movement_id": null,
+    "cost_per_unit": "3000.0000",
+    "made_by": "accounts.executive",
+    "approved_by": "policy:company-auto-approve",
+    "journal_entry_id": null,
+    "details": {}
+   }
+  },
+  {
+   "i": 6,
+   "step": "Periodic: the same source_key, another quantity",
+   "method": "POST",
+   "path": "/accounting-inventory/movements",
+   "body": {
+    "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+    "item_id": "ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
+    "kind": "issued",
+    "quantity": "3",
+    "on": "2026-12-10",
+    "document_no": "SI/26-27/0003",
+    "source_document_line_id": "0a79bff0-5d44-4b0b-b51d-919cef8d552d",
+    "source_key": "a185700a-e852-47cc-802c-1e092f7e357c",
+    "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+    "made_by": "accounts.executive",
+    "approved_by": "policy:company-auto-approve"
+   },
+   "status": 422,
+   "response": {
+    "detail": {
+     "code": "source_key_reused",
+     "reason": "This movement was recorded with other values."
+    }
+   }
+  },
+  {
+   "i": 7,
+   "step": "Periodic: goods out naming a line that is not a document line",
+   "method": "POST",
+   "path": "/accounting-inventory/movements",
+   "body": {
+    "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+    "item_id": "ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
+    "kind": "issued",
+    "quantity": "2",
+    "on": "2026-12-10",
+    "document_no": "SI/26-27/0003",
+    "source_document_line_id": "2857834a-de0b-403b-a39e-27e9574753ef",
+    "source_key": "c45403a6-1e63-4543-93c7-ef11159a78ea",
+    "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+    "made_by": "accounts.executive",
+    "approved_by": "policy:company-auto-approve"
+   },
+   "status": 201,
+   "response": {
+    "stock_movement_id": "c07615fa-ee53-4a7a-9f4d-13bdaacc483b",
+    "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+    "item_id": "ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
+    "quantity": "-2",
+    "kind": "issued",
+    "stock_method": "periodic",
+    "source_key": "c45403a6-1e63-4543-93c7-ef11159a78ea",
+    "document_no": "SI/26-27/0003",
+    "movement_date": "2026-12-10",
+    "source_document_line_id": "2857834a-de0b-403b-a39e-27e9574753ef",
+    "returns_movement_id": null,
+    "cost_per_unit": "3000.0000",
+    "made_by": "accounts.executive",
+    "approved_by": "policy:company-auto-approve",
+    "journal_entry_id": null,
+    "details": {}
+   }
+  },
+  {
+   "i": 8,
+   "step": "Approve with an unknown approver name the same as the maker (maker = checker on a movement)",
+   "method": "POST",
+   "path": "/accounting-inventory/movements",
+   "body": {
+    "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+    "item_id": "ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
+    "kind": "issued",
+    "quantity": "2",
+    "on": "2026-12-10",
+    "document_no": "SI/26-27/0003",
+    "source_document_line_id": "0a79bff0-5d44-4b0b-b51d-919cef8d552d",
+    "source_key": "f169849f-65b6-4bfd-ba5e-60be538df6e0",
+    "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+    "made_by": "accounts.executive",
+    "approved_by": "accounts.executive"
+   },
+   "status": 422,
+   "response": {
+    "detail": {
+     "code": "maker_is_checker",
+     "reason": "The person who approves cannot be the one who made it."
+    }
+   }
+  },
+  {
+   "i": 9,
+   "step": "Periodic: cancel the invoice",
+   "method": "POST",
+   "path": "/accounting-billing/documents/e1365f11-e600-483c-a42c-997b8240ee06/cancel",
+   "body": {
+    "reason": "Cancelled: test",
+    "made_by": "accounts.executive",
+    "approved_by": "policy:company-auto-approve"
+   },
+   "status": 200,
+   "response": {
+    "document_id": "e1365f11-e600-483c-a42c-997b8240ee06",
+    "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+    "kind": "invoice",
+    "status": "cancelled",
+    "own_party_id": "852e36a7-7b30-5886-a207-813198a2f620",
+    "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+    "ship_to_party_id": null,
+    "document_date": "2026-12-10",
+    "due_date": "2026-12-10",
+    "currency": "INR",
+    "amounts_are": "exclusive",
+    "place_of_supply": "29",
+    "own_gstin": "29AAECU0000U1Z1",
+    "counterparty_gstin": "29AAECG0000G1Z8",
+    "taxable": "10000.00",
+    "tax": "1800.00",
+    "total": "11800.00",
+    "number": "SI/26-27/0003",
+    "against_document_id": null,
+    "journal_entry_id": "837214ed-618e-4a9d-b7b8-06ff89bc511d",
+    "reversal_entry_id": "3ed1cff8-fcd3-4c81-ac5e-db43a20e2855",
+    "made_by": "accounts.executive",
+    "approved_by": "policy:company-auto-approve",
+    "source_app": "tally_maker",
+    "source_key": "9987587c-245f-4124-88f7-42285c1ba256",
+    "narration": null,
+    "reason": null,
+    "version": 3,
+    "details": {},
+    "lines": [
+     {
+      "against_line_id": null,
+      "item_id": "ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
+      "quantity": "2.0000",
+      "rate": "5000.0000",
+      "discount": null,
+      "taxable": "10000.00",
+      "tax_code_id": "9c7ea88c-223d-5b81-bf3c-2ed5acb5cfcf",
+      "tax": {
+       "cgst": "900.00",
+       "sgst": "900.00"
+      },
+      "income_kind": "goods",
+      "income_account_id": "4319fa8c-e5fa-5708-add5-a68ba46cc31e",
+      "details": {},
+      "document_line_id": "0a79bff0-5d44-4b0b-b51d-919cef8d552d",
+      "line_no": 1
+     }
+    ]
+   }
+  },
+  {
+   "i": 10,
+   "step": "Periodic: goods back for the cancelled invoice (return against the issue)",
+   "method": "POST",
+   "path": "/accounting-inventory/movements",
+   "body": {
+    "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+    "item_id": "ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
+    "kind": "returned",
+    "quantity": "2",
+    "on": "2026-12-10",
+    "document_no": "SI/26-27/0003",
+    "returns_movement_id": "44216728-9d38-4760-953c-f6de8cf27b92",
+    "source_key": "6fd078f7-93cf-4a7c-b6ad-5389d8b91e63",
+    "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+    "made_by": "accounts.executive",
+    "approved_by": "policy:company-auto-approve"
+   },
+   "status": 201,
+   "response": {
+    "stock_movement_id": "1ffbcdb7-72e9-4ed5-a3a4-25b8563c4fd8",
+    "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+    "item_id": "ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
+    "quantity": "2",
+    "kind": "returned",
+    "stock_method": "periodic",
+    "source_key": "6fd078f7-93cf-4a7c-b6ad-5389d8b91e63",
+    "document_no": "SI/26-27/0003",
+    "movement_date": "2026-12-10",
+    "source_document_line_id": null,
+    "returns_movement_id": "44216728-9d38-4760-953c-f6de8cf27b92",
+    "cost_per_unit": "3000.0000",
+    "made_by": "accounts.executive",
+    "approved_by": "policy:company-auto-approve",
+    "journal_entry_id": null,
+    "details": {}
+   }
+  },
+  {
+   "i": 11,
+   "step": "An invoice to credit (10 valves)",
+   "method": "POST",
+   "path": "/accounting-billing/documents",
+   "body": {
+    "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+    "kind": "invoice",
+    "own_party_id": "852e36a7-7b30-5886-a207-813198a2f620",
+    "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+    "document_date": "2026-12-10",
+    "due_date": "2026-12-10",
+    "place_of_supply": "29",
+    "own_gstin": "29AAECU0000U1Z1",
+    "counterparty_gstin": "29AAECG0000G1Z8",
+    "made_by": "accounts.executive",
+    "source_app": "tally_maker",
+    "source_key": "24decb20-691e-4687-bbca-63dc447fad32",
+    "lines": [
+     {
+      "item_id": "ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
+      "quantity": "10",
+      "rate": "5000.00",
+      "taxable": "50000.00",
+      "tax_code_id": "9c7ea88c-223d-5b81-bf3c-2ed5acb5cfcf",
+      "tax": {
+       "cgst": "4500.00",
+       "sgst": "4500.00"
+      },
+      "income_kind": "goods",
+      "income_account_id": "4319fa8c-e5fa-5708-add5-a68ba46cc31e"
+     }
+    ]
+   },
+   "status": 201,
+   "response": {
+    "document_id": "4613fa5c-88be-4f10-9e45-b560de6b249e",
+    "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+    "kind": "invoice",
+    "status": "draft",
+    "own_party_id": "852e36a7-7b30-5886-a207-813198a2f620",
+    "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+    "ship_to_party_id": null,
+    "document_date": "2026-12-10",
+    "due_date": "2026-12-10",
+    "currency": "INR",
+    "amounts_are": "exclusive",
+    "place_of_supply": "29",
+    "own_gstin": "29AAECU0000U1Z1",
+    "counterparty_gstin": "29AAECG0000G1Z8",
+    "taxable": "50000.00",
+    "tax": "9000.00",
+    "total": "59000.00",
+    "number": null,
+    "against_document_id": null,
+    "journal_entry_id": null,
+    "reversal_entry_id": null,
+    "made_by": "accounts.executive",
+    "approved_by": null,
+    "source_app": "tally_maker",
+    "source_key": "24decb20-691e-4687-bbca-63dc447fad32",
+    "narration": null,
+    "reason": null,
+    "version": 1,
+    "details": {},
+    "lines": [
+     {
+      "against_line_id": null,
+      "item_id": "ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
+      "quantity": "10.0000",
+      "rate": "5000.0000",
+      "discount": null,
+      "taxable": "50000.00",
+      "tax_code_id": "9c7ea88c-223d-5b81-bf3c-2ed5acb5cfcf",
+      "tax": {
+       "cgst": "4500.00",
+       "sgst": "4500.00"
+      },
+      "income_kind": "goods",
+      "income_account_id": "4319fa8c-e5fa-5708-add5-a68ba46cc31e",
+      "details": {},
+      "document_line_id": "feffe2db-14d8-4d08-92fe-40a594870ab1",
+      "line_no": 1
+     }
+    ]
+   }
+  },
+  {
+   "i": 12,
+   "step": "Approve it",
+   "method": "POST",
+   "path": "/accounting-billing/documents/4613fa5c-88be-4f10-9e45-b560de6b249e/approve",
+   "body": {
+    "approved_by": "policy:company-auto-approve"
+   },
+   "status": 200,
+   "response": {
+    "document_id": "4613fa5c-88be-4f10-9e45-b560de6b249e",
+    "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+    "kind": "invoice",
+    "status": "approved",
+    "own_party_id": "852e36a7-7b30-5886-a207-813198a2f620",
+    "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+    "ship_to_party_id": null,
+    "document_date": "2026-12-10",
+    "due_date": "2026-12-10",
+    "currency": "INR",
+    "amounts_are": "exclusive",
+    "place_of_supply": "29",
+    "own_gstin": "29AAECU0000U1Z1",
+    "counterparty_gstin": "29AAECG0000G1Z8",
+    "taxable": "50000.00",
+    "tax": "9000.00",
+    "total": "59000.00",
+    "number": "SI/26-27/0004",
+    "against_document_id": null,
+    "journal_entry_id": "e5c2df6b-4a2e-4f94-a580-d422e1c8044c",
+    "reversal_entry_id": null,
+    "made_by": "accounts.executive",
+    "approved_by": "policy:company-auto-approve",
+    "source_app": "tally_maker",
+    "source_key": "24decb20-691e-4687-bbca-63dc447fad32",
+    "narration": null,
+    "reason": null,
+    "version": 2,
+    "details": {},
+    "lines": [
+     {
+      "against_line_id": null,
+      "item_id": "ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
+      "quantity": "10.0000",
+      "rate": "5000.0000",
+      "discount": null,
+      "taxable": "50000.00",
+      "tax_code_id": "9c7ea88c-223d-5b81-bf3c-2ed5acb5cfcf",
+      "tax": {
+       "cgst": "4500.00",
+       "sgst": "4500.00"
+      },
+      "income_kind": "goods",
+      "income_account_id": "4319fa8c-e5fa-5708-add5-a68ba46cc31e",
+      "details": {},
+      "document_line_id": "feffe2db-14d8-4d08-92fe-40a594870ab1",
+      "line_no": 1
+     }
+    ]
+   }
+  },
+  {
+   "i": 13,
+   "step": "Credit note, no GST, line on Discount Allowed",
+   "method": "POST",
+   "path": "/accounting-billing/documents",
+   "body": {
+    "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+    "kind": "credit_note",
+    "own_party_id": "852e36a7-7b30-5886-a207-813198a2f620",
+    "against_document_id": "4613fa5c-88be-4f10-9e45-b560de6b249e",
+    "document_date": "2026-12-10",
+    "made_by": "accounts.executive",
+    "source_app": "tally_maker",
+    "reason": "02-Post Sale Discount",
+    "lines": [
+     {
+      "against_line_id": "feffe2db-14d8-4d08-92fe-40a594870ab1",
+      "item_id": null,
+      "quantity": null,
+      "rate": null,
+      "taxable": "10000.00",
+      "tax_code_id": "9c7ea88c-223d-5b81-bf3c-2ed5acb5cfcf",
+      "tax": {},
+      "income_kind": "goods",
+      "income_account_id": "176fba7f-039d-5e81-8078-cc45fa58bf91"
+     }
+    ]
+   },
+   "status": 422,
+   "response": {
+    "detail": {
+     "code": "income_account_not_allowed",
+     "reason": "Line 1: a credit note follows its invoice line; send no income_account_id."
+    }
+   }
+  },
+  {
+   "i": 14,
+   "step": "Credit note, line on Cash in Hand",
+   "method": "POST",
+   "path": "/accounting-billing/documents",
+   "body": {
+    "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+    "kind": "credit_note",
+    "own_party_id": "852e36a7-7b30-5886-a207-813198a2f620",
+    "against_document_id": "4613fa5c-88be-4f10-9e45-b560de6b249e",
+    "document_date": "2026-12-10",
+    "made_by": "accounts.executive",
+    "source_app": "tally_maker",
+    "reason": "02-Post Sale Discount",
+    "lines": [
+     {
+      "against_line_id": "feffe2db-14d8-4d08-92fe-40a594870ab1",
+      "item_id": null,
+      "quantity": null,
+      "rate": null,
+      "taxable": "10000.00",
+      "tax_code_id": "9c7ea88c-223d-5b81-bf3c-2ed5acb5cfcf",
+      "tax": {},
+      "income_kind": "goods",
+      "income_account_id": "2aa6c044-5b8e-5438-a981-1b60b57cd0af"
+     }
+    ]
+   },
+   "status": 422,
+   "response": {
+    "detail": {
+     "code": "income_account_not_allowed",
+     "reason": "Line 1: a credit note follows its invoice line; send no income_account_id."
+    }
+   }
+  },
+  {
+   "i": 15,
+   "step": "Credit note, with GST, line on Sales Returns",
+   "method": "POST",
+   "path": "/accounting-billing/documents",
+   "body": {
+    "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+    "kind": "credit_note",
+    "own_party_id": "852e36a7-7b30-5886-a207-813198a2f620",
+    "against_document_id": "4613fa5c-88be-4f10-9e45-b560de6b249e",
+    "document_date": "2026-12-10",
+    "made_by": "accounts.executive",
+    "source_app": "tally_maker",
+    "reason": "02-Post Sale Discount",
+    "lines": [
+     {
+      "against_line_id": "feffe2db-14d8-4d08-92fe-40a594870ab1",
+      "item_id": null,
+      "quantity": null,
+      "rate": null,
+      "taxable": "10000.00",
+      "tax_code_id": "9c7ea88c-223d-5b81-bf3c-2ed5acb5cfcf",
+      "tax": {
+       "cgst": "900.00",
+       "sgst": "900.00"
+      },
+      "income_kind": "goods",
+      "income_account_id": "739ed2de-6a6a-540d-b2ff-df14117eb2de"
+     }
+    ]
+   },
+   "status": 422,
+   "response": {
+    "detail": {
+     "code": "income_account_not_allowed",
+     "reason": "Line 1: a credit note follows its invoice line; send no income_account_id."
+    }
+   }
+  },
+  {
+   "i": 16,
+   "step": "Credit note, with GST, line on Sales - Domestic",
+   "method": "POST",
+   "path": "/accounting-billing/documents",
+   "body": {
+    "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+    "kind": "credit_note",
+    "own_party_id": "852e36a7-7b30-5886-a207-813198a2f620",
+    "against_document_id": "4613fa5c-88be-4f10-9e45-b560de6b249e",
+    "document_date": "2026-12-10",
+    "made_by": "accounts.executive",
+    "source_app": "tally_maker",
+    "reason": "02-Post Sale Discount",
+    "lines": [
+     {
+      "against_line_id": "feffe2db-14d8-4d08-92fe-40a594870ab1",
+      "item_id": null,
+      "quantity": null,
+      "rate": null,
+      "taxable": "10000.00",
+      "tax_code_id": "9c7ea88c-223d-5b81-bf3c-2ed5acb5cfcf",
+      "tax": {
+       "cgst": "900.00",
+       "sgst": "900.00"
+      },
+      "income_kind": "goods",
+      "income_account_id": "4319fa8c-e5fa-5708-add5-a68ba46cc31e"
+     }
+    ]
+   },
+   "status": 422,
+   "response": {
+    "detail": {
+     "code": "income_account_not_allowed",
+     "reason": "Line 1: a credit note follows its invoice line; send no income_account_id."
+    }
+   }
+  },
+  {
+   "i": 17,
+   "step": "Credit note, no GST, line on Discount Allowed, tax code GST0",
+   "method": "POST",
+   "path": "/accounting-billing/documents",
+   "body": {
+    "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+    "kind": "credit_note",
+    "own_party_id": "852e36a7-7b30-5886-a207-813198a2f620",
+    "against_document_id": "4613fa5c-88be-4f10-9e45-b560de6b249e",
+    "document_date": "2026-12-10",
+    "made_by": "accounts.executive",
+    "source_app": "tally_maker",
+    "reason": "02-Post Sale Discount",
+    "lines": [
+     {
+      "against_line_id": "feffe2db-14d8-4d08-92fe-40a594870ab1",
+      "item_id": null,
+      "quantity": null,
+      "rate": null,
+      "taxable": "1000.00",
+      "tax_code_id": "f4cabcbe-88dd-5019-8ada-9ab0900fb1ac",
+      "tax": {},
+      "income_kind": "goods",
+      "income_account_id": "176fba7f-039d-5e81-8078-cc45fa58bf91"
+     }
+    ]
+   },
+   "status": 422,
+   "response": {
+    "detail": {
+     "code": "income_account_not_allowed",
+     "reason": "Line 1: a credit note follows its invoice line; send no income_account_id."
+    }
+   }
+  },
+  {
+   "i": 18,
+   "step": "The stock method back to perpetual (as be_flow left it)",
+   "method": "PUT",
+   "path": "/accounting-inventory/settings/380ae7ba-31e9-56e6-b297-9b36c299561f",
+   "body": {
+    "stock_method": "perpetual",
+    "changed_by": "accounts.manager"
+   },
+   "status": 200,
+   "response": {
+    "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+    "stock_method": "perpetual",
+    "changed_by": "accounts.manager",
+    "changed_at": "2026-12-11T18:05:14.904216+05:30"
+   }
+  },
+  {
+   "i": 19,
+   "step": "Credit note, no GST, no income account (nearest to EV-009)",
+   "method": "POST",
+   "path": "/accounting-billing/documents",
+   "body": {
+    "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+    "kind": "credit_note",
+    "own_party_id": "852e36a7-7b30-5886-a207-813198a2f620",
+    "against_document_id": "4613fa5c-88be-4f10-9e45-b560de6b249e",
+    "document_date": "2026-12-10",
+    "made_by": "accounts.executive",
+    "source_app": "tally_maker",
+    "reason": "02-Post Sale Discount",
+    "lines": [
+     {
+      "against_line_id": "feffe2db-14d8-4d08-92fe-40a594870ab1",
+      "item_id": null,
+      "quantity": null,
+      "rate": null,
+      "taxable": "10000.00",
+      "tax_code_id": "9c7ea88c-223d-5b81-bf3c-2ed5acb5cfcf",
+      "tax": {},
+      "income_kind": "goods"
+     }
+    ]
+   },
+   "status": 201,
+   "response": {
+    "document_id": "36e2e2ea-af5f-457e-b947-ebd94d5d248e",
+    "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+    "kind": "credit_note",
+    "status": "draft",
+    "own_party_id": "852e36a7-7b30-5886-a207-813198a2f620",
+    "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+    "ship_to_party_id": null,
+    "document_date": "2026-12-10",
+    "due_date": null,
+    "currency": "INR",
+    "amounts_are": "exclusive",
+    "place_of_supply": "29",
+    "own_gstin": "29AAECU0000U1Z1",
+    "counterparty_gstin": "29AAECG0000G1Z8",
+    "taxable": "10000.00",
+    "tax": "0",
+    "total": "10000.00",
+    "number": null,
+    "against_document_id": "4613fa5c-88be-4f10-9e45-b560de6b249e",
+    "journal_entry_id": null,
+    "reversal_entry_id": null,
+    "made_by": "accounts.executive",
+    "approved_by": null,
+    "source_app": "tally_maker",
+    "source_key": null,
+    "narration": null,
+    "reason": "02-Post Sale Discount",
+    "version": 1,
+    "details": {},
+    "lines": [
+     {
+      "against_line_id": "feffe2db-14d8-4d08-92fe-40a594870ab1",
+      "item_id": null,
+      "quantity": null,
+      "rate": null,
+      "discount": null,
+      "taxable": "10000.00",
+      "tax_code_id": "9c7ea88c-223d-5b81-bf3c-2ed5acb5cfcf",
+      "tax": {},
+      "income_kind": "goods",
+      "income_account_id": null,
+      "details": {},
+      "document_line_id": "868f3898-39a1-4630-ae98-38b643c4f025",
+      "line_no": 1
+     }
+    ]
+   }
+  },
+  {
+   "i": 20,
+   "step": "Preview it",
+   "method": "GET",
+   "path": "/accounting-billing/documents/36e2e2ea-af5f-457e-b947-ebd94d5d248e/preview",
+   "body": null,
+   "status": 200,
+   "response": {
+    "final": false,
+    "document": {
+     "document_id": "36e2e2ea-af5f-457e-b947-ebd94d5d248e",
+     "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+     "kind": "credit_note",
+     "status": "draft",
+     "own_party_id": "852e36a7-7b30-5886-a207-813198a2f620",
+     "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+     "ship_to_party_id": null,
+     "document_date": "2026-12-10",
+     "due_date": null,
+     "currency": "INR",
+     "amounts_are": "exclusive",
+     "place_of_supply": "29",
+     "own_gstin": "29AAECU0000U1Z1",
+     "counterparty_gstin": "29AAECG0000G1Z8",
+     "taxable": "10000.00",
+     "tax": "0.00",
+     "total": "10000.00",
+     "number": null,
+     "against_document_id": "4613fa5c-88be-4f10-9e45-b560de6b249e",
+     "journal_entry_id": null,
+     "reversal_entry_id": null,
+     "made_by": "accounts.executive",
+     "approved_by": null,
+     "source_app": "tally_maker",
+     "source_key": null,
+     "narration": null,
+     "reason": "02-Post Sale Discount",
+     "version": 1,
+     "details": {},
+     "lines": [
+      {
+       "against_line_id": "feffe2db-14d8-4d08-92fe-40a594870ab1",
+       "item_id": null,
+       "quantity": null,
+       "rate": null,
+       "discount": null,
+       "taxable": "10000.00",
+       "tax_code_id": "9c7ea88c-223d-5b81-bf3c-2ed5acb5cfcf",
+       "tax": {},
+       "income_kind": "goods",
+       "income_account_id": null,
+       "details": {},
+       "document_line_id": "868f3898-39a1-4630-ae98-38b643c4f025",
+       "line_no": 1
+      }
+     ]
+    },
+    "number": "CN/26-27/0002",
+    "preview": {
+     "event_type": "credit_note_approved",
+     "rule_version": 2,
+     "lines": [
+      {
+       "account_id": "739ed2de-6a6a-540d-b2ff-df14117eb2de",
+       "side": "debit",
+       "amount": "10000.00",
+       "subledger_party_id": null,
+       "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+       "bill": null,
+       "details": {}
+      },
+      {
+       "account_id": "f5ff1990-4be9-51a8-a7d4-0fc99b7add16",
+       "side": "credit",
+       "amount": "10000.00",
+       "subledger_party_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+       "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+       "bill": {
+        "reference": "SI/26-27/0004",
+        "own_date": "2026-12-10",
+        "due_date": null
+       },
+       "details": {}
+      }
+     ],
+     "warnings": []
+    },
+    "entry": null,
+    "reversal": null
+   }
+  },
+  {
+   "i": 21,
+   "step": "Approve it (credit note)",
+   "method": "POST",
+   "path": "/accounting-billing/documents/36e2e2ea-af5f-457e-b947-ebd94d5d248e/approve",
+   "body": {
+    "approved_by": "policy:company-auto-approve"
+   },
+   "status": 200,
+   "response": {
+    "document_id": "36e2e2ea-af5f-457e-b947-ebd94d5d248e",
+    "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+    "kind": "credit_note",
+    "status": "approved",
+    "own_party_id": "852e36a7-7b30-5886-a207-813198a2f620",
+    "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+    "ship_to_party_id": null,
+    "document_date": "2026-12-10",
+    "due_date": null,
+    "currency": "INR",
+    "amounts_are": "exclusive",
+    "place_of_supply": "29",
+    "own_gstin": "29AAECU0000U1Z1",
+    "counterparty_gstin": "29AAECG0000G1Z8",
+    "taxable": "10000.00",
+    "tax": "0.00",
+    "total": "10000.00",
+    "number": "CN/26-27/0002",
+    "against_document_id": "4613fa5c-88be-4f10-9e45-b560de6b249e",
+    "journal_entry_id": "2e406598-9c68-46b0-aa1e-38455fd2c91d",
+    "reversal_entry_id": null,
+    "made_by": "accounts.executive",
+    "approved_by": "policy:company-auto-approve",
+    "source_app": "tally_maker",
+    "source_key": null,
+    "narration": null,
+    "reason": "02-Post Sale Discount",
+    "version": 2,
+    "details": {},
+    "lines": [
+     {
+      "against_line_id": "feffe2db-14d8-4d08-92fe-40a594870ab1",
+      "item_id": null,
+      "quantity": null,
+      "rate": null,
+      "discount": null,
+      "taxable": "10000.00",
+      "tax_code_id": "9c7ea88c-223d-5b81-bf3c-2ed5acb5cfcf",
+      "tax": {},
+      "income_kind": "goods",
+      "income_account_id": null,
+      "details": {},
+      "document_line_id": "868f3898-39a1-4630-ae98-38b643c4f025",
+      "line_no": 1
+     }
+    ]
+   }
+  },
+  {
+   "i": 22,
+   "step": "Its entry",
+   "method": "GET",
+   "path": "/accounting-core/entries/2e406598-9c68-46b0-aa1e-38455fd2c91d",
+   "body": null,
+   "status": 200,
+   "response": {
+    "journal_entry_id": "2e406598-9c68-46b0-aa1e-38455fd2c91d",
+    "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+    "entry_date": "2026-12-10",
+    "source": "event",
+    "source_app": "tally_maker",
+    "source_key": "36e2e2ea-af5f-457e-b947-ebd94d5d248e",
+    "source_doc_type": "credit_note",
+    "source_doc_no": "CN/26-27/0002",
+    "source_refs": [],
+    "event_type": "credit_note_approved",
+    "rule_version": 2,
+    "facts": {
+     "cgst": "0.00",
+     "igst": "0.00",
+     "sgst": "0.00",
+     "total": "10000.00",
+     "reason": "02-Post Sale Discount",
+     "tax_type": "cgst_sgst",
+     "own_gstin": "29AAECU0000U1Z1",
+     "taxable_value": "10000.00",
+     "credit_note_no": "CN/26-27/0002",
+     "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+     "place_of_supply": "29",
+     "credit_note_date": "2026-12-10",
+     "counterparty_gstin": "29AAECG0000G1Z8",
+     "original_invoice_no": "SI/26-27/0004",
+     "original_invoice_date": "2026-12-10"
+    },
+    "made_by": "accounts.executive",
+    "approved_by": "policy:company-auto-approve",
+    "narration": null,
+    "reverses_entry_id": null,
+    "reversal_reason": null,
+    "possible_duplicate_of": null,
+    "to_suspense": false,
+    "lines": [
+     {
+      "line_no": 1,
+      "account_id": "739ed2de-6a6a-540d-b2ff-df14117eb2de",
+      "account_name": "Sales Returns",
+      "side": "debit",
+      "amount": "10000.00",
+      "subledger_party_id": null,
+      "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+      "tags": null,
+      "note": null,
+      "bill": null,
+      "details": {}
+     },
+     {
+      "line_no": 2,
+      "account_id": "f5ff1990-4be9-51a8-a7d4-0fc99b7add16",
+      "account_name": "Trade Receivables",
+      "side": "credit",
+      "amount": "10000.00",
+      "subledger_party_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+      "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+      "tags": null,
+      "note": "CN/26-27/0002",
+      "bill": {
+       "reference": "SI/26-27/0004",
+       "own_date": "2026-12-10",
+       "due_date": null
+      },
+      "details": {}
+     }
+    ]
+   }
+  },
+  {
+   "i": 23,
+   "step": "List the movements of a document number",
+   "method": "GET",
+   "path": "/accounting-inventory/movements?book_id=380ae7ba-31e9-56e6-b297-9b36c299561f&document_no=SI%2F26-27%2F0003",
+   "body": null,
+   "status": 200,
+   "response": [
+    {
+     "stock_movement_id": "44216728-9d38-4760-953c-f6de8cf27b92",
+     "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+     "item_id": "ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
+     "quantity": "-2.0000",
+     "kind": "issued",
+     "stock_method": "periodic",
+     "source_key": "a185700a-e852-47cc-802c-1e092f7e357c",
+     "document_no": "SI/26-27/0003",
+     "movement_date": "2026-12-10",
+     "source_document_line_id": "0a79bff0-5d44-4b0b-b51d-919cef8d552d",
+     "returns_movement_id": null,
+     "cost_per_unit": "3000.0000",
+     "made_by": "accounts.executive",
+     "approved_by": "policy:company-auto-approve",
+     "journal_entry_id": null,
+     "details": {}
+    },
+    {
+     "stock_movement_id": "c07615fa-ee53-4a7a-9f4d-13bdaacc483b",
+     "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+     "item_id": "ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
+     "quantity": "-2.0000",
+     "kind": "issued",
+     "stock_method": "periodic",
+     "source_key": "c45403a6-1e63-4543-93c7-ef11159a78ea",
+     "document_no": "SI/26-27/0003",
+     "movement_date": "2026-12-10",
+     "source_document_line_id": "2857834a-de0b-403b-a39e-27e9574753ef",
+     "returns_movement_id": null,
+     "cost_per_unit": "3000.0000",
+     "made_by": "accounts.executive",
+     "approved_by": "policy:company-auto-approve",
+     "journal_entry_id": null,
+     "details": {}
+    },
+    {
+     "stock_movement_id": "1ffbcdb7-72e9-4ed5-a3a4-25b8563c4fd8",
+     "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+     "item_id": "ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
+     "quantity": "2.0000",
+     "kind": "returned",
+     "stock_method": "periodic",
+     "source_key": "6fd078f7-93cf-4a7c-b6ad-5389d8b91e63",
+     "document_no": "SI/26-27/0003",
+     "movement_date": "2026-12-10",
+     "source_document_line_id": null,
+     "returns_movement_id": "44216728-9d38-4760-953c-f6de8cf27b92",
+     "cost_per_unit": "3000.0000",
+     "made_by": "accounts.executive",
+     "approved_by": "policy:company-auto-approve",
+     "journal_entry_id": null,
+     "details": {}
+    }
+   ]
+  },
+  {
+   "i": 24,
+   "step": "List the movements of a document number (issued only)",
+   "method": "GET",
+   "path": "/accounting-inventory/movements?book_id=380ae7ba-31e9-56e6-b297-9b36c299561f&document_no=SI%2F26-27%2F0003&kind=issued",
+   "body": null,
+   "status": 200,
+   "response": [
+    {
+     "stock_movement_id": "44216728-9d38-4760-953c-f6de8cf27b92",
+     "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+     "item_id": "ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
+     "quantity": "-2.0000",
+     "kind": "issued",
+     "stock_method": "periodic",
+     "source_key": "a185700a-e852-47cc-802c-1e092f7e357c",
+     "document_no": "SI/26-27/0003",
+     "movement_date": "2026-12-10",
+     "source_document_line_id": "0a79bff0-5d44-4b0b-b51d-919cef8d552d",
+     "returns_movement_id": null,
+     "cost_per_unit": "3000.0000",
+     "made_by": "accounts.executive",
+     "approved_by": "policy:company-auto-approve",
+     "journal_entry_id": null,
+     "details": {}
+    },
+    {
+     "stock_movement_id": "c07615fa-ee53-4a7a-9f4d-13bdaacc483b",
+     "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+     "item_id": "ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
+     "quantity": "-2.0000",
+     "kind": "issued",
+     "stock_method": "periodic",
+     "source_key": "c45403a6-1e63-4543-93c7-ef11159a78ea",
+     "document_no": "SI/26-27/0003",
+     "movement_date": "2026-12-10",
+     "source_document_line_id": "2857834a-de0b-403b-a39e-27e9574753ef",
+     "returns_movement_id": null,
+     "cost_per_unit": "3000.0000",
+     "made_by": "accounts.executive",
+     "approved_by": "policy:company-auto-approve",
+     "journal_entry_id": null,
+     "details": {}
+    }
+   ]
+  }
+ ]
+}

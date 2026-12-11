@@ -1,0 +1,13 @@
+
+> tally-maker@0.1.0 typecheck
+> npm run typecheck -w server && npm run typecheck -w web
+
+
+> @tally-maker/server@0.1.0 typecheck
+> tsc --noEmit
+
+
+> @tally-maker/web@0.1.0 typecheck
+> tsc --noEmit
+
+exit 0

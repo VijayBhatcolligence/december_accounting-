@@ -1,6 +1,7 @@
 // Tally's voucher sub-screens, shared by the voucher screens (03_tally/fields/02_voucher_fields_from_video.md):
-// Order Details, Dispatch Details, Party Details (read-only: the server copies them from P&C at issue), Bank Allocations.
-import { get } from '../api';
+// Order Details, Dispatch Details, Party Details (read-only, from P&C), Bank Allocations.
+import type { ReactNode } from 'react';
+import { get, showDate } from '../api';
 import { Field, useLoad } from '../ui';
 
 export type Dispatch = { dispatchDocNo: string; dispatchedThrough: string; destination: string; carrierName: string; billOfLadingNo: string; billOfLadingDate: string; motorVehicleNo: string };
@@ -11,27 +12,46 @@ export const blankOrder: OrderDetails = { orderNo: '', termsOfPayment: '', other
 const trimmed = <T extends Record<string, string>>(o: T) => Object.fromEntries(Object.entries(o).filter(([, v]) => v.trim()).map(([k, v]) => [k, v.trim()]));
 export const dispatchBody = (d: Dispatch) => trimmed(d);
 
-export function OrderDetailsPart({ v, on, withOrderNo, readOnly }: { v: OrderDetails; on: (v: OrderDetails) => void; withOrderNo: boolean; readOnly?: boolean }) {
+export function OrderDetailsPart({ v, on, withOrderNo, readOnly, bare }: { v: OrderDetails; on: (v: OrderDetails) => void; withOrderNo: boolean; readOnly?: boolean; bare?: boolean }) {
   const set = (k: keyof OrderDetails) => (e: { target: { value: string } }) => on({ ...v, [k]: e.target.value });
-  return (
-    <fieldset className="subscreen">
-      <legend>Order Details</legend>
+  const fields = (
+    <>
       {withOrderNo && <Field label="Order no."><input value={v.orderNo} onChange={set('orderNo')} readOnly={readOnly} placeholder="SO 0391" /></Field>}
       <Field label="Mode/Terms of Payment"><input value={v.termsOfPayment} onChange={set('termsOfPayment')} readOnly={readOnly} placeholder="30 Days" /></Field>
       <Field label="Other References"><input value={v.otherReferences} onChange={set('otherReferences')} readOnly={readOnly} /></Field>
       <Field label="Terms of Delivery"><input value={v.termsOfDelivery} onChange={set('termsOfDelivery')} readOnly={readOnly} /></Field>
+    </>
+  );
+  if (bare) return fields; // inside a sub-screen that has its own heading (the delivery note's Order Details)
+  return (
+    <fieldset className="subscreen">
+      <legend>Order Details</legend>
+      {fields}
     </fieldset>
   );
 }
 
 /** Tally's Dispatch Details. The Sales Order has no "Dispatch Doc No." (frame 493); the delivery note and invoice do (620). */
-export function DispatchPart({ v, on, withDocNo = true, deliveryNoteNextPart = false }: { v: Dispatch; on: (v: Dispatch) => void; withDocNo?: boolean; deliveryNoteNextPart?: boolean }) {
+export type DnPick = { options: { id: string; label: string }[]; value: string; onChange: (id: string) => void };
+export function DispatchPart({ v, on, withDocNo = true, deliveryNote, bare }: { v: Dispatch; on: (v: Dispatch) => void; withDocNo?: boolean; deliveryNote?: DnPick; bare?: boolean }) {
   const set = (k: keyof Dispatch) => (e: { target: { value: string } }) => on({ ...v, [k]: e.target.value });
+  const Box = bare ? BareBox : SubBox;
   return (
-    <fieldset className="subscreen">
-      <legend>Dispatch Details</legend>
-      {/* Tally shows it here (invoice_02); Event 001 has no delivery note: next part (decision/event-001) */}
-      {deliveryNoteNextPart && <Field label="Delivery Note No(s)" note="next part"><input value="" readOnly /></Field>}
+    <Box legend="Dispatch Details">
+      {/* Tally shows it here, first in Dispatch Details (variant 001c, inv_01: the list of the party's delivery notes) */}
+      {deliveryNote && !deliveryNote.options.length && (
+        <Field label="Delivery Note No(s)" note="Typed: the engine cannot list delivery notes yet (E19). Comma between several.">
+          <input value={deliveryNote.value} onChange={(e) => deliveryNote.onChange(e.target.value)} />
+        </Field>
+      )}
+      {deliveryNote && !!deliveryNote.options.length && (
+        <Field label="Delivery Note No(s)">
+          <select value={deliveryNote.value} onChange={(e) => deliveryNote.onChange(e.target.value)}>
+            <option value="">♦ Not Applicable</option>
+            {deliveryNote.options.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
+          </select>
+        </Field>
+      )}
       {withDocNo && <Field label="Dispatch Doc No."><input value={v.dispatchDocNo} onChange={set('dispatchDocNo')} /></Field>}
       <Field label="Dispatched through"><input value={v.dispatchedThrough} onChange={set('dispatchedThrough')} /></Field>
       <Field label="Destination"><input value={v.destination} onChange={set('destination')} /></Field>
@@ -39,8 +59,16 @@ export function DispatchPart({ v, on, withDocNo = true, deliveryNoteNextPart = f
       <Field label="Bill of Lading/LR-RR No."><input value={v.billOfLadingNo} onChange={set('billOfLadingNo')} /></Field>
       <Field label="Date" note="of the Bill of Lading/LR-RR"><input type="date" value={v.billOfLadingDate} onChange={set('billOfLadingDate')} /></Field>
       <Field label="Motor Vehicle No."><input value={v.motorVehicleNo} onChange={set('motorVehicleNo')} /></Field>
-    </fieldset>
+    </Box>
   );
+}
+
+/** A sub-screen inline (a fieldset with its legend), or bare inside a pop-up, which has its own title. */
+function SubBox({ legend, children, className = 'subscreen' }: { legend: string; children: ReactNode; className?: string }) {
+  return <fieldset className={className}><legend>{legend}</legend>{children}</fieldset>;
+}
+function BareBox({ children }: { legend: string; children: ReactNode; className?: string }) {
+  return <>{children}</>;
 }
 
 type Snapshot = {
@@ -48,31 +76,26 @@ type Snapshot = {
   buyer_registration_type: string | null; buyer_gstin: string | null; place_of_supply_gst_code: string | null; buyer_pincode: string | null; buyer_pan: string | null;
 };
 
-/** Party Details as Tally fills them from the party ledger (invoice_03: no Pincode, no PAN on the screen). Copied by the
- *  server at issue; shown here, not typed. */
-export function PartyDetailsPart({ debtorAccountId, date }: { debtorAccountId: string; date?: string }) {
-  // Read from P&C first (R1 · GET /parties-and-contacts/parties/{id}?on=<voucher date>); our copy only when the engine is not reachable.
-  const pc = useLoad(() => (debtorAccountId && date ? get<Snapshot & { source: string; route: string; registration_type_from: string }>(`/api/engine/customers/${debtorAccountId}/party-details?on=${date}`) : Promise.resolve(null)), [debtorAccountId, date]);
-  const local = useLoad(() => (debtorAccountId ? get<Snapshot>(`/api/customers/${debtorAccountId}/party-details`) : Promise.resolve(null)), [debtorAccountId]);
+/** Party Details as Tally fills them from the party (invoice_03), read from P&C (R1 · GET /parties-and-contacts/parties/{id}?on=<voucher date>). */
+export function PartyDetailsPart({ debtorAccountId, date, bare }: { debtorAccountId: string; date?: string; bare?: boolean }) {
+  const pc = useLoad(() => (debtorAccountId && date ? get<Snapshot & { route: string; missing: string[] }>(`/api/customers/${debtorAccountId}/party-details?on=${date}`) : Promise.resolve(null)), [debtorAccountId, date]);
   const states = useLoad(() => get<{ gst_code: string; display_name: string }[]>('/api/states'));
   const st = (code: string | null) => states.data?.find((x) => x.gst_code === code)?.display_name ?? code ?? '';
-  const fromPc = !!pc.data;
-  const d = pc.data ?? local.data;
-  if (!d) return null;
-  const placeOfSupply = local.data?.place_of_supply_gst_code ?? d.place_of_supply_gst_code ?? d.buyer_state_gst_code;
+  const d = pc.data;
+  if (!d) return pc.error ? <p className="problem">Party Details: P&amp;C not reached ({(pc.error as Error).message})</p> : bare ? <p className="muted">Reading the party from P&amp;C…</p> : null;
+  const Box = bare ? BareBox : SubBox;
   return (
-    <fieldset className="subscreen subscreen--readonly">
-      <legend>Party Details</legend>
-      <p className="note">{fromPc ? `From Parties and Contacts, as on ${date} (${pc.data!.route.split('?')[0]})` : `From our copy: P&C not reached${pc.error ? ` (${(pc.error as Error).message})` : ''}`}</p>
+    <Box legend="Party Details" className="subscreen subscreen--readonly">
+      <p className="note">Read-only for now (decision Q-14). From Parties and Contacts, as on {showDate(date)} ({d.route.split('?')[0]})</p>
       <Field label="Buyer (Bill to)"><output>{d.buyer_name}</output></Field>
-      <Field label="Mailing Name" note={fromPc ? 'P&C has no mailing name: the legal name' : undefined}><output>{d.buyer_mailing_name ?? ''}</output></Field>
-      <Field label="Address"><output>{(d.buyer_address_lines ?? []).join(', ')}</output></Field>
+      <Field label="Mailing Name" note="P&C has no mailing name: the legal name"><output>{d.buyer_mailing_name ?? ''}</output></Field>
+      <Field label="Address" note={d.buyer_address_lines?.length ? undefined : 'not in P&C for this party yet'}><output>{(d.buyer_address_lines ?? []).join(', ')}</output></Field>
       <Field label="State"><output>{st(d.buyer_state_gst_code)}</output></Field>
       <Field label="Country"><output>{d.buyer_country_code === 'IN' ? 'India' : (d.buyer_country_code ?? '')}</output></Field>
-      <Field label="GST Registration type" note={fromPc ? 'Not in P&C (P3): our copy' : undefined}><output>{d.buyer_registration_type === 'regular' ? 'Regular' : (d.buyer_registration_type ?? '')}</output></Field>
+      <Field label="GST Registration type" note="no place in P&C yet (P3, next push)"><output></output></Field>
       <Field label="GSTIN/UIN"><output>{d.buyer_gstin ?? ''}</output></Field>
-      <Field label="Place of Supply"><output>{st(placeOfSupply)}</output></Field>
-    </fieldset>
+      <Field label="Place of Supply"><output>{st(d.place_of_supply_gst_code ?? d.buyer_state_gst_code)}</output></Field>
+    </Box>
   );
 }
 
@@ -118,11 +141,11 @@ export const blankEway: Eway = { billNo: '', billDate: '', dispatchFrom: '', shi
 export const ewayBody = (e: Eway) => trimmed(e);
 
 /** Tally's "Additional Details : Local Sales - Taxable" (Statutory Details): e-Way Bill, Place of Party, Transport, Part B. */
-export function EwayPart({ v, on, nature }: { v: Eway; on: (v: Eway) => void; nature: string }) {
+export function EwayPart({ v, on, nature, bare }: { v: Eway; on: (v: Eway) => void; nature: string; bare?: boolean }) {
   const set = (k: keyof Eway) => (e: { target: { value: string } }) => on({ ...v, [k]: e.target.value });
+  const Box = bare ? BareBox : SubBox;
   return (
-    <fieldset className="subscreen">
-      <legend>Additional Details : {nature}</legend>
+    <Box legend={`Additional Details : ${nature}`}>
       <Field label="e-Way Bill No."><input value={v.billNo} onChange={set('billNo')} /></Field>
       <Field label="e-Way Bill Date"><input type="date" value={v.billDate} onChange={set('billDate')} /></Field>
       <Field label="Dispatch from" note="Place of Party"><input value={v.dispatchFrom} onChange={set('dispatchFrom')} /></Field>
@@ -138,7 +161,7 @@ export function EwayPart({ v, on, nature }: { v: Eway; on: (v: Eway) => void; na
       <Field label="Vehicle Type">
         <select value={v.vehicleType} onChange={set('vehicleType')}><option value="">Not Applicable</option><option value="regular">Regular</option><option value="over_dimensional_cargo">Over Dimensional Cargo</option></select>
       </Field>
-    </fieldset>
+    </Box>
   );
 }
 

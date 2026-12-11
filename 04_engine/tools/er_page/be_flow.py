@@ -1,6 +1,9 @@
 """Event 001 through Aryan's accounting engine, in-process (FastAPI TestClient) on a throwaway database.
 Part 1: his original steps through POST /accounting-core/entries. Part 2 (8-Dec, PR #75/#76; 9-Dec, PR #81): the same sale the
 new way, through billing (draft -> preview -> approve with goods), a credit note, stock moves and cancels.
+9-Dec PM (PR #84/#85): a debit note, the app's own key on documents, a named Sales ledger per line, the narration.
+10-Dec (PR #86-#90): goods by their own call (issue_goods gone), the tax check, series and items set up, P&C creates a
+customer, receipts and advances through banking.
 Records every request and the engine's real answer into be_flow.json for the API page.
 Run from the extracted repo (accounting-anchor): DATABASE_URL=... python ../be_flow.py"""
 import copy
@@ -155,18 +158,37 @@ DOC = {"book_id": BOOK, "kind": "invoice", "own_party_id": OWN, "counterparty_id
        "made_by": "accounts_executive", "source_app": "tally_maker",
        "lines": [{"item_id": VALVE, "quantity": "100", "rate": "5000.00", "taxable": "500000.00", "tax_code_id": GST18,
                   "tax": {"cgst": "45000.00", "sgst": "45000.00"}, "income_kind": "goods",
+                  "income_account_id": SALES,
                   "details": {"hsn": "8481", "unit": "Nos", "godown": "Main Location"}}],
-       "details": {"voucher_type": "Sales", "payment_terms": "Net 30", "order_ref": "SO 0391",
-                   "narration": "Being goods sold to Ganesh Engineering against SO 0391"}}
-d = call("Save the invoice as a draft (no number, nothing posted)", "POST", B, body=DOC)
+       "details": {"voucher_type": "Sales", "payment_terms": "Net 30", "order_ref": "SO 0391"}}
+DKEY = "7a1e5c3b-2d4f-4e6a-8b9c-0d1e2f3a4b5c"
+FIRST = dict(copy.deepcopy(DOC), source_key=DKEY, narration="Being goods sold to Ganesh Engineering against SO 0391")
+d = call("Save the invoice as a draft (no number, nothing posted)", "POST", B, body=FIRST)
 did = d["document_id"]
-d2 = copy.deepcopy(DOC); d2["due_date"] = "2027-01-16"; d2["version"] = 1
+call("Send the same draft again (same app key)", "POST", B, body=FIRST)
+rk = copy.deepcopy(FIRST); rk["lines"][0].update(rate="5100.00", taxable="510000.00", tax={"cgst": "45900.00", "sgst": "45900.00"})
+call("Same app key, another amount", "POST", B, body=rk)
+call("Find the invoice by the app's key", "GET", B, params={"book_id": BOOK, "source_app": "tally_maker", "source_key": DKEY})
+d2 = copy.deepcopy(FIRST); d2["due_date"] = "2027-01-16"; d2["version"] = 1
 call("Save the draft again (version 1)", "PUT", f"{B}/{did}", body=d2)
 call("Save it with the old version again", "PUT", f"{B}/{did}", body=d2)
+call("Change the app key on the draft", "PUT", f"{B}/{did}", body=dict(d2, version=2, source_key="8b2f6d4c-3e5a-4f7b-9cad-1e2f3a4b5c6d"))
+ia = copy.deepcopy(DOC); ia["lines"][0]["income_account_id"] = "2aa6c044-5b8e-5438-a981-1b60b57cd0af"
+call("A line naming Cash as its Sales ledger", "POST", B, body=ia)
 call("Preview the draft's entry", "GET", f"{B}/{did}/preview")
-a = call("Approve: number + entry + goods out, all or nothing", "POST", f"{B}/{did}/approve",
-         body={"approved_by": "accounts_manager", "issue_goods": True})
-call("Approve again (double click)", "POST", f"{B}/{did}/approve", body={"approved_by": "accounts_manager", "issue_goods": True})
+wt = copy.deepcopy(DOC); wt["lines"][0]["tax"] = {"cgst": "45000.00", "sgst": "0.00"}
+call("Tax that is not 18% (SGST 0)", "POST", B, body=wt)
+nt = copy.deepcopy(DOC); del nt["lines"][0]["tax_code_id"]
+call("A line with no tax code", "POST", B, body=nt)
+call("Approve with issue_goods (removed 10-Dec)", "POST", f"{B}/{did}/approve",
+     body={"approved_by": "accounts_manager", "issue_goods": True})
+a = call("Approve: number + entry, all or nothing (no goods)", "POST", f"{B}/{did}/approve", body={"approved_by": "accounts_manager"})
+call("Approve again (double click)", "POST", f"{B}/{did}/approve", body={"approved_by": "accounts_manager"})
+ILINE = a["lines"][0]["document_line_id"]
+GI = {"book_id": BOOK, "item_id": VALVE, "kind": "issued", "quantity": "100", "on": "2026-12-02", "document_no": a["number"],
+      "source_document_line_id": ILINE, "source_key": "2a9d4f6e-1b3c-4d5e-8f70-9a1b2c3d4e5f", "counterparty_id": GANESH,
+      "made_by": "store_keeper", "approved_by": "store_manager"}
+gi = call("Goods out for the invoice: the app's own call", "POST", "/accounting-inventory/movements", body=GI)
 call("Preview after approval (final: the posted entry)", "GET", f"{B}/{did}/preview")
 call("Read the document", "GET", f"{B}/{did}")
 call("The book's invoices", "GET", B, params={"book_id": BOOK, "kind": "invoice"})
@@ -177,7 +199,6 @@ call("Approve it", "POST", f"{B}/{n['document_id']}/approve", body={"approved_by
 mk = call("Save another draft", "POST", B, body=DOC)
 call("Approve with maker = checker", "POST", f"{B}/{mk['document_id']}/approve", body={"approved_by": "accounts_executive"})
 # credit note: 10 valves back
-ILINE = a["lines"][0]["document_line_id"]
 CN = {"book_id": BOOK, "kind": "credit_note", "own_party_id": OWN, "against_document_id": did, "document_date": "2026-12-05",
       "made_by": "accounts_executive", "source_app": "tally_maker",
       "lines": [{"against_line_id": ILINE, "item_id": VALVE, "quantity": "10", "rate": "5000.00", "taxable": "50000.00",
@@ -191,6 +212,18 @@ b2 = call("A second credit note for 95 valves", "POST", B, body=big)
 call("Approve it (more than is left)", "POST", f"{B}/{b2['document_id']}/approve", body={"approved_by": "accounts_manager"})
 mm = copy.deepcopy(CN); mm["counterparty_gstin"] = "29AAECX0000X1Z1"
 call("A credit note with another GSTIN", "POST", B, body=mm)
+# debit note: the agreed price was 5,200 a valve, billed at 5,000 (PR #84)
+DN = {"book_id": BOOK, "kind": "debit_note", "own_party_id": OWN, "against_document_id": did, "document_date": "2026-12-06",
+      "due_date": "2027-01-05", "made_by": "accounts_executive", "source_app": "tally_maker",
+      "reason": "Agreed price 5,200 a valve, billed at 5,000",
+      "lines": [{"against_line_id": ILINE, "item_id": VALVE, "quantity": "100", "rate": "200.00", "taxable": "20000.00",
+                 "tax": {"cgst": "1800.00", "sgst": "1800.00"}, "income_kind": "goods"}]}
+call("A debit note with no reason", "POST", B, body={k: v for k, v in DN.items() if k != "reason"})
+dn = call("Save a debit note against the invoice (200 a valve more)", "POST", B, body=DN)
+call("Preview the debit note", "GET", f"{B}/{dn['document_id']}/preview")
+dna = call("Approve the debit note (DN number + entry, no goods)", "POST", f"{B}/{dn['document_id']}/approve",
+           body={"approved_by": "accounts_manager"})
+call("Read the debit note's entry", "GET", f"/accounting-core/entries/{dna['journal_entry_id']}")
 call("Cancel the invoice while it has a credit note", "POST", f"{B}/{did}/cancel",
      body={"reason": "Wrong rate", "made_by": "accounts_executive", "approved_by": "accounts_manager"})
 # goods on their own (delivery challan) and a return
@@ -209,11 +242,80 @@ call("Return 10 of that issue", "POST", "/accounting-inventory/movements", body=
 call("Move a service item", "POST", "/accounting-inventory/movements",
      body=dict(MV, item_id=INSTALL, source_key="6e4c9b5d-af78-4ab1-8d34-8c5fb0a07e93"))
 call("A movement with no source_key", "POST", "/accounting-inventory/movements", body=dict(MV, source_key=None))
+# ───────── receipts and advances through banking (10-Dec, PR #90): a second invoice, paid in three steps ─────────
+HDFC = "acc39f9c-7397-56cb-900e-e19619feb028"
+i2 = call("A second invoice (to be paid)", "POST", B, body=dict(copy.deepcopy(DOC), document_date="2026-12-08",
+          source_key="9c3b5a7d-4e6f-4a8b-9c0d-1e2f3a4b5c6d", narration="Being goods sold to Ganesh Engineering, SO 0402"))
+i2a = call("Approve the second invoice", "POST", f"{B}/{i2['document_id']}/approve", body={"approved_by": "accounts_manager"})
+INV2 = i2a["number"]
+RB = "/accounting-banking"
+ADV = {"book_id": BOOK, "kind": "advance", "counterparty_id": GANESH, "number": "RV/26-27/0001", "receipt_date": "2026-12-07",
+       "mode": "NEFT", "bank_reference": "HDFC0000123", "bank_account_id": HDFC, "received": "100000.00",
+       "made_by": "accounts_executive", "approved_by": "accounts_manager"}
+adv = call("1. Record an advance (banking: awaiting posting)", "POST", f"{RB}/receipts", body=ADV)
+call("Record it again (same number)", "POST", f"{RB}/receipts", body=ADV)
+ae = call("2. Post its posting_request to the books", "POST", "/accounting-core/entries", body=adv["posting_request"])
+call("3. Tell banking it is posted", "POST", f"{RB}/receipts/{adv['receipt_id']}/posted", body={"journal_entry_id": ae["journal_entry_id"]})
+ADJ = {"book_id": BOOK, "kind": "advance_adjusted", "counterparty_id": GANESH, "from_reference": "RV/26-27/0001",
+       "invoice_reference": INV2, "amount": "100000.00", "adjustment_date": "2026-12-08", "app_key": "adj/RV/26-27/0001",
+       "made_by": "accounts_executive", "approved_by": "accounts_manager"}
+adj = call("Adjust the advance against the invoice", "POST", f"{RB}/adjustments", body=ADJ)
+je = call("Post the adjustment", "POST", "/accounting-core/entries", body=adj["posting_request"])
+call("Mark the adjustment posted", "POST", f"{RB}/adjustments/{adj['adjustment_id']}/posted", body={"journal_entry_id": je["journal_entry_id"]})
+RC = {"book_id": BOOK, "kind": "receipt", "counterparty_id": GANESH, "number": "RC/26-27/0001", "receipt_date": "2026-12-12",
+      "mode": "NEFT", "bank_account_id": HDFC, "received": "490000.00", "allocations": [{"reference": INV2, "amount": "490000.00"}],
+      "made_by": "accounts_executive", "approved_by": "accounts_manager"}
+call("A receipt with maker = checker", "POST", f"{RB}/receipts", body=dict(RC, number="RC/26-27/0099", approved_by="accounts_executive"))
+call("A receipt with money left over and no excess_as", "POST", f"{RB}/receipts", body=dict(RC, number="RC/26-27/0098", received="500000.00"))
+ov = call("A receipt allocating more than is open (recorded)", "POST", f"{RB}/receipts",
+          body=dict(RC, number="RC/26-27/0097", received="600000.00", allocations=[{"reference": INV2, "amount": "600000.00"}]))
+call("Post it: the books refuse it", "POST", "/accounting-core/entries", body=ov["posting_request"])
+rc = call("Receive the rest: 4,90,000 against the invoice", "POST", f"{RB}/receipts", body=RC)
+re_ = call("Post the receipt", "POST", "/accounting-core/entries", body=rc["posting_request"])
+call("Mark the receipt posted", "POST", f"{RB}/receipts/{rc['receipt_id']}/posted", body={"journal_entry_id": re_["journal_entry_id"]})
+call("Half-done work (awaiting posting)", "GET", f"{RB}/receipts", params={"book_id": BOOK, "state": "awaiting_posting"})
+call("Ganesh's open items after payment", "GET", f"/accounting-core/books/{BOOK}/open-items", params={"party_id": GANESH})
+# ───────── set-up through the engine (10-Dec, PR #88) and P&C creates a customer (PR #87) ─────────
+call("The book's number series", "GET", "/accounting-billing/series", params={"book_id": BOOK})
+SER = {"book_id": BOOK, "kind": "invoice", "fiscal_year": 2027, "prefix": "SI/27-28/", "width": 4, "start": 420, "made_by": "accounts_manager"}
+call("Next year's series before the book has 2027-28", "POST", "/accounting-billing/series", body=dict(SER, start=1))
+call("Add fiscal year 2027-28 to the book", "POST", f"/accounting-core/books/{BOOK}/fiscal-years", body={"first_year": 2027})
+call("Set up next year's invoice series, starting at 0420", "POST", "/accounting-billing/series", body=SER)
+call("The same series again", "POST", "/accounting-billing/series", body=SER)
+IT = {"name": "Gate Valve DN80", "kind": "goods", "unit": "NOS", "hsn_sac": "8481", "default_tax_code_id": GST18,
+      "standard_cost": "4200.00", "made_by": "accounts_manager", "source_app": "tally_maker", "source_key": "stockitem-gate-valve-dn80",
+      "details": {"stock_group": "Valves"}}
+call("Create a stock item", "POST", "/accounting-inventory/items", body=IT)
+call("Send the same item again", "POST", "/accounting-inventory/items", body=IT)
+call("Another item with that name (other case, outer spaces)", "POST", "/accounting-inventory/items", body=dict(IT, name="  GATE VALVE DN80 ", source_key="stockitem-x"))
+call("A name that differs only by an inner space", "POST", "/accounting-inventory/items", body=dict(IT, name="Gate Valve  DN80", source_key="stockitem-y"))
+call("Delete an item used on an invoice", "DELETE", f"/accounting-inventory/items/{VALVE}")
+P = "/parties-and-contacts/parties"
+NIL = {"source_app": "tally_maker", "source_key": "ledger-nilgiri-pumps", "party_kind": "organization",
+       "legal_name": "Nilgiri Pumps Private Limited",
+       "identifiers": [{"scheme_code": "IN_GST", "value": "29aaecn0000n1zm", "jurisdiction_scope_code": "IN-KA",
+                        "standing_code": "active", "registration_type_code": "regular"},
+                       {"scheme_code": "IN_PAN", "value": "AAECN0000N", "jurisdiction_scope_code": "IN"}],
+       "addresses": [{"display_name": "Head office", "address_lines": ["12, 3rd Main", "Peenya Industrial Area"],
+                      "locality": "Bengaluru", "state_code": "IN-KA", "postal_code": "560058", "country_code": "IN",
+                      "purposes": ["billing", "shipping"]}],
+       "relationship": "customer", "with_party_id": OWN}
+call("P&C: create a customer (Tally ledger)", "POST", P, body=NIL)
+call("P&C: send it again", "POST", P, body=NIL)
+call("P&C: no address", "POST", P, body=dict(NIL, source_key="ledger-x", addresses=[]))
+call("P&C: attach our ledger id to Ganesh", "POST", f"{P}/{GANESH}/source-keys",
+     body={"source_app": "tally_maker", "source_key": "ledger-ganesh-engineering"})
 # cancels
+call("Cancel the debit note (reversal)", "POST", f"{B}/{dn['document_id']}/cancel",
+     body={"reason": "Price kept at 5,000", "made_by": "accounts_executive", "approved_by": "accounts_manager"})
 call("Cancel the credit note (reversal)", "POST", f"{B}/{cn['document_id']}/cancel",
      body={"reason": "Return not accepted", "made_by": "accounts_executive", "approved_by": "accounts_manager"})
-call("Cancel the invoice: entry and goods reversed", "POST", f"{B}/{did}/cancel",
+call("Cancel the invoice: its entry only", "POST", f"{B}/{did}/cancel",
      body={"reason": "Wrong rate", "made_by": "accounts_executive", "approved_by": "accounts_manager"})
+call("Goods back for the cancelled invoice (return against the issue)", "POST", "/accounting-inventory/movements",
+     body={"book_id": BOOK, "item_id": VALVE, "kind": "returned", "quantity": "100", "on": "2026-12-09", "document_no": a["number"],
+           "returns_movement_id": gi["stock_movement_id"], "source_key": "3b0e5a7f-2c4d-4e6f-9081-ab2c3d4e5f60",
+           "counterparty_id": GANESH, "made_by": "store_keeper", "approved_by": "store_manager"})
 # ───────── never silent (9-Dec, PR #81) ─────────
 call("No X-Workspace-Id header", "GET", "/accounting-core/books", bare=True)
 uf = copy.deepcopy(DOC); uf["lines"][0]["godown"] = "Main Location"

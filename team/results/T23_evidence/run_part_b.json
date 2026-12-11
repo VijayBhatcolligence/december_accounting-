@@ -1,0 +1,1644 @@
+{
+ "engine": "f98e5ac on :8010, database aikyat_engine_f98e5ac_t22",
+ "tbBefore": {
+  "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+  "as_of": "2026-12-31",
+  "rows": [
+   {
+    "account_id": "a1468a7e-80e8-57ef-8d95-f8138240ec62",
+    "name": "Cost of Goods Sold",
+    "nature": "expense",
+    "code": null,
+    "group_id": null,
+    "group_name": "ungrouped",
+    "statement_line": null,
+    "active": true,
+    "debit": "9000.00",
+    "credit": null
+   },
+   {
+    "account_id": "acc39f9c-7397-56cb-900e-e19619feb028",
+    "name": "HDFC Bank",
+    "nature": "asset",
+    "code": null,
+    "group_id": null,
+    "group_name": "ungrouped",
+    "statement_line": null,
+    "active": true,
+    "debit": "590000.00",
+    "credit": null
+   },
+   {
+    "account_id": "806019d2-e7d2-5959-90ad-f158d19a0675",
+    "name": "Inventory",
+    "nature": "asset",
+    "code": null,
+    "group_id": null,
+    "group_name": "ungrouped",
+    "statement_line": null,
+    "active": true,
+    "debit": null,
+    "credit": "9000.00"
+   },
+   {
+    "account_id": "aa966ef5-f9f5-59f6-8c35-242ae508baae",
+    "name": "Output CGST",
+    "nature": "liability",
+    "code": null,
+    "group_id": null,
+    "group_name": "ungrouped",
+    "statement_line": null,
+    "active": true,
+    "debit": null,
+    "credit": "49500.00"
+   },
+   {
+    "account_id": "aa88f665-17b5-5222-9bb9-667e83f3ec6c",
+    "name": "Output SGST",
+    "nature": "liability",
+    "code": null,
+    "group_id": null,
+    "group_name": "ungrouped",
+    "statement_line": null,
+    "active": true,
+    "debit": null,
+    "credit": "49500.00"
+   },
+   {
+    "account_id": "739ed2de-6a6a-540d-b2ff-df14117eb2de",
+    "name": "Sales Returns",
+    "nature": "income",
+    "code": null,
+    "group_id": null,
+    "group_name": "ungrouped",
+    "statement_line": null,
+    "active": true,
+    "debit": "10000.00",
+    "credit": null
+   },
+   {
+    "account_id": "4319fa8c-e5fa-5708-add5-a68ba46cc31e",
+    "name": "Sales – Domestic",
+    "nature": "income",
+    "code": null,
+    "group_id": null,
+    "group_name": "ungrouped",
+    "statement_line": null,
+    "active": true,
+    "debit": null,
+    "credit": "549000.00"
+   },
+   {
+    "account_id": "e64eac07-390b-58bf-bf3f-457e634805c9",
+    "name": "Sales – Export",
+    "nature": "income",
+    "code": null,
+    "group_id": null,
+    "group_name": "ungrouped",
+    "statement_line": null,
+    "active": true,
+    "debit": null,
+    "credit": "1000.00"
+   },
+   {
+    "account_id": "f5ff1990-4be9-51a8-a7d4-0fc99b7add16",
+    "name": "Trade Receivables",
+    "nature": "asset",
+    "code": null,
+    "group_id": null,
+    "group_name": "ungrouped",
+    "statement_line": null,
+    "active": true,
+    "debit": "49000.00",
+    "credit": null
+   }
+  ],
+  "total_debit": "658000.00",
+  "total_credit": "658000.00"
+ },
+ "tbAfter": {
+  "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+  "as_of": "2026-12-31",
+  "rows": [
+   {
+    "account_id": "a1468a7e-80e8-57ef-8d95-f8138240ec62",
+    "name": "Cost of Goods Sold",
+    "nature": "expense",
+    "code": null,
+    "group_id": null,
+    "group_name": "ungrouped",
+    "statement_line": null,
+    "active": true,
+    "debit": "15000.00",
+    "credit": null
+   },
+   {
+    "account_id": "acc39f9c-7397-56cb-900e-e19619feb028",
+    "name": "HDFC Bank",
+    "nature": "asset",
+    "code": null,
+    "group_id": null,
+    "group_name": "ungrouped",
+    "statement_line": null,
+    "active": true,
+    "debit": "590000.00",
+    "credit": null
+   },
+   {
+    "account_id": "806019d2-e7d2-5959-90ad-f158d19a0675",
+    "name": "Inventory",
+    "nature": "asset",
+    "code": null,
+    "group_id": null,
+    "group_name": "ungrouped",
+    "statement_line": null,
+    "active": true,
+    "debit": null,
+    "credit": "15000.00"
+   },
+   {
+    "account_id": "aa966ef5-f9f5-59f6-8c35-242ae508baae",
+    "name": "Output CGST",
+    "nature": "liability",
+    "code": null,
+    "group_id": null,
+    "group_name": "ungrouped",
+    "statement_line": null,
+    "active": true,
+    "debit": null,
+    "credit": "50400.00"
+   },
+   {
+    "account_id": "aa88f665-17b5-5222-9bb9-667e83f3ec6c",
+    "name": "Output SGST",
+    "nature": "liability",
+    "code": null,
+    "group_id": null,
+    "group_name": "ungrouped",
+    "statement_line": null,
+    "active": true,
+    "debit": null,
+    "credit": "50400.00"
+   },
+   {
+    "account_id": "739ed2de-6a6a-540d-b2ff-df14117eb2de",
+    "name": "Sales Returns",
+    "nature": "income",
+    "code": null,
+    "group_id": null,
+    "group_name": "ungrouped",
+    "statement_line": null,
+    "active": true,
+    "debit": "10000.00",
+    "credit": null
+   },
+   {
+    "account_id": "4319fa8c-e5fa-5708-add5-a68ba46cc31e",
+    "name": "Sales – Domestic",
+    "nature": "income",
+    "code": null,
+    "group_id": null,
+    "group_name": "ungrouped",
+    "statement_line": null,
+    "active": true,
+    "debit": null,
+    "credit": "559000.00"
+   },
+   {
+    "account_id": "e64eac07-390b-58bf-bf3f-457e634805c9",
+    "name": "Sales – Export",
+    "nature": "income",
+    "code": null,
+    "group_id": null,
+    "group_name": "ungrouped",
+    "statement_line": null,
+    "active": true,
+    "debit": null,
+    "credit": "1000.00"
+   },
+   {
+    "account_id": "f5ff1990-4be9-51a8-a7d4-0fc99b7add16",
+    "name": "Trade Receivables",
+    "nature": "asset",
+    "code": null,
+    "group_id": null,
+    "group_name": "ungrouped",
+    "statement_line": null,
+    "active": true,
+    "debit": "60800.00",
+    "credit": null
+   }
+  ],
+  "total_debit": "675800.00",
+  "total_credit": "675800.00"
+ },
+ "movementsOfInvoice": [
+  {
+   "stock_movement_id": "45883da2-9d6e-4370-9ce0-0cfb493232fd",
+   "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+   "item_id": "ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
+   "quantity": "-100.0000",
+   "kind": "issued",
+   "stock_method": "periodic",
+   "source_key": "7f3db800-debc-55e5-9f9d-b1dea6a28a1f",
+   "document_no": "SI/26-27/0005",
+   "movement_date": "2026-12-15",
+   "source_document_line_id": "7f450d62-e61a-4d01-9b85-eedee1c55633",
+   "returns_movement_id": null,
+   "cost_per_unit": "3000.0000",
+   "made_by": "accounts.executive",
+   "approved_by": "policy:company-auto-approve",
+   "journal_entry_id": null,
+   "details": {}
+  }
+ ],
+ "movementsAfterCancel": [
+  {
+   "stock_movement_id": "45883da2-9d6e-4370-9ce0-0cfb493232fd",
+   "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+   "item_id": "ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
+   "quantity": "-100.0000",
+   "kind": "issued",
+   "stock_method": "periodic",
+   "source_key": "7f3db800-debc-55e5-9f9d-b1dea6a28a1f",
+   "document_no": "SI/26-27/0005",
+   "movement_date": "2026-12-15",
+   "source_document_line_id": "7f450d62-e61a-4d01-9b85-eedee1c55633",
+   "returns_movement_id": null,
+   "cost_per_unit": "3000.0000",
+   "made_by": "accounts.executive",
+   "approved_by": "policy:company-auto-approve",
+   "journal_entry_id": null,
+   "details": {}
+  },
+  {
+   "stock_movement_id": "cac3ce83-4842-4908-b4ea-d9b25cfd385b",
+   "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+   "item_id": "ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
+   "quantity": "100.0000",
+   "kind": "returned",
+   "stock_method": "periodic",
+   "source_key": "c83948e8-dc99-517d-901e-03b81d2b5d52",
+   "document_no": "SI/26-27/0005",
+   "movement_date": "2026-12-15",
+   "source_document_line_id": null,
+   "returns_movement_id": "45883da2-9d6e-4370-9ce0-0cfb493232fd",
+   "cost_per_unit": "3000.0000",
+   "made_by": "accounts.executive",
+   "approved_by": "policy:company-auto-approve",
+   "journal_entry_id": null,
+   "details": {}
+  }
+ ],
+ "cogsEntry": {
+  "journal_entry_id": "e6508813-9c73-4928-97c9-b74a56f7159a",
+  "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+  "entry_date": "2026-12-16",
+  "source": "event",
+  "source_app": "inventory",
+  "source_key": "4039f8b0-fe43-50eb-a8a6-19880acaf4eb",
+  "source_doc_type": "goods_issued",
+  "source_doc_no": "SI/26-27/0006",
+  "source_refs": [],
+  "event_type": "goods_issued",
+  "rule_version": 1,
+  "facts": {
+   "cost": "6000.00",
+   "invoice_no": "SI/26-27/0006",
+   "issue_date": "2026-12-16",
+   "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146"
+  },
+  "made_by": "accounts.executive",
+  "approved_by": "policy:company-auto-approve",
+  "narration": null,
+  "reverses_entry_id": null,
+  "reversal_reason": null,
+  "possible_duplicate_of": null,
+  "to_suspense": false,
+  "lines": [
+   {
+    "line_no": 1,
+    "account_id": "a1468a7e-80e8-57ef-8d95-f8138240ec62",
+    "account_name": "Cost of Goods Sold",
+    "side": "debit",
+    "amount": "6000.00",
+    "subledger_party_id": null,
+    "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+    "tags": null,
+    "note": "Hydraulic Valve",
+    "bill": null,
+    "details": {}
+   },
+   {
+    "line_no": 2,
+    "account_id": "806019d2-e7d2-5959-90ad-f158d19a0675",
+    "account_name": "Inventory",
+    "side": "credit",
+    "amount": "6000.00",
+    "subledger_party_id": null,
+    "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+    "tags": null,
+    "note": "Hydraulic Valve",
+    "bill": null,
+    "details": {}
+   }
+  ]
+ },
+ "fieldReport": {
+  "rows": [
+   {
+    "source_app": "tally_maker",
+    "route": "/accounting-billing/documents",
+    "field": "lines.godown",
+    "count": 1,
+    "first_seen": "2026-12-11T18:03:44.693229+05:30",
+    "last_seen": "2026-12-11T18:03:44.693229+05:30"
+   },
+   {
+    "source_app": null,
+    "route": "/accounting-billing/documents/{document_id}/approve",
+    "field": "issue_goods",
+    "count": 1,
+    "first_seen": "2026-12-11T18:03:38.739202+05:30",
+    "last_seen": "2026-12-11T18:03:38.739202+05:30"
+   }
+  ],
+  "next_cursor": null
+ },
+ "steps": [
+  {
+   "n": 1,
+   "what": "F11: periodic (Integrate Accounts with Inventory = No)",
+   "method": "POST",
+   "url": "/api/company/features",
+   "body": {
+    "features": {
+     "maintain_accounts": true,
+     "bill_wise_entry": true,
+     "maintain_inventory": true,
+     "integrate_accounts_inventory": false,
+     "gst": true
+    }
+   },
+   "status": 200,
+   "answer": {
+    "engine": {
+     "sent": true,
+     "route": "PUT /accounting-inventory/settings/{book_id}",
+     "stock_method": "periodic",
+     "status": 200
+    },
+    "notSaved": []
+   }
+  },
+  {
+   "n": 2,
+   "what": "Preview EV-001",
+   "method": "POST",
+   "url": "/api/sales-vouchers/preview",
+   "body": {
+    "date": "2026-12-15",
+    "debtorAccountId": "dcd8f864-487a-52aa-81dd-35036b56a146",
+    "salesLedgerCode": "4319fa8c-e5fa-5708-add5-a68ba46cc31e",
+    "creditDays": 30,
+    "items": [
+     {
+      "itemCode": "ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
+      "qty": 100,
+      "rate": 5000
+     }
+    ],
+    "narration": "Event 001 (T23 diagnostic)"
+   },
+   "status": 200,
+   "answer": {
+    "calc": {
+     "intraState": true,
+     "taxable": 500000,
+     "cgst": 45000,
+     "sgst": 45000,
+     "igst": 0,
+     "total": 590000
+    },
+    "placeOfSupply": "29",
+    "dueDate": "2027-01-14",
+    "lines": [
+     {
+      "side": "Dr",
+      "label": "Ganesh Engineering",
+      "amount": 590000
+     },
+     {
+      "side": "Cr",
+      "label": "Sales – Domestic",
+      "amount": 500000
+     },
+     {
+      "side": "Cr",
+      "label": "Output CGST",
+      "amount": 45000
+     },
+     {
+      "side": "Cr",
+      "label": "Output SGST",
+      "amount": 45000
+     }
+    ],
+    "from": "Worked out with the engine's tax codes; on Accept the engine's own preview is compared before it approves.",
+    "document": {
+     "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+     "kind": "invoice",
+     "own_party_id": "852e36a7-7b30-5886-a207-813198a2f620",
+     "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+     "document_date": "2026-12-15",
+     "due_date": "2027-01-14",
+     "place_of_supply": "29",
+     "own_gstin": "29AAECU0000U1Z1",
+     "counterparty_gstin": "29AAECG0000G1Z8",
+     "made_by": "accounts.executive",
+     "source_app": "tally_maker",
+     "lines": [
+      {
+       "item_id": "ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
+       "quantity": "100",
+       "rate": "5000.00",
+       "taxable": "500000.00",
+       "tax_code_id": "9c7ea88c-223d-5b81-bf3c-2ed5acb5cfcf",
+       "tax": {
+        "cgst": "45000.00",
+        "sgst": "45000.00"
+       },
+       "income_kind": "goods",
+       "income_account_id": "4319fa8c-e5fa-5708-add5-a68ba46cc31e",
+       "details": {
+        "hsn": "8481",
+        "unit": "NOS"
+       }
+      }
+     ],
+     "narration": "Event 001 (T23 diagnostic)",
+     "details": {
+      "voucher_type": "Sales",
+      "credit_period": "30 Days"
+     }
+    }
+   }
+  },
+  {
+   "n": 3,
+   "what": "Accept EV-001 (periodic)",
+   "method": "POST",
+   "url": "/api/sales-vouchers",
+   "body": {
+    "date": "2026-12-15",
+    "debtorAccountId": "dcd8f864-487a-52aa-81dd-35036b56a146",
+    "salesLedgerCode": "4319fa8c-e5fa-5708-add5-a68ba46cc31e",
+    "creditDays": 30,
+    "items": [
+     {
+      "itemCode": "ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
+      "qty": 100,
+      "rate": 5000
+     }
+    ],
+    "narration": "Event 001 (T23 diagnostic)",
+    "sourceKey": "7d2f0c1e-1111-4a2b-9c3d-0000000000b1"
+   },
+   "status": 200,
+   "answer": {
+    "id": "5dcc5ae7-6605-4ef1-a939-9566cd6b218c",
+    "stage": "posted",
+    "number": "SI/26-27/0005",
+    "document": {
+     "document_id": "5dcc5ae7-6605-4ef1-a939-9566cd6b218c",
+     "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+     "kind": "invoice",
+     "status": "approved",
+     "own_party_id": "852e36a7-7b30-5886-a207-813198a2f620",
+     "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+     "ship_to_party_id": null,
+     "document_date": "2026-12-15",
+     "due_date": "2027-01-14",
+     "currency": "INR",
+     "amounts_are": "exclusive",
+     "place_of_supply": "29",
+     "own_gstin": "29AAECU0000U1Z1",
+     "counterparty_gstin": "29AAECG0000G1Z8",
+     "taxable": "500000.00",
+     "tax": "90000.00",
+     "total": "590000.00",
+     "number": "SI/26-27/0005",
+     "against_document_id": null,
+     "journal_entry_id": "9803d795-bda0-48bd-8f72-c5e9486de6e0",
+     "reversal_entry_id": null,
+     "made_by": "accounts.executive",
+     "approved_by": "policy:company-auto-approve",
+     "source_app": "tally_maker",
+     "source_key": "7d2f0c1e-1111-4a2b-9c3d-0000000000b1",
+     "narration": "Event 001 (T23 diagnostic)",
+     "reason": null,
+     "version": 2,
+     "details": {
+      "voucher_type": "Sales",
+      "credit_period": "30 Days"
+     },
+     "lines": [
+      {
+       "against_line_id": null,
+       "item_id": "ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
+       "quantity": "100.0000",
+       "rate": "5000.0000",
+       "discount": null,
+       "taxable": "500000.00",
+       "tax_code_id": "9c7ea88c-223d-5b81-bf3c-2ed5acb5cfcf",
+       "tax": {
+        "cgst": "45000.00",
+        "sgst": "45000.00"
+       },
+       "income_kind": "goods",
+       "income_account_id": "4319fa8c-e5fa-5708-add5-a68ba46cc31e",
+       "details": {
+        "hsn": "8481",
+        "unit": "NOS"
+       },
+       "document_line_id": "7f450d62-e61a-4d01-9b85-eedee1c55633",
+       "line_no": 1
+      }
+     ]
+    },
+    "entry": {
+     "journal_entry_id": "9803d795-bda0-48bd-8f72-c5e9486de6e0",
+     "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+     "entry_date": "2026-12-15",
+     "source": "event",
+     "source_app": "tally_maker",
+     "source_key": "5dcc5ae7-6605-4ef1-a939-9566cd6b218c",
+     "source_doc_type": "invoice",
+     "source_doc_no": "SI/26-27/0005",
+     "source_refs": [],
+     "event_type": "invoice_approved",
+     "rule_version": 2,
+     "facts": {
+      "cgst": "45000.00",
+      "igst": "0.00",
+      "sgst": "45000.00",
+      "total": "590000.00",
+      "due_date": "2027-01-14",
+      "tax_type": "cgst_sgst",
+      "own_gstin": "29AAECU0000U1Z1",
+      "invoice_no": "SI/26-27/0005",
+      "income_parts": [
+       {
+        "cgst": "45000.00",
+        "igst": "0.00",
+        "kind": "goods",
+        "sgst": "45000.00",
+        "account": "4319fa8c-e5fa-5708-add5-a68ba46cc31e",
+        "taxable": "500000.00"
+       }
+      ],
+      "invoice_date": "2026-12-15",
+      "taxable_value": "500000.00",
+      "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+      "place_of_supply": "29",
+      "counterparty_gstin": "29AAECG0000G1Z8"
+     },
+     "made_by": "accounts.executive",
+     "approved_by": "policy:company-auto-approve",
+     "narration": "Event 001 (T23 diagnostic)",
+     "reverses_entry_id": null,
+     "reversal_reason": null,
+     "possible_duplicate_of": null,
+     "to_suspense": false,
+     "lines": [
+      {
+       "line_no": 1,
+       "account_id": "f5ff1990-4be9-51a8-a7d4-0fc99b7add16",
+       "account_name": "Trade Receivables",
+       "side": "debit",
+       "amount": "590000.00",
+       "subledger_party_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+       "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+       "tags": null,
+       "note": "SI/26-27/0005",
+       "bill": {
+        "reference": "SI/26-27/0005",
+        "own_date": "2026-12-15",
+        "due_date": "2027-01-14"
+       },
+       "details": {
+        "voucher_type": "Sales",
+        "credit_period": "30 Days"
+       }
+      },
+      {
+       "line_no": 2,
+       "account_id": "4319fa8c-e5fa-5708-add5-a68ba46cc31e",
+       "account_name": "Sales – Domestic",
+       "side": "credit",
+       "amount": "500000.00",
+       "subledger_party_id": null,
+       "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+       "tags": null,
+       "note": "Hydraulic Valve",
+       "bill": null,
+       "details": {
+        "hsn": "8481",
+        "unit": "NOS"
+       }
+      },
+      {
+       "line_no": 3,
+       "account_id": "aa966ef5-f9f5-59f6-8c35-242ae508baae",
+       "account_name": "Output CGST",
+       "side": "credit",
+       "amount": "45000.00",
+       "subledger_party_id": null,
+       "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+       "tags": null,
+       "note": "9% CGST",
+       "bill": null,
+       "details": {}
+      },
+      {
+       "line_no": 4,
+       "account_id": "aa88f665-17b5-5222-9bb9-667e83f3ec6c",
+       "account_name": "Output SGST",
+       "side": "credit",
+       "amount": "45000.00",
+       "subledger_party_id": null,
+       "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+       "tags": null,
+       "note": "9% SGST",
+       "bill": null,
+       "details": {}
+      }
+     ]
+    },
+    "goods": {
+     "status": "moved",
+     "movements": [
+      {
+       "stock_movement_id": "45883da2-9d6e-4370-9ce0-0cfb493232fd",
+       "item_id": "ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
+       "quantity": "-100",
+       "journal_entry_id": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "n": 4,
+   "what": "Accept again, the same screen key (retry)",
+   "method": "POST",
+   "url": "/api/sales-vouchers",
+   "body": {
+    "date": "2026-12-15",
+    "debtorAccountId": "dcd8f864-487a-52aa-81dd-35036b56a146",
+    "salesLedgerCode": "4319fa8c-e5fa-5708-add5-a68ba46cc31e",
+    "creditDays": 30,
+    "items": [
+     {
+      "itemCode": "ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
+      "qty": 100,
+      "rate": 5000
+     }
+    ],
+    "narration": "Event 001 (T23 diagnostic)",
+    "sourceKey": "7d2f0c1e-1111-4a2b-9c3d-0000000000b1"
+   },
+   "status": 200,
+   "answer": {
+    "id": "5dcc5ae7-6605-4ef1-a939-9566cd6b218c",
+    "stage": "posted",
+    "number": "SI/26-27/0005",
+    "document": {
+     "document_id": "5dcc5ae7-6605-4ef1-a939-9566cd6b218c",
+     "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+     "kind": "invoice",
+     "status": "approved",
+     "own_party_id": "852e36a7-7b30-5886-a207-813198a2f620",
+     "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+     "ship_to_party_id": null,
+     "document_date": "2026-12-15",
+     "due_date": "2027-01-14",
+     "currency": "INR",
+     "amounts_are": "exclusive",
+     "place_of_supply": "29",
+     "own_gstin": "29AAECU0000U1Z1",
+     "counterparty_gstin": "29AAECG0000G1Z8",
+     "taxable": "500000.00",
+     "tax": "90000.00",
+     "total": "590000.00",
+     "number": "SI/26-27/0005",
+     "against_document_id": null,
+     "journal_entry_id": "9803d795-bda0-48bd-8f72-c5e9486de6e0",
+     "reversal_entry_id": null,
+     "made_by": "accounts.executive",
+     "approved_by": "policy:company-auto-approve",
+     "source_app": "tally_maker",
+     "source_key": "7d2f0c1e-1111-4a2b-9c3d-0000000000b1",
+     "narration": "Event 001 (T23 diagnostic)",
+     "reason": null,
+     "version": 2,
+     "details": {
+      "voucher_type": "Sales",
+      "credit_period": "30 Days"
+     },
+     "lines": [
+      {
+       "against_line_id": null,
+       "item_id": "ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
+       "quantity": "100.0000",
+       "rate": "5000.0000",
+       "discount": null,
+       "taxable": "500000.00",
+       "tax_code_id": "9c7ea88c-223d-5b81-bf3c-2ed5acb5cfcf",
+       "tax": {
+        "cgst": "45000.00",
+        "sgst": "45000.00"
+       },
+       "income_kind": "goods",
+       "income_account_id": "4319fa8c-e5fa-5708-add5-a68ba46cc31e",
+       "details": {
+        "hsn": "8481",
+        "unit": "NOS"
+       },
+       "document_line_id": "7f450d62-e61a-4d01-9b85-eedee1c55633",
+       "line_no": 1
+      }
+     ]
+    },
+    "entry": {
+     "journal_entry_id": "9803d795-bda0-48bd-8f72-c5e9486de6e0",
+     "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+     "entry_date": "2026-12-15",
+     "source": "event",
+     "source_app": "tally_maker",
+     "source_key": "5dcc5ae7-6605-4ef1-a939-9566cd6b218c",
+     "source_doc_type": "invoice",
+     "source_doc_no": "SI/26-27/0005",
+     "source_refs": [],
+     "event_type": "invoice_approved",
+     "rule_version": 2,
+     "facts": {
+      "cgst": "45000.00",
+      "igst": "0.00",
+      "sgst": "45000.00",
+      "total": "590000.00",
+      "due_date": "2027-01-14",
+      "tax_type": "cgst_sgst",
+      "own_gstin": "29AAECU0000U1Z1",
+      "invoice_no": "SI/26-27/0005",
+      "income_parts": [
+       {
+        "cgst": "45000.00",
+        "igst": "0.00",
+        "kind": "goods",
+        "sgst": "45000.00",
+        "account": "4319fa8c-e5fa-5708-add5-a68ba46cc31e",
+        "taxable": "500000.00"
+       }
+      ],
+      "invoice_date": "2026-12-15",
+      "taxable_value": "500000.00",
+      "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+      "place_of_supply": "29",
+      "counterparty_gstin": "29AAECG0000G1Z8"
+     },
+     "made_by": "accounts.executive",
+     "approved_by": "policy:company-auto-approve",
+     "narration": "Event 001 (T23 diagnostic)",
+     "reverses_entry_id": null,
+     "reversal_reason": null,
+     "possible_duplicate_of": null,
+     "to_suspense": false,
+     "lines": [
+      {
+       "line_no": 1,
+       "account_id": "f5ff1990-4be9-51a8-a7d4-0fc99b7add16",
+       "account_name": "Trade Receivables",
+       "side": "debit",
+       "amount": "590000.00",
+       "subledger_party_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+       "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+       "tags": null,
+       "note": "SI/26-27/0005",
+       "bill": {
+        "reference": "SI/26-27/0005",
+        "own_date": "2026-12-15",
+        "due_date": "2027-01-14"
+       },
+       "details": {
+        "voucher_type": "Sales",
+        "credit_period": "30 Days"
+       }
+      },
+      {
+       "line_no": 2,
+       "account_id": "4319fa8c-e5fa-5708-add5-a68ba46cc31e",
+       "account_name": "Sales – Domestic",
+       "side": "credit",
+       "amount": "500000.00",
+       "subledger_party_id": null,
+       "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+       "tags": null,
+       "note": "Hydraulic Valve",
+       "bill": null,
+       "details": {
+        "hsn": "8481",
+        "unit": "NOS"
+       }
+      },
+      {
+       "line_no": 3,
+       "account_id": "aa966ef5-f9f5-59f6-8c35-242ae508baae",
+       "account_name": "Output CGST",
+       "side": "credit",
+       "amount": "45000.00",
+       "subledger_party_id": null,
+       "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+       "tags": null,
+       "note": "9% CGST",
+       "bill": null,
+       "details": {}
+      },
+      {
+       "line_no": 4,
+       "account_id": "aa88f665-17b5-5222-9bb9-667e83f3ec6c",
+       "account_name": "Output SGST",
+       "side": "credit",
+       "amount": "45000.00",
+       "subledger_party_id": null,
+       "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+       "tags": null,
+       "note": "9% SGST",
+       "bill": null,
+       "details": {}
+      }
+     ]
+    },
+    "goods": {
+     "status": "moved",
+     "movements": [
+      {
+       "stock_movement_id": "45883da2-9d6e-4370-9ce0-0cfb493232fd",
+       "item_id": "ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
+       "quantity": "-100.0000",
+       "journal_entry_id": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "n": 5,
+   "what": "Day Book 15-Dec-2026",
+   "method": "GET",
+   "url": "/api/reports/day-book?from=2026-12-15&to=2026-12-15",
+   "status": 200,
+   "answer": {
+    "entries": [
+     {
+      "id": "9803d795-bda0-48bd-8f72-c5e9486de6e0",
+      "date": "2026-12-15",
+      "voucherType": "Sales",
+      "voucherNo": "SI/26-27/0005",
+      "narration": "Event 001 (T23 diagnostic)",
+      "particulars": "Ganesh Engineering",
+      "debit": "590000.00",
+      "credit": null,
+      "cancelled": false,
+      "documentId": "5dcc5ae7-6605-4ef1-a939-9566cd6b218c",
+      "documentStatus": "approved",
+      "ours": true,
+      "lines": [
+       {
+        "account": "Trade Receivables",
+        "side": "debit",
+        "amount": "590000.00"
+       },
+       {
+        "account": "Sales – Domestic",
+        "side": "credit",
+        "amount": "500000.00"
+       },
+       {
+        "account": "Output CGST",
+        "side": "credit",
+        "amount": "45000.00"
+       },
+       {
+        "account": "Output SGST",
+        "side": "credit",
+        "amount": "45000.00"
+       }
+      ]
+     }
+    ],
+    "nextCursor": null,
+    "from": "GET /accounting-core/books/{id}/entries, then GET /accounting-core/entries/{id} each",
+    "missing": []
+   }
+  },
+  {
+   "n": 6,
+   "what": "Trial Balance 31-Dec-2026 after EV-001",
+   "method": "GET",
+   "url": "/api/reports/trial-balance?asOf=2026-12-31",
+   "status": 200,
+   "answer": {
+    "asOf": "2026-12-31",
+    "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+    "as_of": "2026-12-31",
+    "rows": [
+     {
+      "account_id": "a1468a7e-80e8-57ef-8d95-f8138240ec62",
+      "name": "Cost of Goods Sold",
+      "nature": "expense",
+      "code": null,
+      "group_id": null,
+      "group_name": "ungrouped",
+      "statement_line": null,
+      "active": true,
+      "debit": "9000.00",
+      "credit": null
+     },
+     {
+      "account_id": "acc39f9c-7397-56cb-900e-e19619feb028",
+      "name": "HDFC Bank",
+      "nature": "asset",
+      "code": null,
+      "group_id": null,
+      "group_name": "ungrouped",
+      "statement_line": null,
+      "active": true,
+      "debit": "590000.00",
+      "credit": null
+     },
+     {
+      "account_id": "806019d2-e7d2-5959-90ad-f158d19a0675",
+      "name": "Inventory",
+      "nature": "asset",
+      "code": null,
+      "group_id": null,
+      "group_name": "ungrouped",
+      "statement_line": null,
+      "active": true,
+      "debit": null,
+      "credit": "9000.00"
+     },
+     {
+      "account_id": "aa966ef5-f9f5-59f6-8c35-242ae508baae",
+      "name": "Output CGST",
+      "nature": "liability",
+      "code": null,
+      "group_id": null,
+      "group_name": "ungrouped",
+      "statement_line": null,
+      "active": true,
+      "debit": null,
+      "credit": "94500.00"
+     },
+     {
+      "account_id": "aa88f665-17b5-5222-9bb9-667e83f3ec6c",
+      "name": "Output SGST",
+      "nature": "liability",
+      "code": null,
+      "group_id": null,
+      "group_name": "ungrouped",
+      "statement_line": null,
+      "active": true,
+      "debit": null,
+      "credit": "94500.00"
+     },
+     {
+      "account_id": "739ed2de-6a6a-540d-b2ff-df14117eb2de",
+      "name": "Sales Returns",
+      "nature": "income",
+      "code": null,
+      "group_id": null,
+      "group_name": "ungrouped",
+      "statement_line": null,
+      "active": true,
+      "debit": "10000.00",
+      "credit": null
+     },
+     {
+      "account_id": "4319fa8c-e5fa-5708-add5-a68ba46cc31e",
+      "name": "Sales – Domestic",
+      "nature": "income",
+      "code": null,
+      "group_id": null,
+      "group_name": "ungrouped",
+      "statement_line": null,
+      "active": true,
+      "debit": null,
+      "credit": "1049000.00"
+     },
+     {
+      "account_id": "e64eac07-390b-58bf-bf3f-457e634805c9",
+      "name": "Sales – Export",
+      "nature": "income",
+      "code": null,
+      "group_id": null,
+      "group_name": "ungrouped",
+      "statement_line": null,
+      "active": true,
+      "debit": null,
+      "credit": "1000.00"
+     },
+     {
+      "account_id": "f5ff1990-4be9-51a8-a7d4-0fc99b7add16",
+      "name": "Trade Receivables",
+      "nature": "asset",
+      "code": null,
+      "group_id": null,
+      "group_name": "ungrouped",
+      "statement_line": null,
+      "active": true,
+      "debit": "639000.00",
+      "credit": null,
+      "parties": [
+       {
+        "name": "Ganesh Engineering",
+        "debit": "639000.00",
+        "credit": null
+       }
+      ]
+     }
+    ],
+    "total_debit": "1248000.00",
+    "total_credit": "1248000.00",
+    "from": "GET /accounting-core/books/{id}/trial-balance, counterparty-totals",
+    "missing": []
+   }
+  },
+  {
+   "n": 7,
+   "what": "Cancel EV-001 (X)",
+   "method": "POST",
+   "url": "/api/sales-vouchers/5dcc5ae7-6605-4ef1-a939-9566cd6b218c/cancel",
+   "body": {
+    "reason": "T23 diagnostic"
+   },
+   "status": 200,
+   "answer": {
+    "id": "5dcc5ae7-6605-4ef1-a939-9566cd6b218c",
+    "stage": "cancelled",
+    "number": "SI/26-27/0005",
+    "document": {
+     "document_id": "5dcc5ae7-6605-4ef1-a939-9566cd6b218c",
+     "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+     "kind": "invoice",
+     "status": "cancelled",
+     "own_party_id": "852e36a7-7b30-5886-a207-813198a2f620",
+     "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+     "ship_to_party_id": null,
+     "document_date": "2026-12-15",
+     "due_date": "2027-01-14",
+     "currency": "INR",
+     "amounts_are": "exclusive",
+     "place_of_supply": "29",
+     "own_gstin": "29AAECU0000U1Z1",
+     "counterparty_gstin": "29AAECG0000G1Z8",
+     "taxable": "500000.00",
+     "tax": "90000.00",
+     "total": "590000.00",
+     "number": "SI/26-27/0005",
+     "against_document_id": null,
+     "journal_entry_id": "9803d795-bda0-48bd-8f72-c5e9486de6e0",
+     "reversal_entry_id": "965ef852-78b3-4aab-974f-d167f9e1093b",
+     "made_by": "accounts.executive",
+     "approved_by": "policy:company-auto-approve",
+     "source_app": "tally_maker",
+     "source_key": "7d2f0c1e-1111-4a2b-9c3d-0000000000b1",
+     "narration": "Event 001 (T23 diagnostic)",
+     "reason": null,
+     "version": 3,
+     "details": {
+      "voucher_type": "Sales",
+      "credit_period": "30 Days"
+     },
+     "lines": [
+      {
+       "against_line_id": null,
+       "item_id": "ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
+       "quantity": "100.0000",
+       "rate": "5000.0000",
+       "discount": null,
+       "taxable": "500000.00",
+       "tax_code_id": "9c7ea88c-223d-5b81-bf3c-2ed5acb5cfcf",
+       "tax": {
+        "cgst": "45000.00",
+        "sgst": "45000.00"
+       },
+       "income_kind": "goods",
+       "income_account_id": "4319fa8c-e5fa-5708-add5-a68ba46cc31e",
+       "details": {
+        "hsn": "8481",
+        "unit": "NOS"
+       },
+       "document_line_id": "7f450d62-e61a-4d01-9b85-eedee1c55633",
+       "line_no": 1
+      }
+     ]
+    },
+    "reversal": {
+     "journal_entry_id": "965ef852-78b3-4aab-974f-d167f9e1093b",
+     "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+     "entry_date": "2026-12-15",
+     "source": "event",
+     "source_app": "tally_maker",
+     "source_key": null,
+     "source_doc_type": "invoice",
+     "source_doc_no": "SI/26-27/0005",
+     "source_refs": [],
+     "event_type": null,
+     "rule_version": null,
+     "facts": {},
+     "made_by": "accounts.executive",
+     "approved_by": "policy:company-auto-approve",
+     "narration": "Reversal: Cancelled: T23 diagnostic",
+     "reverses_entry_id": "9803d795-bda0-48bd-8f72-c5e9486de6e0",
+     "reversal_reason": "Cancelled: T23 diagnostic",
+     "possible_duplicate_of": null,
+     "to_suspense": false,
+     "lines": [
+      {
+       "line_no": 1,
+       "account_id": "f5ff1990-4be9-51a8-a7d4-0fc99b7add16",
+       "account_name": "Trade Receivables",
+       "side": "credit",
+       "amount": "590000.00",
+       "subledger_party_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+       "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+       "tags": null,
+       "note": "SI/26-27/0005",
+       "bill": {
+        "reference": "SI/26-27/0005",
+        "own_date": "2026-12-15",
+        "due_date": "2027-01-14"
+       },
+       "details": {
+        "voucher_type": "Sales",
+        "credit_period": "30 Days"
+       }
+      },
+      {
+       "line_no": 2,
+       "account_id": "4319fa8c-e5fa-5708-add5-a68ba46cc31e",
+       "account_name": "Sales – Domestic",
+       "side": "debit",
+       "amount": "500000.00",
+       "subledger_party_id": null,
+       "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+       "tags": null,
+       "note": "Hydraulic Valve",
+       "bill": null,
+       "details": {
+        "hsn": "8481",
+        "unit": "NOS"
+       }
+      },
+      {
+       "line_no": 3,
+       "account_id": "aa966ef5-f9f5-59f6-8c35-242ae508baae",
+       "account_name": "Output CGST",
+       "side": "debit",
+       "amount": "45000.00",
+       "subledger_party_id": null,
+       "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+       "tags": null,
+       "note": "9% CGST",
+       "bill": null,
+       "details": {}
+      },
+      {
+       "line_no": 4,
+       "account_id": "aa88f665-17b5-5222-9bb9-667e83f3ec6c",
+       "account_name": "Output SGST",
+       "side": "debit",
+       "amount": "45000.00",
+       "subledger_party_id": null,
+       "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+       "tags": null,
+       "note": "9% SGST",
+       "bill": null,
+       "details": {}
+      }
+     ]
+    },
+    "goods": {
+     "status": "moved",
+     "movements": [
+      {
+       "stock_movement_id": "cac3ce83-4842-4908-b4ea-d9b25cfd385b",
+       "item_id": "ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
+       "quantity": "100",
+       "journal_entry_id": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "n": 8,
+   "what": "Cancel again",
+   "method": "POST",
+   "url": "/api/sales-vouchers/5dcc5ae7-6605-4ef1-a939-9566cd6b218c/cancel",
+   "body": {
+    "reason": "T23 diagnostic"
+   },
+   "status": 200,
+   "answer": {
+    "id": "5dcc5ae7-6605-4ef1-a939-9566cd6b218c",
+    "stage": "cancelled",
+    "number": "SI/26-27/0005",
+    "document": {
+     "document_id": "5dcc5ae7-6605-4ef1-a939-9566cd6b218c",
+     "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+     "kind": "invoice",
+     "status": "cancelled",
+     "own_party_id": "852e36a7-7b30-5886-a207-813198a2f620",
+     "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+     "ship_to_party_id": null,
+     "document_date": "2026-12-15",
+     "due_date": "2027-01-14",
+     "currency": "INR",
+     "amounts_are": "exclusive",
+     "place_of_supply": "29",
+     "own_gstin": "29AAECU0000U1Z1",
+     "counterparty_gstin": "29AAECG0000G1Z8",
+     "taxable": "500000.00",
+     "tax": "90000.00",
+     "total": "590000.00",
+     "number": "SI/26-27/0005",
+     "against_document_id": null,
+     "journal_entry_id": "9803d795-bda0-48bd-8f72-c5e9486de6e0",
+     "reversal_entry_id": "965ef852-78b3-4aab-974f-d167f9e1093b",
+     "made_by": "accounts.executive",
+     "approved_by": "policy:company-auto-approve",
+     "source_app": "tally_maker",
+     "source_key": "7d2f0c1e-1111-4a2b-9c3d-0000000000b1",
+     "narration": "Event 001 (T23 diagnostic)",
+     "reason": null,
+     "version": 3,
+     "details": {
+      "voucher_type": "Sales",
+      "credit_period": "30 Days"
+     },
+     "lines": [
+      {
+       "against_line_id": null,
+       "item_id": "ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
+       "quantity": "100.0000",
+       "rate": "5000.0000",
+       "discount": null,
+       "taxable": "500000.00",
+       "tax_code_id": "9c7ea88c-223d-5b81-bf3c-2ed5acb5cfcf",
+       "tax": {
+        "cgst": "45000.00",
+        "sgst": "45000.00"
+       },
+       "income_kind": "goods",
+       "income_account_id": "4319fa8c-e5fa-5708-add5-a68ba46cc31e",
+       "details": {
+        "hsn": "8481",
+        "unit": "NOS"
+       },
+       "document_line_id": "7f450d62-e61a-4d01-9b85-eedee1c55633",
+       "line_no": 1
+      }
+     ]
+    },
+    "reversal": {
+     "journal_entry_id": "965ef852-78b3-4aab-974f-d167f9e1093b",
+     "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+     "entry_date": "2026-12-15",
+     "source": "event",
+     "source_app": "tally_maker",
+     "source_key": null,
+     "source_doc_type": "invoice",
+     "source_doc_no": "SI/26-27/0005",
+     "source_refs": [],
+     "event_type": null,
+     "rule_version": null,
+     "facts": {},
+     "made_by": "accounts.executive",
+     "approved_by": "policy:company-auto-approve",
+     "narration": "Reversal: Cancelled: T23 diagnostic",
+     "reverses_entry_id": "9803d795-bda0-48bd-8f72-c5e9486de6e0",
+     "reversal_reason": "Cancelled: T23 diagnostic",
+     "possible_duplicate_of": null,
+     "to_suspense": false,
+     "lines": [
+      {
+       "line_no": 1,
+       "account_id": "f5ff1990-4be9-51a8-a7d4-0fc99b7add16",
+       "account_name": "Trade Receivables",
+       "side": "credit",
+       "amount": "590000.00",
+       "subledger_party_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+       "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+       "tags": null,
+       "note": "SI/26-27/0005",
+       "bill": {
+        "reference": "SI/26-27/0005",
+        "own_date": "2026-12-15",
+        "due_date": "2027-01-14"
+       },
+       "details": {
+        "voucher_type": "Sales",
+        "credit_period": "30 Days"
+       }
+      },
+      {
+       "line_no": 2,
+       "account_id": "4319fa8c-e5fa-5708-add5-a68ba46cc31e",
+       "account_name": "Sales – Domestic",
+       "side": "debit",
+       "amount": "500000.00",
+       "subledger_party_id": null,
+       "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+       "tags": null,
+       "note": "Hydraulic Valve",
+       "bill": null,
+       "details": {
+        "hsn": "8481",
+        "unit": "NOS"
+       }
+      },
+      {
+       "line_no": 3,
+       "account_id": "aa966ef5-f9f5-59f6-8c35-242ae508baae",
+       "account_name": "Output CGST",
+       "side": "debit",
+       "amount": "45000.00",
+       "subledger_party_id": null,
+       "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+       "tags": null,
+       "note": "9% CGST",
+       "bill": null,
+       "details": {}
+      },
+      {
+       "line_no": 4,
+       "account_id": "aa88f665-17b5-5222-9bb9-667e83f3ec6c",
+       "account_name": "Output SGST",
+       "side": "debit",
+       "amount": "45000.00",
+       "subledger_party_id": null,
+       "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+       "tags": null,
+       "note": "9% SGST",
+       "bill": null,
+       "details": {}
+      }
+     ]
+    },
+    "goods": {
+     "status": "moved",
+     "movements": [
+      {
+       "stock_movement_id": "cac3ce83-4842-4908-b4ea-d9b25cfd385b",
+       "item_id": "ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
+       "quantity": "100.0000",
+       "journal_entry_id": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "n": 9,
+   "what": "F11: perpetual",
+   "method": "POST",
+   "url": "/api/company/features",
+   "body": {
+    "features": {
+     "maintain_accounts": true,
+     "bill_wise_entry": true,
+     "maintain_inventory": true,
+     "integrate_accounts_inventory": true,
+     "gst": true
+    }
+   },
+   "status": 200,
+   "answer": {
+    "engine": {
+     "sent": true,
+     "route": "PUT /accounting-inventory/settings/{book_id}",
+     "stock_method": "perpetual",
+     "status": 200
+    },
+    "notSaved": []
+   }
+  },
+  {
+   "n": 10,
+   "what": "Accept 2 valves on perpetual (GOODS_OUT_PERPETUAL=on)",
+   "method": "POST",
+   "url": "/api/sales-vouchers",
+   "body": {
+    "date": "2026-12-16",
+    "debtorAccountId": "dcd8f864-487a-52aa-81dd-35036b56a146",
+    "salesLedgerCode": "4319fa8c-e5fa-5708-add5-a68ba46cc31e",
+    "creditDays": 30,
+    "items": [
+     {
+      "itemCode": "ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
+      "qty": 2,
+      "rate": 5000
+     }
+    ],
+    "narration": "Event 001 (T23 diagnostic)",
+    "sourceKey": "7d2f0c1e-1111-4a2b-9c3d-0000000000b2"
+   },
+   "status": 200,
+   "answer": {
+    "id": "be98232c-9299-43bf-b421-870a34a25690",
+    "stage": "posted",
+    "number": "SI/26-27/0006",
+    "document": {
+     "document_id": "be98232c-9299-43bf-b421-870a34a25690",
+     "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+     "kind": "invoice",
+     "status": "approved",
+     "own_party_id": "852e36a7-7b30-5886-a207-813198a2f620",
+     "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+     "ship_to_party_id": null,
+     "document_date": "2026-12-16",
+     "due_date": "2027-01-15",
+     "currency": "INR",
+     "amounts_are": "exclusive",
+     "place_of_supply": "29",
+     "own_gstin": "29AAECU0000U1Z1",
+     "counterparty_gstin": "29AAECG0000G1Z8",
+     "taxable": "10000.00",
+     "tax": "1800.00",
+     "total": "11800.00",
+     "number": "SI/26-27/0006",
+     "against_document_id": null,
+     "journal_entry_id": "dedab8ba-4062-47d5-a725-cafee1c5a6dc",
+     "reversal_entry_id": null,
+     "made_by": "accounts.executive",
+     "approved_by": "policy:company-auto-approve",
+     "source_app": "tally_maker",
+     "source_key": "7d2f0c1e-1111-4a2b-9c3d-0000000000b2",
+     "narration": "Event 001 (T23 diagnostic)",
+     "reason": null,
+     "version": 2,
+     "details": {
+      "voucher_type": "Sales",
+      "credit_period": "30 Days"
+     },
+     "lines": [
+      {
+       "against_line_id": null,
+       "item_id": "ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
+       "quantity": "2.0000",
+       "rate": "5000.0000",
+       "discount": null,
+       "taxable": "10000.00",
+       "tax_code_id": "9c7ea88c-223d-5b81-bf3c-2ed5acb5cfcf",
+       "tax": {
+        "cgst": "900.00",
+        "sgst": "900.00"
+       },
+       "income_kind": "goods",
+       "income_account_id": "4319fa8c-e5fa-5708-add5-a68ba46cc31e",
+       "details": {
+        "hsn": "8481",
+        "unit": "NOS"
+       },
+       "document_line_id": "c5621bbe-5de8-4c0a-8973-d7c2e11a9c7d",
+       "line_no": 1
+      }
+     ]
+    },
+    "entry": {
+     "journal_entry_id": "dedab8ba-4062-47d5-a725-cafee1c5a6dc",
+     "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+     "entry_date": "2026-12-16",
+     "source": "event",
+     "source_app": "tally_maker",
+     "source_key": "be98232c-9299-43bf-b421-870a34a25690",
+     "source_doc_type": "invoice",
+     "source_doc_no": "SI/26-27/0006",
+     "source_refs": [],
+     "event_type": "invoice_approved",
+     "rule_version": 2,
+     "facts": {
+      "cgst": "900.00",
+      "igst": "0.00",
+      "sgst": "900.00",
+      "total": "11800.00",
+      "due_date": "2027-01-15",
+      "tax_type": "cgst_sgst",
+      "own_gstin": "29AAECU0000U1Z1",
+      "invoice_no": "SI/26-27/0006",
+      "income_parts": [
+       {
+        "cgst": "900.00",
+        "igst": "0.00",
+        "kind": "goods",
+        "sgst": "900.00",
+        "account": "4319fa8c-e5fa-5708-add5-a68ba46cc31e",
+        "taxable": "10000.00"
+       }
+      ],
+      "invoice_date": "2026-12-16",
+      "taxable_value": "10000.00",
+      "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+      "place_of_supply": "29",
+      "counterparty_gstin": "29AAECG0000G1Z8"
+     },
+     "made_by": "accounts.executive",
+     "approved_by": "policy:company-auto-approve",
+     "narration": "Event 001 (T23 diagnostic)",
+     "reverses_entry_id": null,
+     "reversal_reason": null,
+     "possible_duplicate_of": null,
+     "to_suspense": false,
+     "lines": [
+      {
+       "line_no": 1,
+       "account_id": "f5ff1990-4be9-51a8-a7d4-0fc99b7add16",
+       "account_name": "Trade Receivables",
+       "side": "debit",
+       "amount": "11800.00",
+       "subledger_party_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+       "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+       "tags": null,
+       "note": "SI/26-27/0006",
+       "bill": {
+        "reference": "SI/26-27/0006",
+        "own_date": "2026-12-16",
+        "due_date": "2027-01-15"
+       },
+       "details": {
+        "voucher_type": "Sales",
+        "credit_period": "30 Days"
+       }
+      },
+      {
+       "line_no": 2,
+       "account_id": "4319fa8c-e5fa-5708-add5-a68ba46cc31e",
+       "account_name": "Sales – Domestic",
+       "side": "credit",
+       "amount": "10000.00",
+       "subledger_party_id": null,
+       "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+       "tags": null,
+       "note": "Hydraulic Valve",
+       "bill": null,
+       "details": {
+        "hsn": "8481",
+        "unit": "NOS"
+       }
+      },
+      {
+       "line_no": 3,
+       "account_id": "aa966ef5-f9f5-59f6-8c35-242ae508baae",
+       "account_name": "Output CGST",
+       "side": "credit",
+       "amount": "900.00",
+       "subledger_party_id": null,
+       "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+       "tags": null,
+       "note": "9% CGST",
+       "bill": null,
+       "details": {}
+      },
+      {
+       "line_no": 4,
+       "account_id": "aa88f665-17b5-5222-9bb9-667e83f3ec6c",
+       "account_name": "Output SGST",
+       "side": "credit",
+       "amount": "900.00",
+       "subledger_party_id": null,
+       "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+       "tags": null,
+       "note": "9% SGST",
+       "bill": null,
+       "details": {}
+      }
+     ]
+    },
+    "goods": {
+     "status": "moved",
+     "movements": [
+      {
+       "stock_movement_id": "991b7b5b-7292-4a7a-aed6-5c83a2d38b69",
+       "item_id": "ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
+       "quantity": "-2",
+       "journal_entry_id": "e6508813-9c73-4928-97c9-b74a56f7159a"
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

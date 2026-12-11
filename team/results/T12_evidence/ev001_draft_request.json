@@ -1,0 +1,40 @@
+{
+ "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+ "kind": "invoice",
+ "own_party_id": "852e36a7-7b30-5886-a207-813198a2f620",
+ "counterparty_id": "dcd8f864-487a-52aa-81dd-35036b56a146",
+ "document_date": "2026-12-02",
+ "due_date": "2027-01-01",
+ "place_of_supply": "29",
+ "own_gstin": "29AAECU0000U1Z1",
+ "counterparty_gstin": "29AAECG0000G1Z8",
+ "made_by": "t12_maker",
+ "source_app": "tally_maker",
+ "lines": [
+  {
+   "item_id": "ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
+   "quantity": "100",
+   "rate": "5000.00",
+   "taxable": "500000.00",
+   "tax_code_id": "9c7ea88c-223d-5b81-bf3c-2ed5acb5cfcf",
+   "tax": {
+    "cgst": "45000.00",
+    "sgst": "45000.00"
+   },
+   "income_kind": "goods",
+   "income_account_id": "4319fa8c-e5fa-5708-add5-a68ba46cc31e",
+   "details": {
+    "hsn": "8481",
+    "unit": "Nos",
+    "godown": "Main Location"
+   }
+  }
+ ],
+ "details": {
+  "voucher_type": "Sales",
+  "payment_terms": "Net 30",
+  "order_ref": "SO 0391"
+ },
+ "source_key": "t12-ev001-f98e5ac-0001",
+ "narration": "Being goods sold to Ganesh Engineering against SO 0391"
+}

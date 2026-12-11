@@ -3,7 +3,7 @@
 // server's business; the screen only sends what was typed or picked.
 import { useEffect, useState } from 'react';
 import { type Company, currentCompanyDb, get, post, put, setCompanyDb } from '../api';
-import { Done, Field, Panel, Problem, useLoad, useSave } from '../ui';
+import { Done, Field, NotSaved, Panel, Problem, useLoad, useSave } from '../ui';
 import { compact, SendsPanel } from './sends';
 
 type State = { gst_code: string; display_name: string };
@@ -42,6 +42,7 @@ export function CompanyScreen({ onDone }: { onDone: () => void }) {
     ).then((r) => r && setTimeout(onDone, 1200));
   return (
     <Panel title="Company Creation" sub="Alt+K > Create" busy={s.busy} onSave={accept}>
+      <NotSaved>P&amp;C has no route to create a company (E12: who creates companies for apps that are not HR is with the team lead). UAT Valves already exists: pick it with F3.</NotSaved>
       <div className="split">
         <div>
           <Field label="Company Name">
@@ -170,6 +171,7 @@ export function GstScreen({ onDone }: { onDone: () => void }) {
     ).then((r) => r && setTimeout(onDone, 1200));
   return (
     <Panel title={altering ? 'GST Registration Alteration' : 'GST Registration'} sub={altering ? 'Alter > Statutory Masters' : 'Create > Statutory Masters'} busy={s.busy} onSave={accept}>
+      <NotSaved>The GSTIN is read from P&amp;C; a GST registration is set up through the engine's setup routes (E15, next week).</NotSaved>
       <Field label="Registration status"><input value="Active" readOnly /></Field>
       <div className="split">
         <div>

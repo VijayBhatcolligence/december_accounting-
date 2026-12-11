@@ -1,0 +1,115 @@
+ M .gitignore
+ M 03_tally/fields/00_pnc_alignment.md
+ M 04_engine/README.md
+ M 04_engine/er/accounting_core_er.html
+ M 04_engine/tools/er_page/api_part.js
+ M 04_engine/tools/er_page/be_flow.json
+ M 04_engine/tools/er_page/be_flow.py
+ M 04_engine/tools/er_page/be_openapi.json
+ M 04_engine/tools/er_page/er_tpl_accounting_core.html
+ M 04_engine/tools/er_page/mk_api.py
+ M 04_engine/tools/er_page/mk_tpl_ac.py
+ M 06_gaps/ui_next_part.md
+ M README.md
+ M app/.env.example
+ M app/README.md
+ D app/clean_demo.cmd
+ M app/package.json
+ M app/server/package.json
+ M app/server/src/app.ts
+ M app/server/src/config.ts
+ D app/server/src/db/clean_demo.ts
+ D app/server/src/db/localdb.ts
+ D app/server/src/db/migrate.ts
+ D app/server/src/db/migrations/0001_core_schema_rev19.sql
+ D app/server/src/db/migrations/0002_tally_maker.sql
+ D app/server/src/db/migrations/0003_reference.sql
+ D app/server/src/db/migrations/0004_vouchers_billwise.sql
+ D app/server/src/db/migrations/0005_masters_fields.sql
+ D app/server/src/db/migrations/0006_voucher_fields.sql
+ D app/server/src/db/migrations/0007_no_duplicates.sql
+ D app/server/src/db/migrations/0008_pl_ledger_primary.sql
+ D app/server/src/db/migrations/0009_unit_uqc_optional.sql
+ D app/server/src/db/migrations/0010_event001_tally_fields.sql
+ D app/server/src/db/migrations/0011_engine_v01.sql
+ D app/server/src/db/migrations/0012_tally_alter_cancel.sql
+ D app/server/src/db/migrations/0013_tally_bill_name_warns.sql
+ D app/server/src/db/pool.ts
+ M app/server/src/main.ts
+ D app/server/src/modules/chart/chart.service.ts
+ D app/server/src/modules/company/companies.ts
+ D app/server/src/modules/company/company.service.ts
+ D app/server/src/modules/engine/adapter.ts
+ D app/server/src/modules/engine/client.ts
+ D app/server/src/modules/engine/entry.ts
+ D app/server/src/modules/inspect/inspect.service.ts
+ D app/server/src/modules/inventory/inventory.service.ts
+ D app/server/src/modules/journal/journal.service.ts
+ D app/server/src/modules/parties/parties.service.ts
+ D app/server/src/modules/reports/reports.service.ts
+ D app/server/src/modules/routes.ts
+ D app/server/src/modules/sales/sales.calc.ts
+ D app/server/src/modules/sales/sales.service.ts
+ D app/server/src/modules/vouchers/document_detail.ts
+ D app/server/src/modules/vouchers/vouchers.service.ts
+ D app/server/src/shared/dates.ts
+ M app/server/src/shared/errors.ts
+ D app/server/src/shared/gstin.ts
+ D app/server/src/shared/http.ts
+ D app/server/src/shared/money.ts
+ D app/server/test/a1.e2e.test.ts
+ D app/server/test/companies.e2e.test.ts
+ D app/server/test/engine.e2e.test.ts
+ D app/server/test/event001.e2e.test.ts
+ D app/server/test/event002_003.e2e.test.ts
+ M app/server/test/fake_engine.ts
+ D app/server/test/fake_engine_server.ts
+ D app/server/test/ganesh.e2e.test.ts
+ D app/server/test/sales.calc.test.ts
+ M app/server/vitest.config.ts
+ M app/start.cmd
+ M app/web/src/App.tsx
+ M app/web/src/api.ts
+ M app/web/src/scope.ts
+ M app/web/src/screens/Approvals.tsx
+ M app/web/src/screens/CompanyScreen.tsx
+ M app/web/src/screens/CreateMenu.tsx
+ M app/web/src/screens/DayBook.tsx
+ M app/web/src/screens/EngineScreen.tsx
+ M app/web/src/screens/Inventory.tsx
+ M app/web/src/screens/LedgerScreen.tsx
+ M app/web/src/screens/OtherVouchers.tsx
+ M app/web/src/screens/SalesVoucher.tsx
+ M app/web/src/screens/TrialBalance.tsx
+ M app/web/src/screens/VoucherTypeScreen.tsx
+ M app/web/src/screens/sends.tsx
+ M app/web/src/screens/voucherParts.tsx
+ M app/web/src/styles.css
+ M app/web/src/ui.tsx
+ M daily/2026-12-09.md
+ M daily/README.md
+ M docs/parties_contacts/00_pnc_what_we_have.md
+ M docs/parties_contacts/README.md
+?? 03_tally/ui_check/2026-12-10/
+?? 04_engine/tools/er_page/add_our_app.py
+?? 04_engine/tools/er_page/add_screen_view.py
+?? 04_engine/tools/er_page/pc_tables.json
+?? 04_engine/tools/er_page/pc_write_probe.json
+?? 04_engine/tools/er_page/pc_write_probe.py
+?? 04_engine/tools/er_page/screen_fields.json
+?? app/server/src/bridge/
+?? app/server/src/engine/
+?? app/server/src/routes.ts
+?? app/server/src/shared/reference.ts
+?? app/server/test/event001.test.ts
+?? app/server/test/event002_003.test.ts
+?? app/server/test/event004_005.test.ts
+?? app/server/test/event008_010.test.ts
+?? app/server/test/fixtures/be_flow_f98e5ac.json
+?? app/web/src/screens/NoteVoucher.tsx
+?? backend_own/
+?? daily/2026-12-10.md
+?? deliverables/aryan/event-001/variants/
+?? docs/parties_contacts/02_engine_pnc_write_api.md
+?? external/
+?? team/

@@ -6,7 +6,7 @@
 // The screen sends the voucher; every number that reaches the books is checked or worked out on the server.
 import { useEffect, useState } from 'react';
 import { get, inr, post, showDate, type Item, type Ledger, type UserCode } from '../api';
-import { Done, Field, Panel, Problem, useLoad, useSave } from '../ui';
+import { Done, Field, NotSaved, Panel, Problem, useLoad, useSave } from '../ui';
 import { BankAllocationPart, blankBankAlloc, blankDispatch, blankOrder, DispatchPart, dispatchBody, OrderDetailsPart, PartyDetailsPart } from './voucherParts';
 
 export type OtherType = 'receipt' | 'journal' | 'credit_note' | 'debit_note' | 'sales_order' | 'delivery_note';
@@ -20,12 +20,20 @@ export const OTHER_TITLE: Record<OtherType, { name: string; key: string }> = {
 };
 
 interface Bill { billName: string; billDate: string | null; dueDate: string | null; pending: number; kind: string }
+// Our app keeps nothing (9-Dec): these vouchers are shown as Tally has them, but have no place in the engine yet.
+const NOT_SAVED_WHY: Record<string, string> = {
+  sales_order: 'The engine has no sales order document yet (E19, asked of Aryan). The screen works as Tally; Accept is refused.',
+  credit_note: 'A later event (Event 003).', debit_note: 'A later event; debit notes are coming in the engine.', receipt: 'A later event.', journal: 'A later event.',
+};
+
 interface Inv { id: string; invoice_no: string; date: string; debtor_account_id: string; document_type: string; stage: string; total: number }
 interface Vch { id: string; no: string; order_no: string | null; date: string; type: string; debtor_account_id: string }
 type Row = { side: 'Dr' | 'Cr'; target: string; amount: string; billType: string; billName: string };
-type ItemRow = { itemCode: string; qty: string; rate: string };
+type ItemRow = { itemCode: string; qty: string; rate: string; dueOn?: string }; // dueOn: Sales Order, per item (Tally "Due on")
 
-const today = (t: OtherType) => (t === 'sales_order' || t === 'receipt' ? '2026-11-01' : t === 'credit_note' || t === 'debit_note' ? '2026-12-01' : '2026-11-02');
+// Sales Order and Delivery Note start at today's date, as F8 Sales does: the engine's sample book has April–November closed (E2, Aryan 9-Dec)
+const todayLocal = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+const today = (t: OtherType) => (t === 'sales_order' || t === 'delivery_note' || t === 'receipt' || t === 'journal' ? todayLocal() : '2026-12-01');
 
 /** Tally asks before a voucher of an inactive type can be entered: "You need to activate the Sales Order voucher type.
  *  Activate now?" (frame 472). Sales Order and Delivery Note ship inactive. Yes activates it for good. */
@@ -58,7 +66,7 @@ function OtherVoucherForm({ type, user }: { type: OtherType; user: UserCode }) {
   const s = useSave();
   const parties = ledgers.data?.filter((l) => l.source === 'customer') ?? [];
   const salesLedgers = ledgers.data?.filter((l) => l.group_code === 'SALES') ?? [];
-  const [h, setH] = useState({ date: today(type), no: '', party: '', narration: '', invoiceId: '', ledgerCode: '', orderId: '', value: '', dueOn: today(type) });
+  const [h, setH] = useState({ date: today(type), no: '', party: '', narration: '', invoiceId: '', ledgerCode: '', orderId: '', value: '' });
   const [order, setOrder] = useState(blankOrder);
   const [dispatch, setDispatch] = useState(blankDispatch);
   const [bankAlloc, setBankAlloc] = useState(blankBankAlloc);
@@ -88,13 +96,24 @@ function OtherVoucherForm({ type, user }: { type: OtherType; user: UserCode }) {
     if (partyInvoices[0] && !partyInvoices.find((i) => i.id === h.invoiceId)) setH((x) => ({ ...x, invoiceId: partyInvoices[0].id }));
   }, [invoices.data, h.party]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Tally fills Mode/Terms of Payment from the party's credit days (9-Dec run: "30 Days" on the order and the delivery note)
+  useEffect(() => {
+    if (type !== 'sales_order' && type !== 'delivery_note') return;
+    const days = parties.find((p) => p.debtor_account_id === h.party)?.credit_days;
+    setOrder((o) => ({ ...o, termsOfPayment: days ? `${days} Days` : '' }));
+  }, [h.party, ledgers.data]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Tally's "Current balance" under the party and the sales ledger (so_new_01, dn_01)
+  const balances = useLoad(() => (h.date ? get<Record<string, { balance: number }>>(`/api/reports/ledger-balances?asOf=${h.date}${h.party ? `&party=${h.party}` : ''}`) : Promise.resolve({} as Record<string, { balance: number }>)), [h.date, h.party, s.ok]);
+  const balanceOf = (name?: string) => { const b = name ? balances.data?.[name]?.balance : undefined; return b ? `${inr(Math.abs(b))} ${b > 0 ? 'Dr' : 'Cr'}` : ''; };
+  const isOrderOrNote = type === 'sales_order' || type === 'delivery_note';
+
   const isLedgerVoucher = type === 'receipt' || type === 'journal';
   const isItemVoucher = type === 'sales_order' || type === 'delivery_note' || type === 'credit_note';
   const drTotal = rows.filter((r) => r.side === 'Dr').reduce((a, r) => a + Number(r.amount || 0), 0);
   const crTotal = rows.filter((r) => r.side === 'Cr').reduce((a, r) => a + Number(r.amount || 0), 0);
 
   function body() {
-    const its = itemRows.filter((r) => r.itemCode && Number(r.qty) > 0).map((r) => ({ itemCode: r.itemCode, qty: Number(r.qty), rate: Number(r.rate || 0), ...(type === 'sales_order' ? { dueOn: h.dueOn } : {}) }));
+    const its = itemRows.filter((r) => r.itemCode && Number(r.qty) > 0).map((r) => ({ itemCode: r.itemCode, qty: Number(r.qty), rate: Number(r.rate || 0), ...(type === 'sales_order' ? { dueOn: r.dueOn || h.date } : {}) }));
     const base = { type, date: h.date, voucherNo: h.no || undefined, narration: h.narration || undefined };
     const bankLine = rows.findIndex((r) => r.target.startsWith('L:') && ledgers.data?.find((l) => l.code === r.target.slice(2))?.group_code === 'BANK' && Number(r.amount) > 0);
     if (isLedgerVoucher)
@@ -123,7 +142,7 @@ function OtherVoucherForm({ type, user }: { type: OtherType; user: UserCode }) {
       };
     return {
       ...base, debtorAccountId: h.party, items: its, salesLedgerCode: h.ledgerCode || undefined,
-      details: { orderNo: order.orderNo, termsOfPayment: order.termsOfPayment || undefined, otherReferences: order.otherReferences || undefined, termsOfDelivery: order.termsOfDelivery || undefined, dispatch: d },
+      details: { orderNo: order.orderNo.trim() || undefined, termsOfPayment: order.termsOfPayment || undefined, otherReferences: order.otherReferences || undefined, termsOfDelivery: order.termsOfDelivery || undefined, dispatch: d },
     };
   }
 
@@ -135,8 +154,10 @@ function OtherVoucherForm({ type, user }: { type: OtherType; user: UserCode }) {
           }),
           (r) => `Saved Debit Note ${r.tallyNo} (${r.noteNo}): ${inr(r.calc.taxable)} + CGST ${inr(r.calc.cgst)} + SGST ${inr(r.calc.sgst)} = ${inr(r.calc.total)} (GST worked out by the server). ${r.stage === 'posted' ? 'Posted to the books.' : 'It waits in Approvals.'}`,
         )
-      : s.save(() => post<{ no: string; stage: string }>('/api/vouchers', body()), (r) =>
-          r.stage === 'recorded' ? `Saved ${t.name} ${r.no}. No ledger is touched (Tally does the same).` : r.stage === 'posted' ? `Saved ${t.name} ${r.no}: posted to the books.` : `Saved ${t.name} ${r.no}. It waits for the Accounts Manager in Approvals.`);
+      : s.save(() => post<{ no: string; stage: string; movements?: { journal_entry_id: string | null }[]; notSaved?: string[] }>('/api/vouchers', body()), (r) =>
+          isLedgerVoucher ? `Saved ${t.name} ${r.no} in the engine: posted as a manual journal.${r.notSaved?.length ? ` Not saved: ${r.notSaved.join('; ')}.` : ''}`
+          : r.movements ? `Saved Delivery Note ${r.no} in the engine: goods out, quantity only (${r.movements.length} stock movement${r.movements.length > 1 ? 's' : ''}).${r.movements.some((m) => m.journal_entry_id) ? ' The book is perpetual, so the engine also posted the cost (Cost of Goods Sold / Inventory); Tally posts no ledger here (E17: set F11 Integrate = No for periodic).' : ' No ledger is touched, as in Tally.'}`
+          : r.stage === 'recorded' ? `Saved ${t.name} ${r.no}. No ledger is touched (Tally does the same).` : r.stage === 'posted' ? `Saved ${t.name} ${r.no}: posted to the books.` : `Saved ${t.name} ${r.no}. It waits for the Accounts Manager in Approvals.`);
 
   if (user !== 'ae')
     return <Panel title={`Voucher Creation: ${t.name}`}><p className="problem">The Accounts Executive records vouchers. Switch to the maker at the top, or approve in Approvals (A).</p></Panel>;
@@ -161,12 +182,20 @@ function OtherVoucherForm({ type, user }: { type: OtherType; user: UserCode }) {
   );
 
   return (
-    <Panel title="Voucher Creation" sub={`${t.name} (${t.key})${type === 'sales_order' || type === 'delivery_note' ? ' · memo: no posting' : ''}`} onSave={accept} busy={s.busy}>
+    // Tally's titles: Sales Order "Order Voucher Creation", Delivery Note "Inventory Voucher Creation" (S2 video t_0013, t_0073;
+    // TA4 O-05), Receipt and Journal "Accounting Voucher Creation" (03_tally/ui_check/2026-12-10/receipt_03; TA4 R-09)
+    <Panel title={type === 'sales_order' ? 'Order Voucher Creation' : type === 'delivery_note' ? 'Inventory Voucher Creation' : 'Accounting Voucher Creation'} sub={`${t.name} (${t.key})${type === 'sales_order' || type === 'delivery_note' ? ' · memo: no posting' : ''}`} onSave={accept} busy={s.busy}>
+      {isLedgerVoucher
+        ? <p className="note">Saved in the engine as a manual journal (POST /accounting-core/entries, source manual, Idempotency-Key header). Ledger lines post as typed. A customer line is Trade Receivables, a control account: the engine takes no manual journal on it and refuses (manual_journal_not_allowed), so EV-005 cannot post yet. No. and Bank Allocations are not saved.</p>
+        : type === 'delivery_note'
+        ? <p className="note">Saved in the engine as goods out, quantity only (POST /accounting-inventory/movements, one per item line). Type the No.: the engine keeps no delivery note series yet. The rate, ledger and Order/Dispatch Details go in the movement's details.</p>
+        : <NotSaved>{NOT_SAVED_WHY[type]}</NotSaved>}
       <div className="voucher-head">
         <Field label="Date"><input type="date" value={h.date} onChange={(e) => setH({ ...h, date: e.target.value })} /></Field>
-        <Field label="No." note="Empty: the next number, as Tally"><input value={h.no} onChange={(e) => setH({ ...h, no: e.target.value })} disabled={type === 'debit_note'} /></Field>
+        <Field label="No." note={type === 'delivery_note' ? 'Type it (DN-1…): no series in the engine yet' : 'Empty: the next number, as Tally'}><input value={h.no} onChange={(e) => setH({ ...h, no: e.target.value })} disabled={type === 'debit_note'} /></Field>
         {(type === 'credit_note' || type === 'debit_note') && <Field label="Voucher mode"><input value={type === 'credit_note' ? 'Item Invoice' : 'Accounting Invoice'} readOnly /></Field>}
         {!isLedgerVoucher && partySelect}
+        {isOrderOrNote && <Field label="Current balance"><output>{balanceOf(h.party)}</output></Field>}
         {(type === 'credit_note' || type === 'debit_note') && invoiceSelect}
         {(type === 'credit_note' || type === 'debit_note' || type === 'sales_order' || type === 'delivery_note') && (
           <Field label={type === 'credit_note' ? 'Sales returns ledger' : 'Sales ledger'}>
@@ -175,25 +204,32 @@ function OtherVoucherForm({ type, user }: { type: OtherType; user: UserCode }) {
             </select>
           </Field>
         )}
+        {isOrderOrNote && <Field label="Current balance"><output>{balanceOf(h.ledgerCode)}</output></Field>}
+        {type === 'sales_order' && <Field label="Order no." note="Empty: the same as No., as Tally fills it"><input value={order.orderNo} onChange={(e) => setOrder({ ...order, orderNo: e.target.value })} /></Field>}
         {type === 'credit_note' && <Field label="Reason (GST)"><input value="01-Sales Return" readOnly /></Field>}
         {type === 'debit_note' && <Field label="Reason (GST)"><input value="Price increase" readOnly /></Field>}
-        {type === 'delivery_note' && (
-          <Field label="Order no(s)" note="Lines come from the order when no item is typed">
-            <select value={h.orderId} onChange={(e) => setH({ ...h, orderId: e.target.value })}>
-              <option value="">Not against an order</option>
-              {partyOrders.map((o) => <option key={o.id} value={o.id}>{o.order_no ?? o.no} · {showDate(o.date)}</option>)}
-            </select>
-          </Field>
-        )}
-        {type === 'sales_order' && <Field label="Due on"><input type="date" value={h.dueOn} onChange={(e) => setH({ ...h, dueOn: e.target.value })} /></Field>}
         {type === 'debit_note' && <Field label="Increase in value (taxable)"><input value={h.value} onChange={(e) => setH({ ...h, value: e.target.value })} inputMode="decimal" placeholder="9500" /></Field>}
       </div>
 
       {!isLedgerVoucher && (
         <div className="subscreens">
-          {type === 'sales_order' && <OrderDetailsPart v={order} on={setOrder} withOrderNo />}
-          {type === 'delivery_note' && !h.orderId && <OrderDetailsPart v={order} on={setOrder} withOrderNo={false} />}
-          {type === 'delivery_note' && h.orderId && <p className="muted">Order Details are taken from the order (Order no., Mode/Terms of Payment, Other References), as Tally does.</p>}
+          {/* Tally: the order's Order no. is on the voucher head; its Order Details sub-screen has the terms (so_new_02) */}
+          {type === 'sales_order' && <OrderDetailsPart v={order} on={setOrder} withOrderNo={false} />}
+          {/* Tally: the delivery note's Order Details start with Order No(s) (dn_01: Not Applicable in variant 001c) */}
+          {type === 'delivery_note' && (
+            <fieldset className="subscreen">
+              <legend>Order Details</legend>
+              <Field label="Order No(s)">
+                <select value={h.orderId} onChange={(e) => setH({ ...h, orderId: e.target.value })}>
+                  <option value="">Not Applicable</option>
+                  {partyOrders.map((o) => <option key={o.id} value={o.id}>{o.order_no ?? o.no} · {showDate(o.date)}</option>)}
+                </select>
+              </Field>
+              {h.orderId
+                ? <p className="note">Mode/Terms of Payment, Other References and Terms of Delivery are taken from the order, as Tally does.</p>
+                : <OrderDetailsPart v={order} on={setOrder} withOrderNo={false} bare />}
+            </fieldset>
+          )}
           <DispatchPart v={dispatch} on={setDispatch} withDocNo={type !== 'sales_order'} />
           {h.party && <PartyDetailsPart debtorAccountId={h.party} />}
           {type === 'credit_note' && (
@@ -266,13 +302,18 @@ function OtherVoucherForm({ type, user }: { type: OtherType; user: UserCode }) {
       {isItemVoucher && !(type === 'delivery_note' && h.orderId) && (
         <>
           <table className="grid">
-            <thead><tr><th>Name of item</th><th className="num">Quantity</th><th className="num">Rate</th><th className="num">Amount</th></tr></thead>
+            <thead><tr><th>Name of item</th>{type === 'delivery_note' && <th>Tracking No.</th>}{type === 'sales_order' && <th>Due on</th>}<th className="num">Quantity</th><th className="num">Rate</th>{isOrderOrNote && <th>per</th>}<th className="num">Amount</th></tr></thead>
             <tbody>
               {itemRows.map((r, i) => (
                 <tr key={i}>
                   <td><select aria-label={`Item ${i + 1}`} value={r.itemCode} onChange={(e) => setItem(i, 'itemCode', e.target.value)}>{items.data?.map((it) => <option key={it.item_code} value={it.item_code}>{it.display_name}</option>)}</select></td>
+                  {/* Tally's Tracking No. is the note's own No. by default (dn_02) */}
+                  {type === 'delivery_note' && <td className="muted">{h.no || 'this note\'s No.'}</td>}
+                  {/* Tally's Due on is per item and starts at the order date (so_new_04) */}
+                  {type === 'sales_order' && <td><input type="date" aria-label={`Item ${i + 1} due on`} value={r.dueOn || h.date} onChange={(e) => setItem(i, 'dueOn', e.target.value)} /></td>}
                   <td className="num"><input aria-label={`Item ${i + 1} quantity`} value={r.qty} onChange={(e) => setItem(i, 'qty', e.target.value)} inputMode="decimal" /></td>
                   <td className="num"><input aria-label={`Item ${i + 1} rate`} value={r.rate} onChange={(e) => setItem(i, 'rate', e.target.value)} inputMode="decimal" /></td>
+                  {isOrderOrNote && <td>{items.data?.find((it) => it.item_code === r.itemCode)?.unit_code ?? ''}</td>}
                   <td className="num">{inr(Number(r.qty || 0) * Number(r.rate || 0))}</td>
                 </tr>
               ))}

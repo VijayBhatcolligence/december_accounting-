@@ -2,7 +2,7 @@
 // frames t_0205 … t_0376). Under Sundry Debtors it is a customer: the party goes to P&C, the account to core.
 import { useEffect, useState } from 'react';
 import { get, post, type Group, type Ledger } from '../api';
-import { Done, Field, Panel, Problem, useLoad, useSave } from '../ui';
+import { Done, Field, NotSaved, Panel, Problem, useLoad, useSave } from '../ui';
 import { LATER } from '../scope';
 import { compact, SendsPanel } from './sends';
 
@@ -87,6 +87,9 @@ export function LedgerScreen() {
 
   return (
     <Panel title="Ledger Creation" sub={party ? 'Under Sundry Debtors: a customer' : 'Create > Ledger'} onSave={accept} busy={s.busy}>
+      {party
+        ? <NotSaved>A customer is a P&amp;C party: P&amp;C has no create route yet (P1, Shivaprasad shares its shape first). Use the sample customers.</NotSaved>
+        : <NotSaved>Only the name and its nature go to the engine (POST /accounting-core/accounts). Under, GST details, mailing details and opening balance have no place yet (E5, E6): shown, not saved.</NotSaved>}
       <div className="split">
         <div>
           <Field label="Name"><input autoFocus value={f.name} onChange={(e) => onName(e.target.value)} /></Field>

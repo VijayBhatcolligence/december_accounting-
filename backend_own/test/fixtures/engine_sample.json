@@ -1,0 +1,653 @@
+{
+ "_note": "Recorded answers of Aryan's engine (aryan/accounting-core-hardening @ f32988c, run 08-Dec-2026): used by the test double only. | 8-Dec (accounting-anchor @ ac2c240, PR #75/#76): tax_codes, tax_registrations, items copied from be_flow.json calls 35-37 (real answers).",
+ "books": [
+  {
+   "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+   "own_party_id": "852e36a7-7b30-5886-a207-813198a2f620",
+   "name": "UAT Valves books",
+   "currency": "INR",
+   "fiscal_year_start_month": 4
+  }
+ ],
+ "accounts": [
+  {
+   "account_id": "2aa6c044-5b8e-5438-a981-1b60b57cd0af",
+   "name": "Cash in Hand",
+   "nature": "asset",
+   "subledger_type": "none",
+   "manual_journal_allowed": true,
+   "control": false,
+   "postable": true
+  },
+  {
+   "account_id": "a1468a7e-80e8-57ef-8d95-f8138240ec62",
+   "name": "Cost of Goods Sold",
+   "nature": "expense",
+   "subledger_type": "none",
+   "manual_journal_allowed": true,
+   "control": false,
+   "postable": true
+  },
+  {
+   "account_id": "176fba7f-039d-5e81-8078-cc45fa58bf91",
+   "name": "Discount Allowed",
+   "nature": "expense",
+   "subledger_type": "none",
+   "manual_journal_allowed": true,
+   "control": false,
+   "postable": true
+  },
+  {
+   "account_id": "806019d2-e7d2-5959-90ad-f158d19a0675",
+   "name": "Inventory",
+   "nature": "asset",
+   "subledger_type": "none",
+   "manual_journal_allowed": true,
+   "control": false,
+   "postable": true
+  },
+  {
+   "account_id": "80454d29-295a-56fe-ae5e-10839716ac3c",
+   "name": "Opening Balances",
+   "nature": "equity",
+   "subledger_type": "none",
+   "manual_journal_allowed": true,
+   "control": false,
+   "postable": true
+  },
+  {
+   "account_id": "aa966ef5-f9f5-59f6-8c35-242ae508baae",
+   "name": "Output CGST",
+   "nature": "liability",
+   "subledger_type": "none",
+   "manual_journal_allowed": true,
+   "control": false,
+   "postable": true
+  },
+  {
+   "account_id": "cf568b2e-0aa9-531f-8dbc-f121bc98986b",
+   "name": "Output IGST",
+   "nature": "liability",
+   "subledger_type": "none",
+   "manual_journal_allowed": true,
+   "control": false,
+   "postable": true
+  },
+  {
+   "account_id": "aa88f665-17b5-5222-9bb9-667e83f3ec6c",
+   "name": "Output SGST",
+   "nature": "liability",
+   "subledger_type": "none",
+   "manual_journal_allowed": true,
+   "control": false,
+   "postable": true
+  },
+  {
+   "account_id": "739ed2de-6a6a-540d-b2ff-df14117eb2de",
+   "name": "Sales Returns",
+   "nature": "income",
+   "subledger_type": "none",
+   "manual_journal_allowed": true,
+   "control": false,
+   "postable": true
+  },
+  {
+   "account_id": "4319fa8c-e5fa-5708-add5-a68ba46cc31e",
+   "name": "Sales – Domestic",
+   "nature": "income",
+   "subledger_type": "none",
+   "manual_journal_allowed": true,
+   "control": false,
+   "postable": true
+  },
+  {
+   "account_id": "e64eac07-390b-58bf-bf3f-457e634805c9",
+   "name": "Sales – Export",
+   "nature": "income",
+   "subledger_type": "none",
+   "manual_journal_allowed": true,
+   "control": false,
+   "postable": true
+  },
+  {
+   "account_id": "a827bbb9-0667-5329-bb76-c3ecebaa3fd6",
+   "name": "Service Income – AMC",
+   "nature": "income",
+   "subledger_type": "none",
+   "manual_journal_allowed": true,
+   "control": false,
+   "postable": true
+  },
+  {
+   "account_id": "56b7c73d-2747-51c2-a97a-c9a7fee73eb6",
+   "name": "Service Income – Installation",
+   "nature": "income",
+   "subledger_type": "none",
+   "manual_journal_allowed": true,
+   "control": false,
+   "postable": true
+  },
+  {
+   "account_id": "caa2f24c-8f5d-544b-8c04-86c14f855d5c",
+   "name": "Suspense",
+   "nature": "asset",
+   "subledger_type": "none",
+   "manual_journal_allowed": true,
+   "control": false,
+   "postable": true
+  },
+  {
+   "account_id": "f5ff1990-4be9-51a8-a7d4-0fc99b7add16",
+   "name": "Trade Receivables",
+   "nature": "asset",
+   "subledger_type": "party",
+   "manual_journal_allowed": false,
+   "control": true,
+   "postable": true
+  }
+ ],
+ "rule": {
+  "event_type": "invoice_approved",
+  "version": 2,
+  "posting_rule_id": "2f35cdd3-3c9a-518c-90b7-dcfda2045ede",
+  "facts": [
+   {
+    "name": "invoice_no",
+    "kind": "text",
+    "required": true,
+    "choices": null,
+    "positive": false,
+    "one_of": null,
+    "not_before": null,
+    "bill_of": null,
+    "bill_date": null,
+    "number_series": "invoice",
+    "number_date": false,
+    "fields": null
+   },
+   {
+    "name": "own_gstin",
+    "kind": "gstin",
+    "required": true,
+    "choices": null,
+    "positive": false,
+    "one_of": null,
+    "not_before": null,
+    "bill_of": null,
+    "bill_date": null,
+    "number_series": null,
+    "number_date": false,
+    "fields": null
+   },
+   {
+    "name": "invoice_date",
+    "kind": "date",
+    "required": true,
+    "choices": null,
+    "positive": false,
+    "one_of": null,
+    "not_before": null,
+    "bill_of": null,
+    "bill_date": null,
+    "number_series": null,
+    "number_date": true,
+    "fields": null
+   },
+   {
+    "name": "due_date",
+    "kind": "date",
+    "required": true,
+    "choices": null,
+    "positive": false,
+    "one_of": null,
+    "not_before": null,
+    "bill_of": null,
+    "bill_date": null,
+    "number_series": null,
+    "number_date": false,
+    "fields": null
+   },
+   {
+    "name": "counterparty_id",
+    "kind": "party_id",
+    "required": true,
+    "choices": null,
+    "positive": false,
+    "one_of": null,
+    "not_before": null,
+    "bill_of": null,
+    "bill_date": null,
+    "number_series": null,
+    "number_date": false,
+    "fields": null
+   },
+   {
+    "name": "counterparty_gstin",
+    "kind": "gstin",
+    "required": false,
+    "choices": null,
+    "positive": false,
+    "one_of": null,
+    "not_before": null,
+    "bill_of": null,
+    "bill_date": null,
+    "number_series": null,
+    "number_date": false,
+    "fields": null
+   },
+   {
+    "name": "place_of_supply",
+    "kind": "state_code",
+    "required": true,
+    "choices": null,
+    "positive": false,
+    "one_of": null,
+    "not_before": null,
+    "bill_of": null,
+    "bill_date": null,
+    "number_series": null,
+    "number_date": false,
+    "fields": null
+   },
+   {
+    "name": "tax_type",
+    "kind": "choice",
+    "required": true,
+    "choices": [
+     "cgst_sgst",
+     "igst"
+    ],
+    "positive": false,
+    "one_of": null,
+    "not_before": null,
+    "bill_of": null,
+    "bill_date": null,
+    "number_series": null,
+    "number_date": false,
+    "fields": null
+   },
+   {
+    "name": "taxable_value",
+    "kind": "amount",
+    "required": true,
+    "choices": null,
+    "positive": false,
+    "one_of": null,
+    "not_before": null,
+    "bill_of": null,
+    "bill_date": null,
+    "number_series": null,
+    "number_date": false,
+    "fields": null
+   },
+   {
+    "name": "cgst",
+    "kind": "amount",
+    "required": true,
+    "choices": null,
+    "positive": false,
+    "one_of": null,
+    "not_before": null,
+    "bill_of": null,
+    "bill_date": null,
+    "number_series": null,
+    "number_date": false,
+    "fields": null
+   },
+   {
+    "name": "sgst",
+    "kind": "amount",
+    "required": true,
+    "choices": null,
+    "positive": false,
+    "one_of": null,
+    "not_before": null,
+    "bill_of": null,
+    "bill_date": null,
+    "number_series": null,
+    "number_date": false,
+    "fields": null
+   },
+   {
+    "name": "igst",
+    "kind": "amount",
+    "required": true,
+    "choices": null,
+    "positive": false,
+    "one_of": null,
+    "not_before": null,
+    "bill_of": null,
+    "bill_date": null,
+    "number_series": null,
+    "number_date": false,
+    "fields": null
+   },
+   {
+    "name": "total",
+    "kind": "amount",
+    "required": true,
+    "choices": null,
+    "positive": false,
+    "one_of": null,
+    "not_before": null,
+    "bill_of": null,
+    "bill_date": null,
+    "number_series": null,
+    "number_date": false,
+    "fields": null
+   },
+   {
+    "name": "income_parts",
+    "kind": "parts",
+    "required": false,
+    "choices": null,
+    "positive": false,
+    "one_of": null,
+    "not_before": null,
+    "bill_of": null,
+    "bill_date": null,
+    "number_series": null,
+    "number_date": false,
+    "fields": [
+     {
+      "name": "kind",
+      "kind": "choice",
+      "required": true,
+      "choices": [
+       "goods",
+       "service"
+      ],
+      "positive": false,
+      "one_of": null,
+      "not_before": null,
+      "bill_of": null,
+      "bill_date": null,
+      "number_series": null,
+      "number_date": false,
+      "fields": null
+     },
+     {
+      "name": "account",
+      "kind": "account_id",
+      "required": true,
+      "choices": null,
+      "positive": false,
+      "one_of": null,
+      "not_before": null,
+      "bill_of": null,
+      "bill_date": null,
+      "number_series": null,
+      "number_date": false,
+      "fields": null
+     },
+     {
+      "name": "taxable",
+      "kind": "amount",
+      "required": true,
+      "choices": null,
+      "positive": true,
+      "one_of": null,
+      "not_before": null,
+      "bill_of": null,
+      "bill_date": null,
+      "number_series": null,
+      "number_date": false,
+      "fields": null
+     },
+     {
+      "name": "cgst",
+      "kind": "amount",
+      "required": true,
+      "choices": null,
+      "positive": false,
+      "one_of": null,
+      "not_before": null,
+      "bill_of": null,
+      "bill_date": null,
+      "number_series": null,
+      "number_date": false,
+      "fields": null
+     },
+     {
+      "name": "sgst",
+      "kind": "amount",
+      "required": true,
+      "choices": null,
+      "positive": false,
+      "one_of": null,
+      "not_before": null,
+      "bill_of": null,
+      "bill_date": null,
+      "number_series": null,
+      "number_date": false,
+      "fields": null
+     },
+     {
+      "name": "igst",
+      "kind": "amount",
+      "required": true,
+      "choices": null,
+      "positive": false,
+      "one_of": null,
+      "not_before": null,
+      "bill_of": null,
+      "bill_date": null,
+      "number_series": null,
+      "number_date": false,
+      "fields": null
+     }
+    ]
+   }
+  ],
+  "lines": [
+   {
+    "line_no": 1,
+    "side": "debit",
+    "amount_fact": "total",
+    "account": {
+     "account_id": "f5ff1990-4be9-51a8-a7d4-0fc99b7add16",
+     "name": "Trade Receivables"
+    },
+    "allowed_accounts": [
+     {
+      "account_id": "f5ff1990-4be9-51a8-a7d4-0fc99b7add16",
+      "name": "Trade Receivables"
+     }
+    ],
+    "for_each": null,
+    "allowed_by_kind": null,
+    "subledger_party_fact": "counterparty_id",
+    "counterparty_fact": "counterparty_id",
+    "bill_reference_fact": "invoice_no",
+    "bill_own_date_fact": "invoice_date",
+    "bill_due_date_fact": "due_date"
+   },
+   {
+    "line_no": 2,
+    "side": "credit",
+    "amount_fact": "taxable",
+    "account": null,
+    "allowed_accounts": [],
+    "for_each": "income_parts",
+    "allowed_by_kind": {
+     "goods": [
+      {
+       "account_id": "4319fa8c-e5fa-5708-add5-a68ba46cc31e",
+       "name": "Sales – Domestic"
+      },
+      {
+       "account_id": "e64eac07-390b-58bf-bf3f-457e634805c9",
+       "name": "Sales – Export"
+      }
+     ],
+     "service": [
+      {
+       "account_id": "56b7c73d-2747-51c2-a97a-c9a7fee73eb6",
+       "name": "Service Income – Installation"
+      },
+      {
+       "account_id": "a827bbb9-0667-5329-bb76-c3ecebaa3fd6",
+       "name": "Service Income – AMC"
+      }
+     ]
+    },
+    "subledger_party_fact": null,
+    "counterparty_fact": "counterparty_id",
+    "bill_reference_fact": null,
+    "bill_own_date_fact": null,
+    "bill_due_date_fact": null
+   },
+   {
+    "line_no": 3,
+    "side": "credit",
+    "amount_fact": "cgst",
+    "account": {
+     "account_id": "aa966ef5-f9f5-59f6-8c35-242ae508baae",
+     "name": "Output CGST"
+    },
+    "allowed_accounts": [
+     {
+      "account_id": "aa966ef5-f9f5-59f6-8c35-242ae508baae",
+      "name": "Output CGST"
+     }
+    ],
+    "for_each": null,
+    "allowed_by_kind": null,
+    "subledger_party_fact": null,
+    "counterparty_fact": "counterparty_id",
+    "bill_reference_fact": null,
+    "bill_own_date_fact": null,
+    "bill_due_date_fact": null
+   },
+   {
+    "line_no": 4,
+    "side": "credit",
+    "amount_fact": "sgst",
+    "account": {
+     "account_id": "aa88f665-17b5-5222-9bb9-667e83f3ec6c",
+     "name": "Output SGST"
+    },
+    "allowed_accounts": [
+     {
+      "account_id": "aa88f665-17b5-5222-9bb9-667e83f3ec6c",
+      "name": "Output SGST"
+     }
+    ],
+    "for_each": null,
+    "allowed_by_kind": null,
+    "subledger_party_fact": null,
+    "counterparty_fact": "counterparty_id",
+    "bill_reference_fact": null,
+    "bill_own_date_fact": null,
+    "bill_due_date_fact": null
+   },
+   {
+    "line_no": 5,
+    "side": "credit",
+    "amount_fact": "igst",
+    "account": {
+     "account_id": "cf568b2e-0aa9-531f-8dbc-f121bc98986b",
+     "name": "Output IGST"
+    },
+    "allowed_accounts": [
+     {
+      "account_id": "cf568b2e-0aa9-531f-8dbc-f121bc98986b",
+      "name": "Output IGST"
+     }
+    ],
+    "for_each": null,
+    "allowed_by_kind": null,
+    "subledger_party_fact": null,
+    "counterparty_fact": "counterparty_id",
+    "bill_reference_fact": null,
+    "bill_own_date_fact": null,
+    "bill_due_date_fact": null
+   }
+  ]
+ },
+ "tax_codes": [
+  {
+   "tax_code_id": "f4cabcbe-88dd-5019-8ada-9ab0900fb1ac",
+   "code": "GST0",
+   "treatment": "nil",
+   "reverse_charge": false,
+   "valid_from": "2017-07-01",
+   "valid_until": null,
+   "components": [
+    {
+     "kind": "cgst",
+     "jurisdiction_code": "IN",
+     "rate": "0.0000"
+    },
+    {
+     "kind": "igst",
+     "jurisdiction_code": "IN",
+     "rate": "0.0000"
+    },
+    {
+     "kind": "sgst",
+     "jurisdiction_code": "IN",
+     "rate": "0.0000"
+    }
+   ]
+  },
+  {
+   "tax_code_id": "9c7ea88c-223d-5b81-bf3c-2ed5acb5cfcf",
+   "code": "GST18",
+   "treatment": "taxable",
+   "reverse_charge": false,
+   "valid_from": "2017-07-01",
+   "valid_until": null,
+   "components": [
+    {
+     "kind": "cgst",
+     "jurisdiction_code": "IN",
+     "rate": "9.0000"
+    },
+    {
+     "kind": "igst",
+     "jurisdiction_code": "IN",
+     "rate": "18.0000"
+    },
+    {
+     "kind": "sgst",
+     "jurisdiction_code": "IN",
+     "rate": "9.0000"
+    }
+   ]
+  }
+ ],
+ "tax_registrations": [
+  {
+   "tax_registration_id": "fe1ed83d-82cf-5413-92cc-b042813ab270",
+   "own_party_id": "852e36a7-7b30-5886-a207-813198a2f620",
+   "tax_regime_id": "ff10d6cf-2e3e-5994-a4d3-195c8129dbb0",
+   "tax_number": "29AAECU0000U1Z1",
+   "subdivision": "IN-KA",
+   "valid_from": "2026-04-01",
+   "valid_until": null
+  }
+ ],
+ "items": [
+  {
+   "item_id": "ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
+   "name": "Hydraulic Valve",
+   "kind": "goods",
+   "unit": "NOS",
+   "hsn_sac": "8481",
+   "default_tax_code_id": "9c7ea88c-223d-5b81-bf3c-2ed5acb5cfcf",
+   "sample_cost": "3000.0000",
+   "details": {}
+  },
+  {
+   "item_id": "dc322c01-c7f0-5e45-9252-64f7b8dad66b",
+   "name": "Installation",
+   "kind": "service",
+   "unit": "JOB",
+   "hsn_sac": "9987",
+   "default_tax_code_id": "9c7ea88c-223d-5b81-bf3c-2ed5acb5cfcf",
+   "sample_cost": null,
+   "details": {}
+  }
+ ]
+}

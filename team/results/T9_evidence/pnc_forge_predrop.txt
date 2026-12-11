@@ -1,0 +1,51 @@
+# pnc_forge pre-drop proof, 2026-12-11T15:30:09+05:30
+## \l
+                                                      List of databases
+         Name          |  Owner   | Encoding | Locale Provider | Collate | Ctype | Locale | ICU Rules |   Access privileges   
+-----------------------+----------+----------+-----------------+---------+-------+--------+-----------+-----------------------
+ aikyat_engine         | postgres | UTF8     | libc            | C       | C     |        |           | 
+ aikyat_engine_f98e5ac | postgres | UTF8     | libc            | C       | C     |        |           | 
+ pnc_forge             | postgres | UTF8     | libc            | C       | C     |        |           | 
+ postgres              | postgres | UTF8     | libc            | C       | C     |        |           | 
+ template0             | postgres | UTF8     | libc            | C       | C     |        |           | =c/postgres          +
+                       |          |          |                 |         |       |        |           | postgres=CTc/postgres
+ template1             | postgres | UTF8     | libc            | C       | C     |        |           | =c/postgres          +
+                       |          |          |                 |         |       |        |           | postgres=CTc/postgres
+(6 rows)
+
+## connections to pnc_forge
+0
+## all sessions
+31880|aikyat_engine|postgres|
+25156|postgres|postgres|psql
+## row counts (non-zero) in pnc_forge
+pc.legal_form|1
+pc.schema_migration|11
+pc.identifier_scheme|2
+pc.identifier_scheme_standing|4
+tables: 33
+## role
+                                          List of roles
+              Role name              |                         Attributes                         
+-------------------------------------+------------------------------------------------------------
+ aikyat_parties_contacts_api_runtime | Cannot login
+ postgres                            | Superuser, Create role, Create DB, Replication, Bypass RLS
+
+## objects owned by aikyat_parties_contacts_api_runtime in postgres
+## grants to it in postgres: 0
+## objects owned by aikyat_parties_contacts_api_runtime in aikyat_engine
+## grants to it in aikyat_engine: 0
+## objects owned by aikyat_parties_contacts_api_runtime in aikyat_engine_f98e5ac
+## grants to it in aikyat_engine_f98e5ac: 0
+## objects owned by aikyat_parties_contacts_api_runtime in pnc_forge
+## grants to it in pnc_forge: 17
+## databases owned by it
+## shared dependencies
+pnc_forge|a|pg_namespace
+pnc_forge|a|pg_class
+pnc_forge|a|pg_class
+pnc_forge|a|pg_class
+pnc_forge|a|pg_class
+pnc_forge|a|pg_class
+pnc_forge|a|pg_class
+pnc_forge|a|pg_class

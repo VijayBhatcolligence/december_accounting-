@@ -1,0 +1,802 @@
+{
+  "about": "Questions for Bijay. The lead writes them (from teammates' findings); Bijay answers on the board (http://localhost:5190) or by editing this file. One object per question. status: open | answered | closed. The lead reads answered ones before each step, acts, then sets status closed and fills 'done'.",
+  "questions": [
+    {
+      "id": "Q-01",
+      "from": "external (via lead)",
+      "event": "Phase 0 · step 0.3",
+      "kind": "Approve",
+      "title": "Clone and run Aryan's engine on this PC: which version, which account, which database?",
+      "problem": "Backend 1.1 cannot be tested until Aryan's engine runs here. The repo (foundry-erp/aikyat-business-engine-poc, branch accounting-anchor) is private. Our notes and the 122 recorded answers are from commit 47ab7f3 (10-Dec). The branch has moved on to de8fe75 (11-Dec, 8 commits later: book setup, suspense accounts, cancelling receipts, account groups). The active GitHub login on this PC (TARGOD) cannot see the repo; VijayBhatcolligence can. Postgres port 5432 is taken by the Windows service, and Docker is not running.",
+      "why": "Without it, steps 0.5 and 0.6 wait, and every event stays on the test double, which is out of date.",
+      "options": [
+        {
+          "key": "A",
+          "label": "47ab7f3 now, de8fe75 after",
+          "means": "Clone at 47ab7f3 so results can be compared 1-to-1 with the 122 recorded answers; then move to de8fe75 as a second run and list what changed. Safest for proof; one extra run."
+        },
+        {
+          "key": "B",
+          "label": "Latest only (de8fe75)",
+          "means": "Clone the newest commit. Closest to what Aryan works on now, but some recorded answers may no longer match, so differences are harder to explain."
+        },
+        {
+          "key": "C",
+          "label": "Wait for Aryan",
+          "means": "Ask Aryan which commit is the agreed one before cloning. Nothing runs until he answers."
+        }
+      ],
+      "recommend": "A",
+      "recommendWhy": "Proves the setup against answers we already hold, then catches up. Also: use the VijayBhatcolligence token for this clone only (the active account stays), a private Postgres 18 cluster on port 55450, and add external/ to .gitignore.",
+      "status": "closed",
+      "done": "Superseded by Bijay's 11-Dec decision (team/decisions.md): always the latest head; engine now at f98e5ac, replay 119/122.",
+      "closedAt": "2026-12-11T17:43"
+    },
+    {
+      "id": "Q-02",
+      "from": "tracker",
+      "event": "AE-EV-001…010 and 4 others",
+      "kind": "Approve",
+      "title": "Correct the event status file (status.csv)?",
+      "problem": "02_events/status.csv still says 10 events 'posts' (saved to the engine), dated 1-Dec. That proof came from our own backend, removed on 9-Dec, and the app has not posted to the real engine since. The tracker re-checked 15 events and proposes: 0 certified, 0 posts, 8 screen (screen built), 6 blocked (by a gap), 1 todo. Nothing has been changed yet.",
+      "why": "The scoreboard and the board's event numbers read this file. Today they overstate progress.",
+      "options": [
+        {
+          "key": "A",
+          "label": "Apply the proposal",
+          "means": "The tracker sets the 15 statuses with tools/events.py and rebuilds the register. Each keeps its note and evidence line."
+        },
+        {
+          "key": "B",
+          "label": "Wait until Backend 1.2 runs Event 001",
+          "means": "Keep the old statuses a little longer, since our restored backend may soon post again. The scoreboard stays wrong until then."
+        }
+      ],
+      "recommend": "A",
+      "recommendWhy": "Status must say what is proven today. It goes back up as soon as a run proves it.",
+      "status": "answered",
+      "answer": {
+        "choice": "fresh-proof",
+        "note": "Status must rest on proof that works now, not old proof: write tests and check, then set each status from today's result.",
+        "at": "2026-12-11T15:29"
+      }
+    },
+    {
+      "id": "Q-03",
+      "from": "reviewer, analyst",
+      "event": "AE-EV-009 · post-sale cash discount",
+      "kind": "Decide",
+      "title": "EV-009 (cash discount after the sale): a Credit Note or a Journal?",
+      "problem": "The event library calls it a 'financial credit note without GST': Dr Discount Allowed 10,000 / Cr customer. Our app does it as a Credit Note (Alt+F6) without GST, and Tally allowed exactly that on 10-Dec (Accounting Invoice, Discount Allowed, no GST). But the recorded S2 Tally run entered the same discount as a Journal (Journal 2). Both give the same entry; they differ in voucher type, numbering and how it shows on the customer's bill.",
+      "why": "We certify against one of them; the screen, the engine call and the test follow that choice.",
+      "options": [
+        {
+          "key": "A",
+          "label": "Credit Note without GST",
+          "means": "Follows the library's name. One voucher type for all customer credits; settles the invoice bill. The engine needs a 'no GST' tax code on the note (open point F-7)."
+        },
+        {
+          "key": "B",
+          "label": "Journal",
+          "means": "Follows the S2 Tally run. The engine refuses a hand journal on a customer account today; it would go through the engine's banking/adjustment route instead."
+        },
+        {
+          "key": "C",
+          "label": "Support both",
+          "means": "Tally allows both, so the app offers both and certifies both. Twice the work for this event."
+        }
+      ],
+      "recommend": "A",
+      "recommendWhy": "It is what the library describes and what Tally showed us on 10-Dec; the Journal way can follow later as a second treatment.",
+      "status": "answered",
+      "answer": {
+        "choice": "C",
+        "note": "Support both: Credit Note without GST and Journal; the app offers and certifies both.",
+        "at": "2026-12-11T17:43"
+      }
+    },
+    {
+      "id": "Q-04",
+      "from": "reviewer",
+      "event": "AE-EV-008 · sales return",
+      "kind": "Decide",
+      "title": "EV-008 (sales return): which Tally entry do we certify against?",
+      "problem": "The library and the S2 Tally run debit Sales Returns. The credit note entered in the UAT Valves company on 4-Dec debits Sales – Domestic instead.",
+      "why": "Certification compares balances with Tally; the two Tally entries give different ledger balances.",
+      "options": [
+        {
+          "key": "A",
+          "label": "Certify on the S2 run",
+          "means": "Use the S2 recording, which already debits Sales Returns. No new Tally work."
+        },
+        {
+          "key": "B",
+          "label": "Re-enter in UAT Valves",
+          "means": "Enter the credit note again in Tally with Sales Returns, so the UAT company matches the library. Needs a Tally session; the old one stays as it is unless you delete it."
+        },
+        {
+          "key": "C",
+          "label": "Keep Sales – Domestic",
+          "means": "Certify what UAT has. Goes against the library."
+        }
+      ],
+      "recommend": "B",
+      "recommendWhy": "All other events are checked in UAT Valves; one correct credit note there keeps everything in one company.",
+      "status": "answered",
+      "answer": {
+        "choice": "B",
+        "note": "Re-enter the credit note in UAT Valves with Sales Returns.",
+        "at": "2026-12-11T16:26"
+      }
+    },
+    {
+      "id": "Q-05",
+      "from": "qa, backend",
+      "event": "Scenario A · inter-state sale (AE-EV-002)",
+      "kind": "Decide",
+      "title": "Scenario A: which customer, Chennai Agencies or Western Valve Traders?",
+      "problem": "The scenario and the Tally check use Chennai Agencies (Tamil Nadu, 33). Our test uses Western Valve Traders (Maharashtra, 27), only because it is in the engine's sample data. Both are inter-state, so IGST is the same, but the test does not follow the scenario.",
+      "why": "The proof should use the same party as Tally.",
+      "options": [
+        {
+          "key": "A",
+          "label": "Chennai Agencies",
+          "means": "Add Chennai Agencies to our backend's data and ask Shivaprasad to add it to the P&C sample (a draft for you to send)."
+        },
+        {
+          "key": "B",
+          "label": "Western Valve Traders",
+          "means": "Keep the test as it is and re-enter the Tally side with Western Valve Traders."
+        }
+      ],
+      "recommend": "A",
+      "recommendWhy": "The scenario defines the party; the sample data should follow it.",
+      "status": "answered",
+      "answer": {
+        "choice": "A",
+        "note": "Chennai Agencies.",
+        "at": "2026-12-11T16:26"
+      }
+    },
+    {
+      "id": "Q-06",
+      "from": "reviewer",
+      "event": "AE-EV-001 · book type",
+      "kind": "Decide",
+      "title": "Stock accounting for Event 001: periodic first, perpetual first, or both together?",
+      "problem": "Tally supports both. Periodic (the S2 Tally run, Aryan's E17 advice): the sale posts only party, sales and GST; stock cost is found at period end. Perpetual: each sale also posts Cost of Goods Sold and reduces Inventory. Our app turns on perpetual when 'Integrate' is Yes, so the engine adds two ledgers the S2 Tally run does not have. Open since 9-Dec.",
+      "why": "The certified balances differ by these two ledgers; the brief says support both.",
+      "options": [
+        {
+          "key": "A",
+          "label": "Periodic first, then perpetual",
+          "means": "Certify Event 001 on periodic (matches S2), then run perpetual as a second treatment with its own Tally run."
+        },
+        {
+          "key": "B",
+          "label": "Perpetual first",
+          "means": "Needs a new Tally run with integrated stock before anything certifies."
+        },
+        {
+          "key": "C",
+          "label": "Both together",
+          "means": "Two Tally runs and two test sets before Event 001 closes."
+        }
+      ],
+      "recommend": "A",
+      "recommendWhy": "We already hold the periodic Tally proof; perpetual follows without blocking the first certification.",
+      "status": "answered",
+      "answer": {
+        "choice": "both-company-setting",
+        "note": "Support both periodic and perpetual, chosen at company-setting level; default = what most people use. Certify the default first.",
+        "at": "2026-12-11T15:29"
+      }
+    },
+    {
+      "id": "Q-07",
+      "from": "backend",
+      "event": "AE-EV-001 · field owners",
+      "kind": "Decide",
+      "title": "Who owns: default credit period, ship-to address, Sales Order?",
+      "problem": "Three fields have two possible owners. Default credit period (D-6): the customer's terms in P&C, or a Sales setting. Consignee / ship-to (D-4): an address of the party in P&C, or typed on the invoice. Sales Order (E19): our Sales module, or the engine (Aryan has no order document yet).",
+      "why": "Each field must have one owner, in both backends.",
+      "options": [
+        {
+          "key": "A",
+          "label": "As recommended",
+          "means": "Credit period: P&C (party terms). Ship-to: P&C (party addresses), picked on the invoice. Sales Order: the Sales module (ours in 1.2; a request to Aryan for 1.1)."
+        },
+        {
+          "key": "B",
+          "label": "Other (write below)",
+          "means": "Tell the team your split in the note."
+        }
+      ],
+      "recommend": "A",
+      "recommendWhy": "Party facts belong to P&C; documents before the accounting entry belong to Sales.",
+      "status": "answered",
+      "answer": {
+        "choice": "A-revised",
+        "note": "Re-checked after the knowledge base: credit days and credit limit live in the Sales agreement (shared model M13; Shivaprasad's note line 87). Ship-to = P&C party address picked on the invoice; Sales Order = Sales module.",
+        "at": "2026-12-11T17:43"
+      }
+    },
+    {
+      "id": "Q-08",
+      "from": "engine (audit)",
+      "event": "AE-EV-004 · customer advance",
+      "kind": "Decide",
+      "title": "EV-004: Tally's 'Advance From Customers – Ganesh' ledger, or one advance account with a party sub-ledger?",
+      "problem": "In Tally (S2) the advance has its own ledger per customer. The engine keeps one control account with a party sub-ledger; our app today creates a plain ledger with no party link. The reviewer says the library's separate advance ledger is right.",
+      "why": "Decides how the advance is stored and how it is set off against the invoice (EV-005).",
+      "options": [
+        {
+          "key": "A",
+          "label": "Tally name over one control account",
+          "means": "Store one 'Advance from customers' account with the party; the Tally screen shows it as 'Advance From Customers – Ganesh'. Works with the engine's banking route."
+        },
+        {
+          "key": "B",
+          "label": "One ledger per customer",
+          "means": "Create a real ledger for each customer's advance, as Tally does. Simple to show, but many ledgers and no party link."
+        }
+      ],
+      "recommend": "A",
+      "recommendWhy": "Keeps the accounting clean and the screen identical to Tally.",
+      "status": "answered",
+      "answer": {
+        "choice": "A",
+        "note": "Control account 'Advance from customers' with the party on the line; the Tally screen does a Receipt with a bill-wise 'Advance' ref.",
+        "at": "2026-12-11T17:43"
+      }
+    },
+    {
+      "id": "Q-09",
+      "from": "engine (audit)",
+      "event": "deliverables/aryan",
+      "kind": "Decide",
+      "title": "Folder names for Aryan do not match event numbers: rename, or add a line?",
+      "problem": "deliverables/aryan/event-002 holds the mixed invoice (goods plus installation) and event-003 holds the sales return (= EV-008), while in the library EV-002 is the inter-state sale and EV-003 the AMC service.",
+      "why": "Aryan already has these folders; a mismatch confuses the next items we send.",
+      "options": [
+        {
+          "key": "A",
+          "label": "Add an id line, keep names",
+          "means": "Each folder's README starts with 'This is AE-EV-0xx'. Nothing Aryan already has breaks."
+        },
+        {
+          "key": "B",
+          "label": "Rename the folders",
+          "means": "Clean names, but links Aryan already has stop working."
+        }
+      ],
+      "recommend": "A",
+      "recommendWhy": "Clear without breaking what was sent.",
+      "status": "answered",
+      "answer": {
+        "choice": "A",
+        "note": "Add an id line to each folder's README; keep names; new folders use the event id.",
+        "at": "2026-12-11T17:43"
+      }
+    },
+    {
+      "id": "Q-10",
+      "from": "lead",
+      "event": "Phase 1 · Backend 1.1",
+      "kind": "Decide",
+      "title": "Where is Shivaprasad's hosted P&C API, and how do we get access?",
+      "problem": "Backend 1.1 is Aryan's engine (run here on port 8000) plus Shivaprasad's HOSTED P&C API. external/.env does not exist, so the team has no address and no access for the hosted API. No agent signs in or types a credential.",
+      "why": "Phase 4a (routing map and P&C gaps) can only test the engine side until this is set; every party field on the hosted P&C stays 'unverified'.",
+      "options": [
+        {
+          "key": "A",
+          "label": "I put it in external/.env",
+          "means": "You add the hosted P&C address (and an access token if it needs one) to external/.env (git-ignored). The team reads it from there and tests the hosted API in Phase 4a."
+        },
+        {
+          "key": "B",
+          "label": "Not available yet",
+          "means": "Phase 4a tests only the engine and its own P&C routes; the hosted P&C part is marked 'unverified: address pending' and is done in a later run."
+        },
+        {
+          "key": "C",
+          "label": "Ask Shivaprasad first",
+          "means": "The team drafts a short request in deliverables/shivaprasad/ for you to send; nothing on the hosted side is tested until he answers."
+        }
+      ],
+      "recommend": "A",
+      "recommendWhy": "Without it, Backend 1.1 can only be half-tested; the address in a git-ignored file keeps access out of the repo and out of the agents' hands.",
+      "status": "closed",
+      "answer": {
+        "choice": "other",
+        "note": "The hosted address is in Shivaprasad's P&C repo (forge.aikyat.com/aikyat/aikyat-parties-contacts; forge access is logged in as VijayBhatcolligence). Team to find it there.",
+        "at": "2026-12-11T15:29"
+      },
+      "done": "Address found in Shivaprasad's repo (production parties-contacts.aikyat.com, staging parties-contacts.staging.aikyat.com); written to external/.env (address only); /healthz 200 on both. The hosted build has no party routes yet: new card Q-21.",
+      "closedAt": "2026-12-11T15:33"
+    },
+    {
+      "id": "Q-11",
+      "from": "integration",
+      "event": "Phase 4c · backend switch",
+      "kind": "Decide",
+      "title": "How do you switch between Backend 1.1 (Aryan + Shivaprasad) and 1.2 (ours)?",
+      "problem": "The brief says you switch and the screen shows which backend is active, but not how. With a live switch, a voucher could start on one backend and finish on the other, and the company the screen remembers belongs to one backend only.",
+      "why": "The first build step of the switch (S1) depends on it.",
+      "options": [
+        {
+          "key": "A",
+          "label": "Setting + restart",
+          "means": "One line BACKEND=external or own in app/.env; required; the server will not start without it. To switch, change the line and restart. Nothing can mix; the badge on screen cannot be wrong."
+        },
+        {
+          "key": "B",
+          "label": "Live switch on the screen",
+          "means": "A button switches at once; the server holds both connections and every open screen must reload. Faster to flip, more ways to go wrong."
+        },
+        {
+          "key": "C",
+          "label": "Setting, default external",
+          "means": "As A, but a missing line means Backend 1.1 (today's behaviour). Easier, but hides which backend is active if the line is forgotten."
+        }
+      ],
+      "recommend": "A",
+      "recommendWhy": "One backend per run: nothing can mix and what the screen says is always true.",
+      "status": "answered",
+      "answer": {
+        "choice": "live-switch",
+        "note": "One switch at app level. When the user switches, the app refreshes and goes to the Home page; from then on it reads and writes the switched backend.",
+        "at": "2026-12-11T15:33"
+      }
+    },
+    {
+      "id": "Q-12",
+      "from": "integration, own",
+      "event": "Phase 4b/4c · Backend 1.2 API",
+      "kind": "Decide",
+      "title": "What should our own backend (1.2) offer the app: Tally-shaped calls, or a neutral core?",
+      "problem": "Our backend was restored with the old Tally-shaped calls (49 of the app's 59 match by name; shapes not yet checked). The repo rule says the core follows accounting, not Tally, so that the Zoho, Odoo and QuickBooks makers can use it too.",
+      "why": "Decides whether the connection to our backend just passes calls through or translates Tally words, like the one to Aryan's engine. Own's design notes (task 13) bear on it.",
+      "options": [
+        {
+          "key": "A",
+          "label": "Keep Tally-shaped",
+          "means": "Fastest for Event 001, but Tally's shape lives inside our core."
+        },
+        {
+          "key": "B",
+          "label": "Neutral core",
+          "means": "Accounting, parties, sales and stock calls (plus a place for Tally-only settings); the Tally translation sits in the app's connection. Both backends are compared the same way."
+        },
+        {
+          "key": "C",
+          "label": "A now, B later",
+          "means": "Start Tally-shaped, change once more later."
+        }
+      ],
+      "recommend": "B",
+      "recommendWhy": "Keeps the core neutral as the repo rule says and makes the 1.1 vs 1.2 comparison fair. To be confirmed against own's design notes.",
+      "status": "answered",
+      "answer": {
+        "choice": "B",
+        "note": "Neutral core API.",
+        "at": "2026-12-11T15:33"
+      }
+    },
+    {
+      "id": "Q-13",
+      "from": "integration",
+      "event": "Backend 1.1 · fields in the engine's 'details'",
+      "kind": "Decide",
+      "title": "38 Tally fields kept in the engine's free 'details' box: do they count as saved?",
+      "problem": "38 Tally fields (dispatch, e-way, delivery note print fields …) go into a free 'details' box in Aryan's engine, as he advised. The engine keeps them, but no report, check or other app can use them.",
+      "why": "Decides how the screen marks them on Backend 1.1 (rule: a field with no home is not shown or marked Not saved) and whether each becomes an item for Aryan.",
+      "options": [
+        {
+          "key": "A",
+          "label": "Saved, marked 'parked'",
+          "means": "Kept, shown with a 'parked' mark, and each listed in the gap report for Aryan as needing a proper field."
+        },
+        {
+          "key": "B",
+          "label": "Not saved",
+          "means": "These fields are not sent at all; the screen marks them Not saved."
+        },
+        {
+          "key": "C",
+          "label": "Saved, no mark",
+          "means": "As today; nobody sees they have no proper home."
+        }
+      ],
+      "recommend": "A",
+      "recommendWhy": "Nothing typed is lost, the screen stays honest, and Aryan gets the list of fields that need a proper home.",
+      "status": "answered",
+      "answer": {
+        "choice": "split",
+        "note": "Backend 1.1: do as Aryan says (his 'details' box). Backend 1.2: define proper tables for these fields, researched and professional, with the module separation kept.",
+        "at": "2026-12-11T15:57"
+      }
+    },
+    {
+      "id": "Q-14",
+      "from": "ui",
+      "event": "AE-EV-001 · F8 Sales, Party Details",
+      "kind": "Decide",
+      "title": "Party Details on the sales voucher: editable as in Tally, or read-only?",
+      "problem": "In Tally the Party Details pop-up on the invoice can be edited for this one voucher (buyer name, address, GSTIN, place of supply). Our screen shows them from the party master. Editing them on the voucher needs fields that neither backend's contract has today.",
+      "why": "Decides how the Party Details pop-up is built for Event 001, and whether we ask Aryan / build in Backend 1.2 for voucher-level party fields.",
+      "options": [
+        {
+          "key": "A",
+          "label": "Read-only for now",
+          "means": "The pop-up opens at Tally's moment and shows the master's details; changes are made in the party master. Logged as a gap; editing comes when a backend can store it."
+        },
+        {
+          "key": "B",
+          "label": "Editable, as Tally",
+          "means": "Typed changes are kept on the voucher. Needs new voucher-level party fields in Backend 1.2 and a request to Aryan for 1.1; Event 001 takes longer."
+        }
+      ],
+      "recommend": "A",
+      "recommendWhy": "Same screen and moment as Tally without inventing storage; the difference is logged, not hidden.",
+      "status": "answered",
+      "answer": {
+        "choice": "A",
+        "note": "Read-only for now.",
+        "at": "2026-12-11T15:57"
+      }
+    },
+    {
+      "id": "Q-15",
+      "from": "own",
+      "event": "Backend 1.2 design note 001 · EV-001, EV-004, all party events",
+      "kind": "Decide",
+      "title": "Our backend (1.2): how is a customer's or vendor's ledger kept in the books?",
+      "problem": "Today a customer's account is one 42-column table owned by Sales, mixing accounting (control ledger, bill-wise, blocked) with 28 sales terms (credit days, LUT, TCS …). Vendors have a column on the journal line but no table, so a payable can post without naming a vendor. EV-004's advance has no party link. Odoo, ERPNext, Tryton and Aryan's engine all keep one control ledger (Trade receivables, Trade payables, Advances) and name the party on each line; only Tally shows a ledger per party.",
+      "why": "Every customer and vendor event posts to a party. The shape must be settled before Event 001 is rebuilt on Backend 1.2; changing it later means moving 12 links and posted entries.",
+      "options": [
+        {
+          "key": "A",
+          "label": "Separate customer and vendor accounts",
+          "means": "Keep the rev-19 plan and build a vendor copy of the 42-column table. Least change now; party reports read two tables, the advance still has no home, sales terms stay inside the accounting."
+        },
+        {
+          "key": "B",
+          "label": "One account per party per control ledger",
+          "means": "One table for both sides, but a party gets a row for each ledger it touches, and our key differs from the P&C party id the engine uses."
+        },
+        {
+          "key": "C",
+          "label": "Control ledgers + party named on each line",
+          "means": "Control ledgers in the chart, the party named on each line, one small party row per company. Accounting columns go to Core, sales terms to Sales, Tally's ledger name to the Tally layer. Same shape as the three open-source systems and Aryan's engine; fixes the vendor and advance gaps."
+        },
+        {
+          "key": "D",
+          "label": "A chart ledger per party, as Tally",
+          "means": "Rejected by own: puts Tally's shape in the core."
+        }
+      ],
+      "recommend": "C",
+      "recommendWhy": "One model for customers, vendors and advances; only Core changes the books; both backends use the same P&C party id; Tally's screen is unchanged because Tally's names live in the Tally layer. It also answers Q-08 with option A. Design note: backend_own/design/001_party_ledger.md.",
+      "status": "answered",
+      "answer": {
+        "choice": "A",
+        "note": "Control ledger + party on each line (option C in own's note).",
+        "at": "2026-12-11T15:33"
+      }
+    },
+    {
+      "id": "Q-16",
+      "from": "own",
+      "event": "Backend 1.2 design note 002 · EV-001, EV-004…010, receipts",
+      "kind": "Decide",
+      "title": "Our backend (1.2): where do bill-wise references (New Ref, Agst Ref, Advance, On Account) and outstanding live?",
+      "problem": "Our bills table sits in the Tally layer, which by our own rule may not hold balances, yet a bill's outstanding is a balance. It covers customers only, is written outside Core, and the database does not check that a party line's bills add up to the line.",
+      "why": "Event 001 opens a bill (30 days); EV-004 to EV-010 and every receipt settle bills; Tally's Bills Receivable must match ours to certify. Depends on Q-15.",
+      "options": [
+        {
+          "key": "A",
+          "label": "Leave it in the Tally layer",
+          "means": "No work now, but it breaks the rule, vendors need another table, and other makers cannot see outstanding."
+        },
+        {
+          "key": "B",
+          "label": "Move to Core, named as Tally names bills",
+          "means": "One row per allocation on a party line, written with the line and checked by the database; outstanding is a sum. Same shape as Tally and ERPNext; one table for customers and vendors."
+        },
+        {
+          "key": "C",
+          "label": "Match lines to lines (Odoo, Tryton)",
+          "means": "Good for bank matching, but Tally's advances and named bills must be rebuilt on top."
+        },
+        {
+          "key": "D",
+          "label": "Split like Aryan's engine",
+          "means": "Bill facts in Core, settlement in Banking; credit notes and journals then need a second path."
+        }
+      ],
+      "recommend": "B",
+      "recommendWhy": "It is how Tally stores bills, so the proof against Tally is direct; outstanding sits with the books; the database refuses bills that do not add up. Design note: backend_own/design/002_bill_wise.md.",
+      "status": "answered",
+      "answer": {
+        "choice": "B-check",
+        "note": "Move to Core, but first check whether the invoice's bill belongs in a sales engine, and what segregation we have; use our knowledge base (meeting updates) to check and report.",
+        "at": "2026-12-11T15:33"
+      }
+    },
+    {
+      "id": "Q-17",
+      "from": "analyst",
+      "event": "AE-EV-001 · scope",
+      "kind": "Decide",
+      "title": "Event 001: is the e-invoice (IRN) in scope?",
+      "problem": "The event library lists the sales invoice as an e-invoice with IRN. UAT Valves in Tally has e-invoicing set to No, and generating an IRN needs a login to the government portal, which the team cannot do.",
+      "why": "Decides whether Event 001 can be certified without an IRN, or must wait for e-invoicing.",
+      "options": [
+        {
+          "key": "A",
+          "label": "Without IRN now, IRN as a later variant",
+          "means": "Event 001 is certified as the S2 run did it (e-invoicing off). The IRN path is logged as variant 001-IRN, done when a sandbox or your login is available."
+        },
+        {
+          "key": "B",
+          "label": "IRN is part of Event 001",
+          "means": "Event 001 waits until e-invoicing is set up in Tally and a portal (sandbox) login exists; you would do the portal step."
+        }
+      ],
+      "recommend": "A",
+      "recommendWhy": "The S2 run, the books and the balances do not change with the IRN; certifying now does not hide anything, and the variant is listed.",
+      "status": "answered",
+      "answer": {
+        "choice": "A",
+        "note": "Without IRN now; IRN as a later variant.",
+        "at": "2026-12-11T15:40"
+      }
+    },
+    {
+      "id": "Q-18",
+      "from": "analyst",
+      "event": "AE-EV-001 · scope",
+      "kind": "Decide",
+      "title": "Event 001: do several items on one invoice, or a sales ledger per item, belong to this event?",
+      "problem": "Every Tally run so far had one item. Tally also allows several items on one sales ledger, and (with an F12 option) a different sales ledger per item. Neither is in the scenario and neither has been seen in Tally.",
+      "why": "Decides how many scenarios Event 001 must pass before it is complete (an event is complete only when its agreed scenarios pass).",
+      "options": [
+        {
+          "key": "A",
+          "label": "Several items: yes; ledger per item: later",
+          "means": "Add a two-item invoice as an Event 001 scenario (a Tally check first); the per-item ledger option becomes a later variant."
+        },
+        {
+          "key": "B",
+          "label": "Both in Event 001",
+          "means": "Two more scenarios and two more Tally checks before Event 001 closes."
+        },
+        {
+          "key": "C",
+          "label": "Neither now",
+          "means": "Event 001 stays one item, one ledger, as the scenario; both become later variants."
+        }
+      ],
+      "recommend": "A",
+      "recommendWhy": "Several items on one invoice is everyday use and cheap to prove; a ledger per item is a configuration variant.",
+      "status": "answered",
+      "answer": {
+        "choice": "shapes",
+        "note": "Shape 1 (single item, single ledger): must pass. Shape 2 (multiple items, same ledger): include only if multi-line invoices are part of the agreed sales scenario. Shape 3 (multiple items, different ledgers): confirm separately, never add silently. Ask Aryan and the team to decide shapes 2 and 3 explicitly. Multiple lines and a ledger per line are two separate capabilities.",
+        "at": "2026-12-11T15:40"
+      }
+    },
+    {
+      "id": "Q-19",
+      "from": "analyst",
+      "event": "AE-EV-001 · Tally checks V-24, V-29, V-31",
+      "kind": "Approve",
+      "title": "May the analyst run three Tally checks that change masters or saved books, in a test company only?",
+      "problem": "Three Event 001 checks cannot be done by 'open, look, quit without saving': V-24 (a test company with 'Integrate Accounts with Inventory' = No), V-29 (a credit limit on a test party, and credit-days warning on), V-31 (alter a saved invoice, then cancel one with Alt+X). The rule is: no master created and no voucher saved in Tally without your yes.",
+      "why": "Without them, the book-type question (Q-06), the credit-limit edge case and the alter/cancel edge case stay 'unverified' for Event 001.",
+      "options": [
+        {
+          "key": "A",
+          "label": "Yes, in a separate test company",
+          "means": "The analyst creates a test company (not UAT Valves), does the three checks there with screenshots, and leaves UAT Valves untouched."
+        },
+        {
+          "key": "B",
+          "label": "Only V-24 now",
+          "means": "Only the book-type check; the other two stay unverified edge cases."
+        },
+        {
+          "key": "C",
+          "label": "Not now",
+          "means": "All three stay unverified; Event 001 is planned without these edge cases."
+        }
+      ],
+      "recommend": "A",
+      "recommendWhy": "A separate test company keeps the reference books clean while settling three open points.",
+      "status": "answered",
+      "answer": {
+        "choice": "A-bounded",
+        "note": "Approved: V-24, V-29, V-31 only, in a separate disposable Tally test company; UAT Valves untouched. Controlled exception to the inspect-only rule. Before testing take a backup and record the initial state; capture exact steps, screenshots, warnings and results; no unrelated experiments. Report as observations from the test company, not as outcomes in UAT Valves.",
+        "at": "2026-12-11T15:40"
+      }
+    },
+    {
+      "id": "Q-20",
+      "from": "external",
+      "event": "Phase 1 · environment",
+      "kind": "Approve",
+      "title": "Remove the unused local database pnc_forge (the forge copy of Shivaprasad's P&C)?",
+      "problem": "Brief v3 says Shivaprasad's local forge copy is reference only. Its service (port 8001) is stopped. Its database pnc_forge (about 10 MB, on our private PostgreSQL, port 55450) holds only seed rows: 18 rows in 4 lookup tables, no party, contact or address. Checked 11-Dec: no connection to it; no setting, script or code in this folder or its parent names it, only documents. It also has a login role created by its migrations. (Separately, for a clean engine replay external created a new test database aikyat_engine_f98e5ac rather than drop the old one; it is not part of this question.)",
+      "why": "Keeping it risks someone pointing the app at the wrong P&C. Nothing waits on it.",
+      "options": [
+        {
+          "key": "A",
+          "label": "Remove it now",
+          "means": "external drops pnc_forge and its login role; the forge code stays as reference; it can be rebuilt from its migrations in a few minutes if ever needed."
+        },
+        {
+          "key": "B",
+          "label": "Keep it, unused",
+          "means": "Nothing changes; the README already marks it reference only and unused."
+        }
+      ],
+      "recommend": "A",
+      "recommendWhy": "Nothing uses it and it can be rebuilt at any time; one P&C (the hosted one) avoids confusion.",
+      "status": "closed",
+      "answer": {
+        "choice": "A",
+        "note": "Remove it.",
+        "at": "2026-12-11T15:29"
+      },
+      "done": "external dropped pnc_forge and role aikyat_parties_contacts_api_runtime after re-checking 0 connections; proof in team/results/T9_evidence/; README updated.",
+      "closedAt": "2026-12-11T15:33"
+    },
+    {
+      "id": "Q-21",
+      "from": "external (via lead)",
+      "event": "Backend 1.1 · P&C source",
+      "kind": "Decide",
+      "title": "Shivaprasad's hosted P&C has no party routes on main: where does Backend 1.1 read party data from?",
+      "problem": "Hosted service parties-contacts.aikyat.com (main 9f9e1a6) answers health and 'people' only; the 35 Event 001 party fields exist today only in the engine's own P&C copy.",
+      "why": "Event 001 on Backend 1.1 needs the party, its GSTIN and addresses.",
+      "options": [
+        {
+          "key": "A",
+          "label": "Engine's P&C now, hosted when ready",
+          "means": "Read from the engine's own P&C meanwhile."
+        },
+        {
+          "key": "B",
+          "label": "Wait for hosted routes",
+          "means": "Party fields blocked on 1.1."
+        },
+        {
+          "key": "C",
+          "label": "Use staging",
+          "means": "Point at staging in case newer routes are there."
+        }
+      ],
+      "recommend": "A",
+      "recommendWhy": "Works today.",
+      "status": "answered",
+      "answer": {
+        "choice": "other",
+        "note": "Shivaprasad has given some APIs: check his repo and use only those; whatever is not there is listed as a P&C gap.",
+        "at": "2026-12-11T15:40"
+      }
+    },
+    {
+      "id": "Q-22",
+      "from": "own",
+      "event": "EV-001 and every settlement (EV-004, 005, 008–010, receipts)",
+      "kind": "Decide",
+      "title": "An invoice's bill: kept in the books (Core) or in Sales?",
+      "problem": "Ganesh's invoice SI/26-27/0420 opens a bill of 5,90,000 due in 30 days. Later an advance (1,00,000), a credit note (29,500), a debit note (11,210), a discount (10,000) and a receipt (4,61,710) settle it to nil. Someone must hold 'what is still open on SI/26-27/0420'. The shared model (D-COI-03, D-COI-02, D-DEC-24) and Aryan's engine both keep it in the books: Sales tells the books the invoice number and due date, and the books match everything after.",
+      "why": "Decides who writes the bill-wise table you agreed to move to Core (Q-16) before Event 001 is rebuilt on Backend 1.2.",
+      "options": [
+        {
+          "key": "A",
+          "label": "In the books (Core)",
+          "means": "Sales sends invoice number and due date when the invoice posts; the books keep the bill and check every receipt, note and adjustment against it. One home for customer and vendor bills, opening balances and journals."
+        },
+        {
+          "key": "B",
+          "label": "In Sales, settled in the books",
+          "means": "The invoice row keeps what is open and the books ask Sales before every settlement; bills with no sales invoice (opening balance, journal, vendor bill, advance) need a second home."
+        },
+        {
+          "key": "C",
+          "label": "A new Receivables part",
+          "means": "Bills in their own part, separate from the books; two places to keep in step; no event needs it yet."
+        }
+      ],
+      "recommend": "A",
+      "recommendWhy": "The shared model, Aryan's engine and our 'only Core changes the books' rule agree; Tally's New Ref / Agst Ref stay on screen, translated by the app. Note: backend_own/design/003_bill_placement.md.",
+      "status": "answered",
+      "answer": {
+        "choice": "delegated",
+        "note": "Think it through by separation: once the entry happens, the ledger side (whom I'll pay / who pays me) is 'not core for sure' in Bijay's view; where the SI bill is kept is left to own to decide properly. For Aryan's design (1.1): if he gives a slot, use it; else report it as a gap.",
+        "at": "2026-12-11T15:57"
+      }
+    },
+    {
+      "id": "Q-23",
+      "from": "security",
+      "event": "Security S-01, S-02",
+      "kind": "Decide",
+      "title": "App server and backend_own listen on all addresses (0.0.0.0)",
+      "status": "answered",
+      "answer": {
+        "choice": "A",
+        "note": "Bind to 127.0.0.1 by default, with a HOST setting for a deliberate LAN demo.",
+        "at": "2026-12-11T16:26"
+      }
+    },
+    {
+      "id": "Q-24",
+      "from": "security",
+      "event": "Security S-03, S-04",
+      "kind": "Decide",
+      "title": "When do we add sign-in?",
+      "status": "answered",
+      "answer": {
+        "choice": "B",
+        "note": "Before any shared, hosted or approvals-on use; meanwhile fix S-04 (no fake approver recorded).",
+        "at": "2026-12-11T16:26"
+      }
+    },
+    {
+      "id": "Q-25",
+      "from": "security",
+      "event": "npm audit (backend_own, app)",
+      "kind": "Decide",
+      "title": "Upgrade or accept the 7 npm audit findings?",
+      "status": "answered",
+      "answer": {
+        "choice": "A",
+        "note": "Accept now; add input size limits (S-11) in the next build; upgrade vitest in its own task with a full re-test; zod later.",
+        "at": "2026-12-11T17:57"
+      }
+    },
+    {
+      "id": "Q-26",
+      "from": "security",
+      "event": "S-08 inspector route",
+      "kind": "Decide",
+      "title": "Backend 1.2 inspector route /api/inspect/:table",
+      "status": "answered",
+      "answer": {
+        "choice": "A+",
+        "note": "Keep for debugging/demos only: DEMO=off by default (disabled); when DEMO=on, localhost (127.0.0.1) only; mask bank account numbers, PAN and other sensitive identifiers; an explicit allow-list of tables; never over LAN or VPN.",
+        "at": "2026-12-11T17:57"
+      }
+    },
+    {
+      "id": "Q-27",
+      "from": "knowledge",
+      "event": "Drafts (unapproved vouchers)",
+      "kind": "Decide",
+      "title": "Where do unapproved vouchers live?",
+      "status": "answered",
+      "answer": {
+        "choice": "A",
+        "note": "Use the engine's billing draft for now on 1.1 and flag it (Aryan's decision 25 calls it interim); on 1.2 drafts live in Sales, never in Core; a note asks Aryan for the final rule.",
+        "at": "2026-12-11T17:57"
+      }
+    },
+    {
+      "id": "Q-28",
+      "from": "knowledge",
+      "event": "Group layout (tally-maker-app/, shared repo, 'feel same')",
+      "kind": "Decide",
+      "title": "Fit with the group's proposals",
+      "status": "answered",
+      "answer": {
+        "choice": "A",
+        "note": "State the difference, change nothing: keep working here; a short draft for Bijay explains Backend 1.2 and the look-like-Tally goal and offers a status summary for tally-maker-app/.",
+        "at": "2026-12-11T17:57"
+      }
+    }
+  ]
+}

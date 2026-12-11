@@ -1,0 +1,6 @@
+[('lookup key', 200), ('tb before', 200), ('ct before', 200), ('draft', 201), ('preview', 200), ('approve', 200), ('entry', 200), ('tb after', 200), ('ct after', 200), ('retry same key', 200)]
+number SI/26-27/0004 status approved
+1 Trade Receivables debit 590000.00 {'reference': 'SI/26-27/0004', 'own_date': '2026-12-02', 'due_date': '2027-01-01'}
+2 Sales – Domestic credit 500000.00 None
+3 Output CGST credit 45000.00 None
+4 Output SGST credit 45000.00 None

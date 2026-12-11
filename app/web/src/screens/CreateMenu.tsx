@@ -113,7 +113,7 @@ export function MoreReportsMenu({ go }: { go: Go }) {
     <MenuList title="Display More Reports" go={go} groups={[
       { heading: 'Accounts', items: [{ label: 'Trial Balance', screen: 'tb' }, { label: 'Day Book', screen: 'daybook' }] },
       // Not Tally's: the same two reports as Aryan's engine holds them (ENGINE_URL)
-      { heading: 'Accounting Engine', items: [{ label: 'Day Book and Trial Balance (engine)', screen: 'engine' as Screen }] },
+      { heading: 'Accounting Engine', items: [{ label: 'Engine link and refused fields', screen: 'engine' as Screen }] },
       // Event 001's contract asks the engine for the Day Book and the Trial Balance only (scope.ts)
       ...(LATER ? [
         { heading: 'Account Books', items: [{ label: 'Ledger Vouchers', screen: 'lv' as Screen }] },

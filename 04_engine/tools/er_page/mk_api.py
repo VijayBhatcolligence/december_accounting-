@@ -1,11 +1,12 @@
 """The API part of the accounting engine page: every /accounting-core, /accounting-billing, /accounting-tax and
-/accounting-inventory route from the app's own OpenAPI (35 on 9-Dec, accounting-anchor 097152e), each with
+/accounting-inventory route from the app's own OpenAPI (49 on 10-Dec, accounting-anchor 47ab7f3; + /accounting-banking), each with
 what it means (business + engineer words, tables), every field its body takes, and the engine's real answers.
 
 Usage: python mk_api.py <openapi.json> <flow.json> <page.html in/out>
   openapi.json: app.openapi() of backend.entrypoints.api.main (no server needed).
   flow.json:    the calls and real answers recorded by be_flow.py (Event 001 sent in-process to a throwaway database).
-The page must hold the placeholder /*__API__*/null (er_tpl_accounting_core.html)."""
+The page must hold the placeholder /*__API__*/null (er_tpl_accounting_core.html).
+Then wrap it into ../../er/accounting_core_er.html and run add_our_app.py (our app's section, the screen view, the P&C band)."""
 import json
 import re
 import sys
@@ -14,7 +15,7 @@ spec = json.load(open(sys.argv[1], encoding='utf-8'))
 flow = json.load(open(sys.argv[2], encoding='utf-8'))
 COMP = spec['components']['schemas']
 
-W, R, S, BI, IN, TX = 'write', 'read', 'setup', 'billing', 'inventory', 'tax'
+W, R, S, BI, IN, TX, BK = 'write', 'read', 'setup', 'billing', 'inventory', 'tax', 'banking'
 POST_READS = ['book', 'period', 'account', 'event_type', 'posting_rule', 'posting_rule_line', 'journal_entry']
 META = {
     ('POST', '/accounting-core/entries'): (W, 'Post an entry: the one write door',
@@ -101,14 +102,20 @@ META = {
     ('GET', '/accounting-billing/documents/{document_id}/preview'): (BI, 'Preview the entry',
         'Before approval: the entry this invoice would post and the number it would take. After approval: the entry it did post (and its reversal if cancelled).',
         'Draft: the books\' <code>preview_lines</code> on the facts billing builds (rolled back, stores nothing), <code>final</code> false. Approved / cancelled: <code>final</code> true with <code>entry</code> and <code>reversal</code> read from the books.', [], ['document', 'document_line', 'number_series', 'posting_rule', 'posting_rule_line', 'account', 'period', 'journal_entry', 'journal_line']),
-    ('POST', '/accounting-billing/documents/{document_id}/approve'): (BI, 'Approve: number, entry and goods together',
-        'The manager approves: the invoice takes the next number of its series, its entry is posted, and with <code>issue_goods</code> the goods leave stock, <b>all or nothing</b>. A refusal leaves the number unused. Approving twice gives the same invoice.',
-        'One transaction: locks the document and its <code>number_series</code> row, builds the facts for the kind\'s rule (<code>invoice_approved</code> v2 …), posts through the books\' own <code>write_entry</code> with <code>source_key</code> = <code>document_id</code>, sets status approved. A credit note is checked against its invoice (locked) and capped at it. <code>issue_goods</code>: true = the book\'s stock method, or "perpetual" / "periodic".',
-        ['document', 'number_series', 'journal_entry', 'journal_line', 'line_fact', 'invoice_number', 'stock_movement'], ['document_line', 'book', 'posting_rule', 'posting_rule_line', 'book_setting', 'item']),
+    ('POST', '/accounting-billing/documents/{document_id}/approve'): (BI, 'Approve: number and entry together',
+        'The manager approves: the invoice takes the next number of its series and its entry is posted, <b>all or nothing</b>. Before that the engine checks each line\'s tax against its tax code (10-Dec). A refusal leaves the number unused. Approving twice gives the same invoice. <b>Goods no longer go out here</b> (10-Dec): the app sends them to inventory with its own call.',
+        'One transaction: locks the document and its <code>number_series</code> row, re-runs the tax check (<code>tax_invalid</code>), builds the facts for the kind\'s rule (<code>invoice_approved</code> v2 …), posts through the books\' own <code>write_entry</code> with <code>source_key</code> = <code>document_id</code>, sets status approved. A credit or debit note is checked against its invoice (locked). Body: only <code>approved_by</code>; <code>issue_goods</code> → <code>unknown_field</code> since PR #89. <code>series_full</code> when the series has no numbers left.',
+        ['document', 'number_series', 'journal_entry', 'journal_line', 'line_fact', 'invoice_number'], ['document_line', 'book', 'posting_rule', 'posting_rule_line', 'item', 'tax_code', 'tax_component']),
     ('POST', '/accounting-billing/documents/{document_id}/cancel'): (BI, 'Cancel a document',
-        'A draft is simply cancelled. An approved invoice is reversed in the books, its goods come back to stock, and its number stays used. An invoice with an approved credit note must have the note cancelled first.',
-        'Approved: <code>reverse_entry</code> on its entry + each goods issue reversed (a return movement); <code>reversal_entry_id</code> set; status cancelled. <code>invoice_has_credit_notes</code>, <code>goods_returned_already</code>.',
-        ['document', 'journal_entry', 'journal_line', 'line_fact', 'stock_movement'], ['document_line']),
+        'A draft is simply cancelled. An approved invoice is reversed in the books and its number stays used. <b>Its goods stay out</b> (10-Dec): the app sends a return movement against the issue. An invoice with an approved credit or debit note must have the note cancelled first.',
+        'Approved: <code>reverse_entry</code> on its entry; <code>reversal_entry_id</code> set; status cancelled. No stock movement. <code>invoice_has_credit_notes</code>, <code>invoice_has_debit_notes</code>, <code>debit_note_credited</code>.',
+        ['document', 'journal_entry', 'journal_line', 'line_fact'], ['document_line']),
+    ('GET', '/accounting-billing/series'): (BI, 'The book\'s number series',
+        'Every number series of the book: invoice, credit note, debit note …, with its prefix, width and next number.',
+        '<code>number_series</code> rows of the book (one per kind, GSTIN and fiscal year).', [], ['number_series', 'book']),
+    ('POST', '/accounting-billing/series'): (BI, 'Set up a number series',
+        'Like Tally\'s voucher numbering: a prefix (SI/27-28/), a width and the first number, for one kind and year. The start is set only now; a series is never changed afterwards. A new prefix starts with the next year.',
+        'New <code>number_series</code> with <code>made_by</code> (acct_0051). One per kind, book and year: 409 <code>series_exists</code>. The book must have the fiscal year (<code>fiscal_year_not_found</code>). <code>series_start_invalid</code> if the start does not fit the width.', ['number_series'], ['book', 'fiscal_year']),
     ('GET', '/accounting-billing/series/{kind}/peek'): (BI, 'The next number',
         'Which number the next approved invoice (or credit note) will take. Nothing is taken.',
         'One <code>number_series</code> per workspace, book, kind and fiscal year: <code>prefix</code> + <code>next_number</code> padded to <code>width</code>. <code>series_not_found</code> if none.', [], ['number_series', 'book']),
@@ -122,10 +129,22 @@ META = {
     # ── inventory ──
     ('GET', '/accounting-inventory/items'): (IN, 'Items',
         'The items an invoice line can name: goods (Hydraulic Valve) or a service (Installation), with unit, HSN / SAC and default tax code.',
-        '<code>item</code> rows. <code>sample_cost</code> is the cost a goods movement posts at (a fixed sample, not a valuation).', [], ['item']),
-    ('POST', '/accounting-inventory/movements'): (IN, 'Goods out or back on their own',
-        'Goods that leave or come back on another day than the invoice: a delivery challan, a return note. Under perpetual stock each movement posts its cost; a return comes back at the cost it left at.',
-        'New <code>stock_movement</code> (quantity signed: out negative). Perpetual: posts <code>goods_issued</code> (Dr Cost of Goods Sold, Cr Inventory) or <code>goods_returned</code> at <code>quantity × cost</code> through the books\' write door with the same <code>source_key</code>. Periodic: the movement only. A return names <code>returns_movement_id</code> and never exceeds what is left of the issue.',
+        '<code>item</code> rows. <code>standard_cost</code> (was <code>sample_cost</code>, renamed 10-Dec) is the cost a goods movement posts at: a fixed cost, not a valuation.', [], ['item']),
+    ('POST', '/accounting-inventory/items'): (IN, 'Create an item',
+        'Like Tally\'s stock item: name, goods or service, unit, HSN / SAC, default tax code and a standard cost for goods. Anything else (stock group, part number) goes in <code>details</code>.',
+        'New <code>item</code>. Name unique per workspace by <code>lower(btrim(name))</code>: 409 <code>item_name_taken</code> (inner spaces still count). With <code>source_app</code> + <code>source_key</code>: the same item again → 200; other facts → <code>source_key_reused</code>.', ['item'], ['tax_code']),
+    ('PUT', '/accounting-inventory/items/{item_id}'): (IN, 'Change an item',
+        'Name, unit, HSN, tax code and cost may change for future documents; past documents keep what they had. Goods or service is fixed once the item is used.',
+        'Updates <code>item</code>. <code>item_kind_fixed</code> once on a line or a movement.', ['item'], ['document_line', 'stock_movement']),
+    ('DELETE', '/accounting-inventory/items/{item_id}'): (IN, 'Delete an unused item',
+        'Only an item never used. A used one is kept; deactivate it instead.',
+        'Deletes <code>item</code>; 409 <code>item_in_use</code> if a billing line or a movement names it (the line\'s foreign key).', ['item'], ['document_line', 'stock_movement']),
+    ('POST', '/accounting-inventory/items/{item_id}/deactivate'): (IN, 'Deactivate an item',
+        'The item can\'t go on a new invoice line or a new issue; credit notes, debit notes and returns against existing lines still may. It keeps its name.',
+        '<code>item.active</code> = false; new lines and issues → <code>item_inactive</code>.', ['item'], []),
+    ('POST', '/accounting-inventory/movements'): (IN, 'Goods out or back: the app\'s own call',
+        'Since 10-Dec the only way goods leave or come back: with the invoice (name its line), on a delivery challan, or as a return note. The app issues each invoice line once. Under perpetual stock each movement posts its cost; a return comes back at the cost it left at.',
+        'New <code>stock_movement</code> (quantity signed: out negative). Perpetual: posts <code>goods_issued</code> (Dr Cost of Goods Sold, Cr Inventory) or <code>goods_returned</code> at <code>quantity × cost</code> through the books\' write door with the same <code>source_key</code>. Periodic: the movement only. A return names <code>returns_movement_id</code> and never exceeds what is left of the issue. <code>source_document_line_id</code> (renamed 10-Dec) is a plain reference to the invoice line, no foreign key: inventory does not check it.',
         ['stock_movement', 'journal_entry', 'journal_line'], ['item', 'book', 'book_setting', 'posting_rule', 'posting_rule_line']),
     ('GET', '/accounting-inventory/settings/{book_id}'): (IN, 'The book\'s stock method',
         'Whether the book keeps stock perpetually (cost posted on each movement) or periodically (stock set by a count).',
@@ -133,9 +152,28 @@ META = {
     ('PUT', '/accounting-inventory/settings/{book_id}'): (IN, 'Set the stock method',
         'Choose perpetual or periodic for the book. Only new movements follow a change.',
         'Upsert of <code>book_setting</code> with <code>changed_by</code> and the time.', ['book_setting'], ['book']),
+    # ── banking (10-Dec, PR #90) ──
+    ('POST', '/accounting-banking/receipts'): (BK, 'Record a receipt or an advance (step 1 of 3)',
+        'Money from a customer: a <b>receipt</b> against bills (with TDS and bank charges) or an <b>advance</b> before any bill. Banking records it, approved, and hands back the entry to post. It never posts by itself.',
+        'New <code>receipt</code> + <code>receipt_allocation</code> rows, state <code>awaiting_posting</code>, with <code>posting_request</code> (header + lines for POST /core/entries). Number once per book, case ignored: the same again → 200. Money beyond the allocations needs <code>excess_as</code> (<code>excess_not_placed</code>); <code>maker_is_checker</code>.', ['receipt', 'receipt_allocation'], ['book', 'account', 'posting_rule', 'posting_rule_line']),
+    ('POST', '/accounting-banking/receipts/{receipt_id}/posted'): (BK, 'Mark a receipt posted (step 3 of 3)',
+        'After the books took the entry, the app tells banking which entry it was.',
+        'Sets <code>journal_entry_id</code> and state <code>posted</code>; safe to send again.', ['receipt'], ['journal_entry']),
+    ('GET', '/accounting-banking/receipts'): (BK, 'Receipts (filter by state)',
+        'The receipts of a book; with <code>state=awaiting_posting</code>, the half-done ones to finish.',
+        '<code>receipt</code> rows with allocations and, while awaiting posting, the <code>posting_request</code> to send again.', [], ['receipt', 'receipt_allocation']),
+    ('GET', '/accounting-banking/receipts/{receipt_id}'): (BK, 'One receipt',
+        'A receipt with its allocations and state.', '<code>receipt</code> + <code>receipt_allocation</code>.', [], ['receipt', 'receipt_allocation']),
+    ('POST', '/accounting-banking/adjustments'): (BK, 'Adjust an advance or credit against an invoice',
+        'Moves an advance (<code>advance_adjusted</code>) or an on-account credit (<code>credit_applied</code>) to an invoice, like Tally\'s Agst Ref on an advance.',
+        'New <code>adjustment</code>, state <code>awaiting_posting</code>, with its <code>posting_request</code>. <code>app_key</code>: the same body again → 200; another → <code>app_key_reused</code>.', ['adjustment'], ['book', 'account', 'posting_rule']),
+    ('POST', '/accounting-banking/adjustments/{adjustment_id}/posted'): (BK, 'Mark an adjustment posted',
+        'After the books took the entry.', 'Sets <code>journal_entry_id</code>, state <code>posted</code>.', ['adjustment'], ['journal_entry']),
+    ('GET', '/accounting-banking/adjustments'): (BK, 'Adjustments', 'The adjustments of a book, by state.', '<code>adjustment</code> rows.', [], ['adjustment']),
+    ('GET', '/accounting-banking/adjustments/{adjustment_id}'): (BK, 'One adjustment', 'An adjustment and its state.', '<code>adjustment</code>.', [], ['adjustment']),
 }
 ORDER = [k for k in META]
-PREFIXES = ('/accounting-core', '/accounting-billing', '/accounting-tax', '/accounting-inventory')
+PREFIXES = ('/accounting-core', '/accounting-billing', '/accounting-tax', '/accounting-inventory', '/accounting-banking')
 
 
 def ref(s):
@@ -214,7 +252,7 @@ EXPECT = {  # step: (status, code) as Aryan's brief or the common form says
     'Cancel the invoice (reversal)': (201, None), 'Reverse it again': (422, 'entry_already_reversed'),
     'Post into the closed month': (422, 'period_closed'), 'Sending app_extras (removed 8-Dec)': (422, 'app_extras_not_supported'),
     'Save the invoice as a draft (no number, nothing posted)': (201, None), 'Save the draft again (version 1)': (200, None),
-    'Save it with the old version again': (409, 'document_changed'), 'Approve: number + entry + goods out, all or nothing': (200, None),
+    'Save it with the old version again': (409, 'document_changed'),
     'Approve again (double click)': (200, None), 'Save a draft with no customer': (201, None), 'Approve it': (422, 'customer_required'),
     'Save another draft': (201, None), 'Approve with maker = checker': (422, 'maker_is_checker'),
     'Save a credit note against the invoice (10 valves)': (201, None), 'Approve the credit note': (200, None),
@@ -224,7 +262,27 @@ EXPECT = {  # step: (status, code) as Aryan's brief or the common form says
     "2 valves come back (return at the issue's cost)": (201, None), 'Return 10 of that issue': (422, 'return_exceeds_issue'),
     'Move a service item': (422, 'item_not_goods'), 'A movement with no source_key': (422, 'source_key_required'),
     'Cancel the credit note (reversal)': (200, None), 'No X-Workspace-Id header': (400, 'workspace_required'),
-    'An unknown field on an invoice line (godown)': (422, 'unknown_field'), 'Cancel the invoice: entry and goods reversed': (200, None),
+    'An unknown field on an invoice line (godown)': (422, 'unknown_field'), 
+    'Send the same draft again (same app key)': (200, None), 'Same app key, another amount': (422, 'source_key_reused'),
+    'Change the app key on the draft': (422, 'source_key_fixed'), 'A line naming Cash as its Sales ledger': (422, 'income_account_not_allowed'),
+    'A debit note with no reason': (422, 'reason_required'), 'Save a debit note against the invoice (200 a valve more)': (201, None),
+    'Approve the debit note (DN number + entry, no goods)': (200, None), 'Cancel the debit note (reversal)': (200, None),
+    'Approve with issue_goods (removed 10-Dec)': (422, 'unknown_field'), 'Approve: number + entry, all or nothing (no goods)': (200, None),
+    "Goods out for the invoice: the app's own call": (201, None), 'Tax that is not 18% (SGST 0)': (422, 'tax_invalid'),
+    'A line with no tax code': (422, 'tax_invalid'), 'Cancel the invoice: its entry only': (200, None),
+    'Goods back for the cancelled invoice (return against the issue)': (201, None),
+    'A second invoice (to be paid)': (201, None), 'Approve the second invoice': (200, None), '1. Record an advance (banking: awaiting posting)': (201, None),
+    'Record it again (same number)': (200, None), '2. Post its posting_request to the books': (201, None), '3. Tell banking it is posted': (200, None),
+    'Adjust the advance against the invoice': (201, None), 'Post the adjustment': (201, None), 'Mark the adjustment posted': (200, None),
+    'A receipt with maker = checker': (422, 'maker_is_checker'), 'A receipt with money left over and no excess_as': (422, 'excess_not_placed'),
+    'A receipt allocating more than is open (recorded)': (201, None), 'Post it: the books refuse it': (422, 'allocation_exceeds_open'),
+    'Receive the rest: 4,90,000 against the invoice': (201, None), 'Post the receipt': (201, None), 'Mark the receipt posted': (200, None),
+    "Next year's series before the book has 2027-28": (422, 'fiscal_year_not_found'), 'Add fiscal year 2027-28 to the book': (201, None),
+    "Set up next year's invoice series, starting at 0420": (201, None), 'The same series again': (409, 'series_exists'),
+    'Create a stock item': (201, None), 'Send the same item again': (200, None),
+    'Another item with that name (other case, outer spaces)': (409, 'item_name_taken'), 'A name that differs only by an inner space': (201, None),
+    'Delete an item used on an invoice': (409, 'item_in_use'), 'P&C: create a customer (Tally ledger)': (201, None),
+    'P&C: send it again': (200, None), 'P&C: no address': (422, 'address_required'), 'P&C: attach our ledger id to Ganesh': (201, None),
 }
 PART2 = next(i for i, x in enumerate(flow) if x['path'].startswith('/accounting-tax'))  # where the billing part starts
 
@@ -241,6 +299,22 @@ for x in flow:
 
 def result(x):
     r = x['response']
+    if isinstance(r, dict) and 'receipt_id' in r:
+        return f"{r['kind']} {r['number']} · {r['received']} · {r['state']}" + (f" · to post: {lines_txt(r['posting_request']['lines'])}" if r.get('posting_request') else '')
+    if isinstance(r, dict) and 'adjustment_id' in r:
+        return f"{r['kind']} {r['from_reference']} → {r['invoice_reference']} · {r['amount']} · {r['state']}"
+    if isinstance(r, list) and r and 'receipt_id' in r[0]:
+        return f"{len(r)} awaiting: " + ', '.join(f"{x['number']}" for x in r)
+    if isinstance(r, list) and r and 'number_series_id' in r[0]:
+        return ' · '.join(f"{x['prefix']}{str(x['next_number']).zfill(x['width'])}" for x in r if x['kind'] in ('invoice', 'credit_note', 'debit_note'))
+    if isinstance(r, dict) and 'number_series_id' in r:
+        return f"{r['kind']} {r['fiscal_year']}: next {r['prefix']}{str(r['next_number']).zfill(r['width'])}"
+    if isinstance(r, dict) and 'item_id' in r and 'standard_cost' in r:
+        return f"{r['name']} ({r['kind']}) · cost {r['standard_cost']}"
+    if isinstance(r, dict) and 'party_id' in r and 'legal_name' in r:
+        return f"{r['legal_name']} · " + ', '.join(i['value'] for i in r.get('identifiers', []))
+    if isinstance(r, dict) and set(r) >= {'party_id', 'source_app', 'source_key'}:
+        return f"{r['source_app']} key {r['source_key']} → party {r['party_id'][:8]}…"
     if isinstance(r, dict) and 'final' in r:
         if r['final']:
             return f"final: posted {r['document']['number']}: " + lines_txt(r['entry']['lines'])
@@ -274,7 +348,7 @@ def result(x):
     if isinstance(r, dict) and 'lines' in r:
         return f"{len(r['lines'])} lines, {len(r.get('warnings', []))} warnings"
     if isinstance(r, dict) and 'items' in r:
-        return ' · '.join(f"{i['reference']} open {i['open']} due {i['due_date']}" for i in r['items'])
+        return ' · '.join(f"{i['reference']} open {i['open']} due {i['due_date']}" for i in r['items']) or 'nothing open'
     if isinstance(r, dict) and 'entries' in r:
         return f"{len(r['entries'])} entries"
     if isinstance(r, dict) and 'totals' in r:
@@ -307,27 +381,34 @@ CODES = [
     ('Entries: lines', ['entry_has_no_lines', 'entry_too_many_lines', 'line_side_invalid', 'line_amount_invalid', 'line_amount_precision', 'entry_unbalanced', 'control_account_needs_party', 'plain_account_takes_no_party', 'lines_do_not_match_rule', 'account_not_allowed', 'tags_not_supported']),
     ('Reversal and close', ['entry_already_reversed', 'reversal_not_reversible', 'reversal_before_original', 'suspense_not_cleared', 'manual_journal_not_allowed']),
     ('Books set-up and reads', ['book_name_blank', 'book_currency_not_supported', 'fiscal_year_exists', 'account_name_blank', 'cursor_invalid']),
-    ('Billing', ['customer_required', 'kind_not_posted', 'series_not_found', 'document_not_draft', 'document_changed (409)', 'quantity_invalid', 'tax_invalid', 'value_too_large', 'document_not_found', 'item_not_found', 'tax_code_not_found']),
+    ('Billing', ['customer_required', 'kind_not_posted', 'series_not_found', 'document_not_draft', 'document_changed (409)', 'quantity_invalid', 'tax_invalid', 'value_too_large', 'document_not_found', 'item_not_found', 'tax_code_not_found', 'income_account_not_allowed', 'source_key_reused', 'source_key_needs_app', 'source_key_fixed', 'document_busy (409)', 'series_exists (409)', 'series_start_invalid', 'series_full', 'fiscal_year_not_found', 'rule_invalid']),
+    ('Tax check (10-Dec)', ['tax_invalid (wrong amount, no tax code, or tax on a no-tax code)', 'malformed_fact', 'unexpected_fact']),
     ('Billing: credit notes', ['credit_note_invoice_invalid', 'credit_note_mismatch', 'credit_exceeds_invoice', 'invoice_has_credit_notes', 'gst_credit_time_limit', 'goods_returned_already']),
-    ('Inventory', ['movement_kind_invalid', 'quantity_invalid', 'source_key_required', 'source_key_invalid', 'source_key_reused', 'stock_method_required', 'stock_method_invalid', 'item_not_goods', 'issue_required', 'issue_invalid', 'return_book_mismatch', 'return_exceeds_issue', 'cost_unknown', 'value_too_large', 'stock_movement_not_found']),
+    ('Billing: debit notes (9-Dec)', ['reason_required', 'debit_note_invoice_invalid', 'debit_note_mismatch', 'invoice_has_debit_notes', 'debit_note_credited']),
+    ('Inventory', ['movement_kind_invalid', 'quantity_invalid', 'source_key_required', 'source_key_invalid', 'source_key_reused', 'stock_method_required', 'stock_method_invalid', 'item_not_goods', 'issue_required', 'issue_invalid', 'return_book_mismatch', 'return_exceeds_issue', 'cost_unknown', 'value_too_large', 'stock_movement_not_found', 'item_name_taken (409)', 'item_in_use (409)', 'item_kind_fixed', 'item_inactive']),
+    ('Banking (10-Dec)', ['maker_is_checker', 'excess_not_placed', 'no_excess', 'app_key_reused', 'allocation_not_open (at posting)', 'allocation_exceeds_open (at posting)']),
     ('Every request (9-Dec)', ['workspace_required (400: no X-Workspace-Id header)', 'unknown_field (a field the engine does not know; counted in the field report)']),
     ('Not a refusal', ['database_busy (503: send the same request again)']),
 ]
-REN = {'document_changed': 'document_changed (409)', 'workspace_required': 'workspace_required (400: no X-Workspace-Id header)',
+REN = {'series_exists': 'series_exists (409)', 'item_name_taken': 'item_name_taken (409)', 'item_in_use': 'item_in_use (409)',
+       'allocation_exceeds_open': 'allocation_exceeds_open (at posting)', 'tax_invalid': 'tax_invalid (wrong amount, no tax code, or tax on a no-tax code)',
+       'document_changed': 'document_changed (409)', 'workspace_required': 'workspace_required (400: no X-Workspace-Id header)',
        'unknown_field': 'unknown_field (a field the engine does not know; counted in the field report)'}
 seen = {REN.get(k, k): v for k, v in seen.items()}
 
 FINDINGS = [
+    "<b>New on 10-Dec</b> (PR #86–#90, <code>accounting-anchor</code> @ <code>47ab7f3</code>; 26 tables, 278 columns, 39 links, 49 accounting routes):<ul><li><b>Goods go by their own call</b> (#89). Approve posts the invoice only; <code>issue_goods</code> is refused (<code>unknown_field</code>). The app sends <code>POST /inventory/movements</code> with the invoice line as <code>source_document_line_id</code>; a cancel no longer brings goods back (send a return). Inventory does not check the line: <b>our app must issue each line once</b>.</li><li><b>The engine checks the tax</b> (#86). Every line needs a tax code (<code>GST0</code>, <code>EXEMPT</code>, <code>NON-GST</code>, <code>ZERO-LUT</code> for none); the amount must match the rate and the place of supply within 0.01 (our run: SGST 0 → <code>tax_invalid</code>). Also a US invoice with Texas sales tax in the US sample book.</li><li><b>Set-up through the engine</b> (#88): number series (Tally\'s numbering: our run set SI/27-28/0420 after adding fiscal year 2027-28) and stock items (create, change, delete unused, deactivate). <code>sample_cost</code> → <code>standard_cost</code>.</li><li><b>P&amp;C creates a customer</b> (#87): <code>POST /parties-and-contacts/parties</code> with GSTIN, PAN, address, relationship; the app\'s own id as <code>source_key</code>; and <code>/source-keys</code> to attach our ledger id to a party P&amp;C already has (Ganesh).</li><li><b>Receipts and advances</b> (#90): a new <code>accounting_banking</code> (receipt, receipt_allocation, adjustment). Three calls each: record in banking → post its <code>posting_request</code> to <code>/core/entries</code> → mark posted. Our run: advance 1,00,000 (Dr HDFC Bank, Cr Advance from Customers), adjusted against SI/26-27/0002, then 4,90,000 received: nothing open on that bill. A receipt for more than is open is recorded by banking but refused by the books (<code>allocation_exceeds_open</code>).</li><li>Credit and debit notes now sit under their invoice\'s bill (one open item: SI/26-27/0001 open 5,54,600).</li></ul><b>For our app:</b> F8 Sales must send a tax code on every line and post the goods itself; F6 Receipt now has a home; Create Ledger (customer), Stock Item and voucher numbering have engine routes.",
+    "<b>Item names: only case and outer spaces are ignored.</b> \"Gate Valve DN80\" and \"Gate Valve  DN80\" (two spaces inside) were both accepted as separate items (index on <code>lower(btrim(name))</code>). Tally to verify: does Tally treat them as the same name? Ask Aryan if inner spaces should be squeezed.",
+    "<b>Banking leaves half-done work possible.</b> A receipt is recorded before the books check it, so a receipt the books refuse stays <code>awaiting_posting</code> (our run: RC/26-27/0097, 6,00,000 against a 4,90,000 bill). There is no route to cancel or drop it. Ask: how does an app withdraw a recorded receipt the books refused?",
+    "<b>New on 9-Dec afternoon</b> (PR #84 + #85, <code>accounting-anchor</code> @ <code>48f8e0d</code>; migrations 0048, 0049; still 23 tables and 35 routes, 229 columns, 34 links):<ul><li><b>Debit notes</b> (<code>kind: debit_note</code>): raise what the customer owes on an approved invoice. Our run: DN/26-27/0001, 100 valves × 200 → Dr Trade Receivables 23,600 · Cr Sales – Domestic 20,000 · Cr Output CGST 1,800 · Cr Output SGST 1,800. A <code>reason</code> is required (<code>reason_required</code>); no goods move; an invoice with a debit note can't be cancelled (<code>invoice_has_debit_notes</code>); a credit note's limit is now invoice + debit notes. <code>/entries</code> callers of <code>debit_note_approved</code> must send <code>rule_version: 2</code>.</li><li><b>A line names its Sales ledger</b> (<code>income_account_id</code>): only an account the rule allows for that kind, else <code>income_account_not_allowed</code> (our run: Cash refused, naming Sales – Domestic / Export). Not sent: the default, as before.</li><li><b>Narration on the document</b> (<code>narration</code>, up to 1,000): copied to the posted entry. Our run's entry now reads \"Being goods sold to Ganesh Engineering against SO 0391\".</li><li><b>The app's own key</b> (<code>source_key</code> with <code>source_app</code>): the same draft sent again returns the same document (200); the same key with another amount → <code>source_key_reused</code>; the key can't change by PUT (<code>source_key_fixed</code>); the list filters by it.</li><li>Entry lines read better: tax lines say \"9% CGST\", goods lines carry the item name.</li></ul><b>For our app:</b> send the narration and the Tally voucher's own id as <code>source_key</code>; pick the Sales ledger per line; Tally's Debit Note voucher now has a home.",
     "<b>New on 9-Dec</b> (PR #81 + #82, <code>accounting-anchor</code> @ <code>097152e</code>): <b>the engine is never silent</b>. A field it does not know is refused <code>unknown_field</code> (our run: <code>godown</code> on an invoice line) and counted in the new table <code>field_report</code>, read by the new route <code>GET /core/field-report</code>; a call without <code>X-Workspace-Id</code> is refused 400 <code>workspace_required</code>. Journal lines take <code>details</code> (kept, never read). A billing entry's lines now carry notes: the item's name on the sales and tax lines, the invoice number on the receivable line. 23 tables, 35 routes. <b>For our app:</b> every extra screen field goes in a <code>details</code>, never beside the known fields, or the call is refused.",
     "<b>Aryan's Event 001 test pack</b> (PR #82, <code>backend/reference_data/test_packs/event_001/</code>): 10 cases as JSON (S1 local goods, S1g with goods out, S2 IGST, S3 goods + 12% service, S4 approve twice, S5 key reused, S6 number repeated, S7 closed month, S8 cancel, S9 credit note), each with the calls and the expected entry lines. Our maker app can replay these calls and compare lines. Not in the pack yet: discount, round-off, TCS, part-billed order, advance.",
     "<b>Where to call the engine:</b> the hosted engine <code>https://aikyat-engine-api.onrender.com</code> (Render, auto-deployed from <code>main</code>) answers, but <code>main</code> does not yet hold any of this accounting work (<code>accounting-anchor</code> is 61 commits ahead): it has no <code>/accounting-core</code>, billing, tax or inventory routes. Until Aryan merges to <code>main</code>, we run it locally (his repo on <code>accounting-anchor</code> + PostgreSQL, or <code>compose.yaml</code>). Ask: when does accounting-anchor reach main / Render?",
     "<b>What changed on 8-Dec</b> (PRs #75 and #76, branch <code>accounting-anchor</code> @ <code>ac2c240</code>): three new parts of the engine, <code>accounting_billing</code> (3 tables), <code>accounting_tax</code> (4) and <code>accounting_inventory</code> (3); the event door is gone (<code>POST /events</code>, tables <code>event</code>, <code>event_refusal</code>, <code>app_holding</code>, column <code>journal_entry.event_id</code>); <code>app_extras</code> is refused. 22 tables, 34 routes (was 15 and 21).",
-    "<b>An invoice now goes through billing, not straight to /entries</b> (Aryan's JSON shapes v3): save a draft → preview → approve. Approve takes the number, posts the entry and (with <code>issue_goods</code>) the goods, all or nothing. Our run: SI/26-27/0001 posted Dr Trade Receivables 5,90,000 · Cr Sales – Domestic 5,00,000 · Cr Output CGST 45,000 · Cr Output SGST 45,000, and the goods Dr Cost of Goods Sold 3,00,000 · Cr Inventory 3,00,000. Don't also send it to /entries: it would post twice.",
-    "<b>The engine gives the invoice number, not the app.</b> Billing's series made SI/26-27/0001; Tally's own voucher no. (SI/26-27/0420) cannot be kept on this path. Ask: for a maker app that records Tally's vouchers, which number wins? (The /entries path still takes our number.)",
-    "<b>The billing path still has no narration</b> (checked again 9-Dec). The document has no <code>narration</code> field and the entry it posts carries none (only the per-line notes); our narration went into <code>details</code>, outside the books. Ask: add <code>narration</code> to the document (decision 20 says the note goes in the entry's narration).",
-    "<b>On the billing path the income account is always the default.</b> Billing fills each line's account with the rule's first account for its kind (goods → Sales – Domestic, service → Installation); there is no field to pick Sales – Export or AMC. Ask: how does an export invoice reach Sales – Export?",
-    "<b>Goods cost a fixed sample.</b> A movement posts at <code>item.sample_cost</code> (Hydraulic Valve 3,000), not a valuation (FIFO / weighted average). A return comes back at its issue's cost (our run: 2 valves at 3,000 → Dr Inventory 6,000).",
-    "<b>A credit note does not bring goods back.</b> It posts only Dr Sales Returns 50,000 · Dr CGST 4,500 · Dr SGST 4,500 · Cr Trade Receivables 59,000. The goods need a return movement naming the issue (<code>returns_movement_id</code>), but no read gives the issue of an invoice approved with <code>issue_goods</code> (there is no GET for movements). Ask: a movements read, or return goods with the credit note.",
+    "<b>An invoice now goes through billing, not straight to /entries</b> (Aryan's JSON shapes v3): save a draft → preview → approve. Approve takes the number and posts the entry, all or nothing (since 10-Dec the goods are a separate inventory call). Our run: SI/26-27/0001 posted Dr Trade Receivables 5,90,000 · Cr Sales – Domestic 5,00,000 · Cr Output CGST 45,000 · Cr Output SGST 45,000, and the goods Dr Cost of Goods Sold 3,00,000 · Cr Inventory 3,00,000. Don't also send it to /entries: it would post twice.",
+    "<b>The engine gives the invoice number, not the app.</b> Billing's series made SI/26-27/0001; Tally's own voucher no. (SI/26-27/0420) still has no field; since 9-Dec the app can keep its own record id as <code>source_key</code> and find the document by it. Ask: for a maker app that records Tally's vouchers, which number wins? (The /entries path still takes our number.)",
+    "<b>Goods cost a fixed sample.</b> A movement posts at <code>item.standard_cost</code> (renamed from <code>sample_cost</code> 10-Dec; Hydraulic Valve 3,000), not a valuation (FIFO / weighted average). A return comes back at its issue's cost (our run: 2 valves at 3,000 → Dr Inventory 6,000).",
+    "<b>A credit note does not bring goods back.</b> It posts only Dr Sales Returns 50,000 · Dr CGST 4,500 · Dr SGST 4,500 · Cr Trade Receivables 59,000. The goods need a return movement naming the issue (<code>returns_movement_id</code>), and there is still no GET for movements (since 10-Dec the app makes the issue itself, so it can keep the issue's id). Ask: a movements read.",
     "<b>The engine never calculates tax.</b> The app sends each line's CGST / SGST / IGST; billing sums them. <code>tax_code_id</code> is stored, not used to check the amounts.",
     "<b>Credit-note controls work as the advisor asked:</b> more than is left of the invoice → <code>credit_exceeds_invoice</code>; another GSTIN → <code>credit_note_mismatch</code>; cancelling an invoice that has a credit note → <code>invoice_has_credit_notes</code>. Cancelling the invoice afterwards reversed both its entry and its goods. The final trial balance holds only the 3 valves still out on the delivery challan (COGS 9,000 = Inventory 9,000) and our manual journal.",
     "<b>Part 1 (his original Event 001 on /entries) still works:</b> 201 with the expected lines; the same voucher again → 200; the same invoice number on a new record → <code>repeated_invoice_no</code>; <code>app_extras</code> now → <code>app_extras_not_supported</code>.",
@@ -335,24 +416,27 @@ FINDINGS = [
 ]
 TALLY = [
     ('Company (F3) and its GSTIN', 'document.book_id · own_party_id · own_gstin', 'Book from GET /books; own party and GSTIN from GET /accounting-tax/registrations'),
-    ('Voucher type: Sales', 'document.kind = invoice', 'Credit Note → kind credit_note + against_document_id'),
-    ('Voucher No.', 'given by the engine on approve (number_series)', 'SI/26-27/0001 …; Tally\'s own number has no field (ask)'),
-    ('(our record, not shown)', 'document_id', 'Made by the engine on save; the entry\'s <code>source_key</code>'),
+    ('Voucher type: Sales', 'document.kind = invoice', 'Credit Note → kind credit_note; Debit Note → kind debit_note (+ reason); both with against_document_id'),
+    ('Voucher No.', 'given by the engine on approve (number_series; set up with POST /billing/series)', 'SI/26-27/0001 …; Tally\'s own number has no field (ask)'),
+    ('(our record, not shown)', 'document.source_app + source_key', 'Our voucher id; same key again → same document. The engine\'s document_id is the entry\'s <code>source_key</code>'),
     ('Date', 'document.document_date', 'Must be in an open month'),
     ('Party A/c name: Ganesh Engineering', 'document.counterparty_id', 'The P&amp;C party id; required on approve'),
     ('Party Details: GSTIN / UIN', 'document.counterparty_gstin', ''),
     ('Party Details: Place of Supply', 'document.place_of_supply = "29"', 'State code'),
-    ('Sales ledger', '(none: the rule\'s default for the kind)', 'goods → Sales – Domestic; no way to pick Export (ask)'),
+    ('Sales ledger', 'line.income_account_id', 'Sales – Domestic or Export for goods; another → <code>income_account_not_allowed</code>; not sent → the default'),
     ('Item, quantity, rate, per', 'line.item_id · quantity · rate', 'Item from GET /accounting-inventory/items'),
     ('HSN, godown, discount', 'line.details', 'Kept, never read. Sent beside the known fields → <code>unknown_field</code>'),
     ('Taxable value of the line', 'line.taxable · line.income_kind', 'goods or service'),
-    ('Output CGST / SGST', 'line.tax {cgst, sgst} · line.tax_code_id', 'Amounts sent, not calculated'),
+    ('Output CGST / SGST', 'line.tax {cgst, sgst} · line.tax_code_id (required)', 'Amounts sent, checked against the code within 0.01 (tax_invalid)'),
     ('Bill-wise: credit period', 'document.due_date', 'Becomes the bill\'s due date'),
     ('Order details: Order No., payment terms', 'document.details', 'Kept, never read'),
-    ('Dispatch / e-Way Bill / delivery note', 'approve issue_goods, or POST /accounting-inventory/movements', 'Vehicle, e-way bill no. in the movement\'s <code>details</code>'),
-    ('Narration', 'document.details (no field)', 'Does not reach the entry (ask)'),
+    ('Dispatch / e-Way Bill / delivery note', 'POST /accounting-inventory/movements (issued, source_document_line_id)', 'Vehicle, e-way bill no. in the movement\'s <code>details</code>'),
+    ('Narration', 'document.narration', 'Copied to the posted entry (up to 1,000)'),
     ('Entered by · approved by', 'document.made_by · approve approved_by', 'Two different people'),
     ('Cost centre allocation', '(none)', 'Tags refused on /entries; no field in billing'),
+    ('Receipt voucher (F6): party, bank, Agst Ref', 'POST /accounting-banking/receipts → /core/entries → …/posted', 'Advance = kind advance; Agst Ref = allocations; TDS and charges; adjust with /adjustments'),
+    ('Create Ledger under Sundry Debtors', 'POST /parties-and-contacts/parties (relationship customer)', 'Our ledger id as source_key; existing party: /source-keys'),
+    ('Create Stock Item', 'POST /accounting-inventory/items', 'Stock group etc. in details; cost = standard_cost'),
 ]
 
 api = {'routes': routes, 'run': run, 'seen': seen, 'codes': CODES, 'findings': FINDINGS, 'tally': TALLY}

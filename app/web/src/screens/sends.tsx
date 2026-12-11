@@ -4,7 +4,7 @@
 // draft mapping; Aryan and Shivaprasad are correcting it. Not Tally's: Tally has no such panel.
 type Block = { to: 'engine' | 'pnc' | 'ours'; title: string; json: unknown };
 
-const LABEL = { engine: 'Accounting Engine (Aryan)', pnc: 'Parties and Contacts (Shivaprasad)', ours: 'Stays with our app (decision file)' };
+const LABEL = { engine: 'Accounting Engine (Aryan)', pnc: 'Parties and Contacts (Shivaprasad)', ours: 'Not saved anywhere yet (no place in the engine or P&C)' };
 
 export function SendsPanel({ blocks, note }: { blocks: Block[]; note?: string }) {
   const shown = blocks.filter((b) => b.json && (typeof b.json !== 'object' || Object.keys(b.json as object).length));

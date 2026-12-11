@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { get, post, type Item } from '../api';
-import { Done, Field, Panel, Problem, useLoad, useSave } from '../ui';
+import { Done, Field, NotSaved, Panel, Problem, useLoad, useSave } from '../ui';
 import { LATER } from '../scope';
 import { compact, SendsPanel } from './sends';
 
@@ -13,6 +13,7 @@ export function UnitScreen() {
   return (
     <Panel title="Unit Creation" sub="Create > Unit" busy={s.busy}
       onSave={() => s.save(() => post('/api/units', { type: 'simple', symbol: f.symbol, formalName: f.formalName, uqc: f.uqc || undefined, decimalPlaces: Number(f.decimalPlaces || 0) }), () => `Unit ${f.symbol.toUpperCase()} created.`).then((r) => r && units.reload())}>
+      <NotSaved>Units come with the engine's items: its setup routes arrive next week (E16). The units listed are the engine's.</NotSaved>
       <Field label="Type"><select defaultValue="simple"><option value="simple">Simple</option></select></Field>
       <Field label="Symbol"><input autoFocus value={f.symbol} onChange={set('symbol')} /></Field>
       <Field label="Formal name"><input value={f.formalName} onChange={set('formalName')} /></Field>
@@ -50,6 +51,7 @@ export function ItemScreen() {
     ).then((r) => r && (setF(blank), items.reload()));
   return (
     <Panel title="Stock Item Creation" sub="Create > Stock Item" busy={s.busy} onSave={accept}>
+      <NotSaved>The engine has no route to create items yet (E16, next week). Use its two sample items: Hydraulic Valve and Installation.</NotSaved>
       <div className="split">
         <div>
           <Field label="Name"><input autoFocus value={f.name} onChange={set('name')} /></Field>

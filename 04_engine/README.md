@@ -5,7 +5,7 @@ The accounting core built before the Tally maker started (the "AE engine", schem
 | Folder | Holds |
 | --- | --- |
 | `schema/` | `customer_onboarding_schema.dbml` (the model), `out.sql` (rev 19, 37 tables, run as is), `t24_schema_test.sql` (database checks, wrong rows refused) |
-| `er/` | ER pages: the sales engine, the business engine, and `accounting_core_er.html` (Aryan's accounting engine, `accounting-anchor` @ `097152e`, 09-Dec: 4 schemas (core, billing, tax, inventory), 23 tables + 35 API routes, Event 001 run both ways: 74 real answers. Runs locally only: the hosted engine on Render deploys `main`, which does not have this work yet) |
+| `er/` | ER pages: the sales engine, the business engine, and `accounting_core_er.html` (Aryan's accounting engine, `accounting-anchor` @ `47ab7f3`, 10-Dec (PR #86–#90: tax check, series and items set-up, goods by their own call, P&C creates a party, receipts through banking): 5 schemas (core, billing, tax, inventory, banking), 26 tables + 49 API routes, Event 001 run both ways plus notes, receipts and set-up: 122 real answers; with our app's section and the P&C band. Build: `mk_tpl_ac.py` → `mk_er.py` → `mk_api.py` → `add_our_app.py`. Runs locally only: the hosted engine on Render deploys `main`, which does not have this work yet) |
 | `walkthroughs/` | Customer creation, customer backend, vendor creation, vendor backend |
 | `explained/` | Plain-words notes: book setup, credit/debit notes, invoice upload, customer field ownership |
 | `tracker/` | Task register, engine history, gaps G1–G58, the REC change (`proposals/REC.md`, `REC/cycle.md`), the cycle template |

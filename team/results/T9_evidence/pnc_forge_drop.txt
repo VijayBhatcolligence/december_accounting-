@@ -1,0 +1,10 @@
+# drop, 2026-12-11T15:30:19+05:30 (Q-20 answered A 'Remove it', Bijay 11-Dec 15:29)
+DROP DATABASE
+DROP ROLE
+## after
+aikyat_engine
+aikyat_engine_f98e5ac
+postgres
+template0
+template1
+postgres

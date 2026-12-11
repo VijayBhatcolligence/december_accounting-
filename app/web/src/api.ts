@@ -1,4 +1,4 @@
-// Every call goes to the server. The screen never works out an entry, a tax or a balance itself.
+// Every call goes to our thin server, which passes it to the engine or P&C. Nothing is kept by us.
 export type UserCode = 'ae' | 'am';
 
 let user: UserCode = (() => {
@@ -18,7 +18,7 @@ export function setUser(u: UserCode) {
   }
 }
 
-// The company open on this screen (Tally's current company): the database the server keeps it in. Empty = the first one.
+// The company open on this screen (Tally's current company): its P&C party id. Empty = the first own company in P&C.
 let companyDb: string = (() => {
   try {
     return localStorage.getItem('tm-company') ?? '';
@@ -35,7 +35,7 @@ export function setCompanyDb(d: string) {
     /* kept for this visit only */
   }
 }
-export interface CompanyEntry { database: string; name: string; booksFrom: string; gstin: string | null }
+export interface CompanyEntry { database: string; name: string; booksFrom: string | null; gstin: string | null } // database = the P&C party id
 
 export class ApiError extends Error {
   constructor(public code: string, message: string, public field?: string) {
@@ -55,6 +55,12 @@ async function call<T>(method: string, url: string, body?: unknown): Promise<T> 
     setCompanyDb('');
     return call<T>(method, url, body);
   }
+  // The backend was switched and the remembered company belongs to the other one (contract backend_switch.md §7, SW-F4,
+  // proposed): forget it and let the shell open the company list. Not answered by the server yet (task #22).
+  if (r.status === 409 && data.code === 'BACKEND_CHANGED') {
+    setCompanyDb('');
+    window.dispatchEvent(new CustomEvent('tm-backend-changed'));
+  }
   if (!r.ok) throw new ApiError(data.code ?? 'ERROR', data.message ?? r.statusText, data.field);
   return data as T;
 }
@@ -70,6 +76,8 @@ export function showDate(iso: string | null | undefined) {
 }
 
 export interface Company {
+  id: string;
+  bookId: string;
   name: string;
   mailingName: string;
   stateGstCode: string;
@@ -86,6 +94,8 @@ export interface Ledger {
   source: 'ledger' | 'customer';
   debtor_account_id: string | null;
   account_type: string | null;
+  credit_days?: number | null;
+  income_kind?: 'goods' | 'service' | null; // the engine's rule: goods ledgers take item lines, service ledgers take amounts only
 }
 export interface Group {
   group_code: string;
@@ -101,3 +111,32 @@ export interface Item {
   hsn_sac: string | null;
   gst_rate: number | null;
 }
+
+// ---------------------------------------------------------------- The backend in use (brief v3 §1, Q-11)
+/** GET /api/mode. Today's server answers { approvals, backend: 'none: engine and P&C only' }. The switch contract
+ *  (team/contracts/backend_switch.md §7) adds backend 'external' | 'own', a label, its parts and double (test double on).
+ *  Every field past approvals is optional here until team/contracts/screen_api.md (task #22) fixes the shape. */
+export interface Mode {
+  approvals: boolean;
+  backend?: string; // 'external' (Backend 1.1) | 'own' (Backend 1.2); any other text is shown as it came
+  label?: string;
+  double?: boolean;
+  parts?: { side: string; url?: string; workspace?: string; database?: string; commit?: string }[];
+  switchable?: boolean; // the server lets the screen switch (Q-11); absent = not yet
+}
+export const backendShort = (m: Mode | null | undefined) =>
+  !m?.backend ? 'Backend: not told' : m.backend === 'external' ? 'Backend 1.1 · external' : m.backend === 'own' ? 'Backend 1.2 · own' : `Backend: ${m.backend}`;
+
+/** Q-11: one switch for the whole app; switching takes the app back to the Home page (Gateway), which then reads and writes
+ *  the switched backend. Nothing is copied between the two.
+ *  TODO(task #22, team/contracts/screen_api.md): the route is not in the contract yet. Until it is, this refuses honestly and
+ *  the top-bar control says so; the screen side (back to Home, forget the company, reload) is built and waits only for it. */
+export async function switchBackend(to: 'external' | 'own'): Promise<Mode> {
+  void to;
+  throw new ApiError('NOT_BUILT', 'The backend switch route is not in the screen API yet (team/contracts/screen_api.md, task #22).');
+}
+
+/** The marks a backend answer may carry for fields with no typed home (contract backend_switch.md §6, L-04):
+ *  parked = kept in the engine's free details; notSaved = no home on this backend; missing = a read the backend lacks.
+ *  The screen shows only what the answer says; it keeps no list of its own. */
+export interface FieldMarks { parked?: string[]; notSaved?: string[]; missing?: string[] }

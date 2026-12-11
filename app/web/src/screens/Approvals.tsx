@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { get, inr, post, showDate, type UserCode } from '../api';
 import { Done, Panel, Problem, useLoad, useSave } from '../ui';
 
-/** Ours, not Tally's: what the maker saved waits here for the checker (maker-checker on masters and vouchers). */
+/** Ours, not Tally's: with APPROVALS on, the maker's voucher waits as a draft in the engine; the checker approves it there. */
 export function Approvals({ user }: { user: UserCode }) {
   const customers = useLoad(() => get<{ request_id: string; account_name: string; gstin: string | null; credit_days: number; submitted_at: string }[]>('/api/customers/requests?stage=submitted'));
   const vouchers = useLoad(() => get<{ id: string; ref: string; invoice_no: string; document_type: string; date: string; party: string; total: number; revision_no: number }[]>('/api/sales-vouchers?stage=submitted'));
@@ -10,7 +10,7 @@ export function Approvals({ user }: { user: UserCode }) {
   const posted = useLoad(() => get<{ id: string; invoice_no: string; document_type: string; date: string; party: string; total: number }[]>('/api/sales-vouchers?stage=posted'));
   const [entry, setEntry] = useState<{ id: string; status: string; json: string } | null>(null);
   const showEntry = (id: string) =>
-    entry?.id === id ? setEntry(null) : get<{ status: string; entry: unknown }>(`/api/sales-vouchers/${id}/engine-entry`).then((r) => setEntry({ id, status: r.status, json: JSON.stringify(r.entry, null, 2) })).catch((e) => setEntry({ id, status: `could not be built: ${e.message}`, json: '' }));
+    entry?.id === id ? setEntry(null) : get<{ stage: string; document: unknown }>(`/api/sales-vouchers/${id}`).then((r) => setEntry({ id, status: r.stage, json: JSON.stringify(r.document, null, 2) })).catch((e) => setEntry({ id, status: `could not be built: ${e.message}`, json: '' }));
   const s = useSave();
   const act = (url: string, done: string, reload: () => void, body: unknown = {}) => s.save(() => post(url, body), () => done).then((r) => r && (reload(), posted.reload()));
   const reject = (url: string, reload: () => void) => {

@@ -1,0 +1,187 @@
+[
+ {
+  "step": "Nilgiri's GSTIN again under a new key (already held)",
+  "status": 422,
+  "code": "identifier_held_by_another_party",
+  "reason": "GSTIN 29AAECN0000N1ZM is in force on party 08001311-12a9-4f10-8960-5405c445d215. To give that party this app's id, POST /parties-and-contacts/parties/08001311-12a9-4f10-8960-5405c445d215/source-keys.",
+  "party_id": null
+ },
+ {
+  "step": "Ganesh's GSTIN under a new key",
+  "status": 422,
+  "code": "identifier_held_by_another_party",
+  "reason": "GSTIN 29AAECG0000G1Z8 is in force on party dcd8f864-487a-52aa-81dd-35036b56a146. To give that party this app's id, POST /parties-and-contacts/parties/dcd8f864-487a-52aa-81dd-35036b56a146/source-keys.",
+  "party_id": null
+ },
+ {
+  "step": "GSTIN with a typing slip (check character)",
+  "status": 422,
+  "code": "gstin_checksum_invalid",
+  "reason": "29AAECN0000N1ZX does not end in its check character. Check the number for a typing slip.",
+  "party_id": null
+ },
+ {
+  "step": "GSTIN of Karnataka sent as Maharashtra",
+  "status": 422,
+  "code": "gstin_state_mismatch",
+  "reason": "29AAECN0000N1ZM starts with state code 29, but jurisdiction_scope_code is IN-MH (state code 27).",
+  "party_id": null
+ },
+ {
+  "step": "GSTIN without a registration type",
+  "status": 422,
+  "code": "registration_type_required",
+  "reason": "Send the registration_type_code of GSTIN 29AAECN0000N1ZM: regular, composition, sez.",
+  "party_id": null
+ },
+ {
+  "step": "PAN that is not inside the GSTIN",
+  "status": 422,
+  "code": "pan_gstin_mismatch",
+  "reason": "GSTIN 29AAECN0000N1ZM carries PAN AAECN0000N, not the PAN sent.",
+  "party_id": null
+ },
+ {
+  "step": "A special GSTIN (state 97)",
+  "status": 422,
+  "code": "gstin_kind_not_supported",
+  "reason": "97AAECN0000N1ZM is a special GSTIN (UN body, embassy, non-resident, or state code 97 or 99). Only a regular GSTIN can be sent for now.",
+  "party_id": null
+ },
+ {
+  "step": "with_party_id is Ganesh, not our company",
+  "status": 422,
+  "code": "with_party_not_ours",
+  "reason": "dcd8f864-487a-52aa-81dd-35036b56a146 is not one of our companies or branches in this workspace. Pick one from GET /parties-and-contacts/own-companies.",
+  "party_id": null
+ },
+ {
+  "step": "relationship 'bank'",
+  "status": 422,
+  "code": "relationship_unknown",
+  "reason": "bank is not customer or supplier.",
+  "party_id": null
+ },
+ {
+  "step": "state code KA (not IN-KA)",
+  "status": 422,
+  "code": "state_code_invalid",
+  "reason": "KA is not an ISO 3166-2 state of IN, like IN-KA or US-TX.",
+  "party_id": null
+ },
+ {
+  "step": "purpose 'registered'",
+  "status": 422,
+  "code": "address_purpose_unknown",
+  "reason": "registered is not billing or shipping.",
+  "party_id": null
+ },
+ {
+  "step": "An unregistered customer (no GSTIN), Bengaluru",
+  "status": 201,
+  "code": null,
+  "reason": null,
+  "party_id": "9be418ba-203b-4686-acaa-ecfb5f98285c"
+ },
+ {
+  "step": "A person, unregistered",
+  "status": 201,
+  "code": null,
+  "reason": null,
+  "party_id": "661fe675-d531-415e-9f86-0d6a3b26925e"
+ },
+ {
+  "step": "A supplier",
+  "status": 201,
+  "code": null,
+  "reason": null,
+  "party_id": "32026acd-5c54-4933-9d25-6dc5091f35a1"
+ },
+ {
+  "step": "A US customer (Texas, no GSTIN)",
+  "status": 201,
+  "code": null,
+  "reason": null,
+  "party_id": "ee711dd8-bc15-4e3b-ab88-dfcf325e087d"
+ },
+ {
+  "step": "Key reused with another name",
+  "status": 422,
+  "code": "source_key_reused",
+  "reason": "tally_maker ledger-probe-13 already names party 9be418ba-203b-4686-acaa-ecfb5f98285c, created with other values. Changes go through the update routes.",
+  "party_id": null
+ },
+ {
+  "step": "An unknown field (credit_days)",
+  "status": 422,
+  "code": "unknown_field",
+  "reason": "Not a field of this request: credit_days. Ask the P&C team for a place.",
+  "party_id": null
+ },
+ {
+  "step": "No workspace header",
+  "status": 400,
+  "code": "workspace_required",
+  "reason": "Send the X-Workspace-Id header with your workspace.",
+  "party_id": null
+ },
+ {
+  "step": "Attach the same ledger id to Western Valve",
+  "status": 422,
+  "code": "source_key_reused",
+  "reason": "tally_maker ledger-ganesh-engineering already names party dcd8f864-487a-52aa-81dd-35036b56a146.",
+  "party_id": null
+ },
+ {
+  "step": "Attach it to Ganesh again",
+  "status": 200,
+  "code": null,
+  "reason": null,
+  "party_id": "dcd8f864-487a-52aa-81dd-35036b56a146"
+ },
+ {
+  "step": "R1 read of Ravi Hardware",
+  "status": 200,
+  "body": {
+   "party_id": "9be418ba-203b-4686-acaa-ecfb5f98285c",
+   "party_kind": "organization",
+   "legal_name": "Ravi Hardware",
+   "legal_form_code": null,
+   "identifiers": [],
+   "addresses": [
+    {
+     "business_location_id": "5499d363-9008-4382-b37a-018cc4a780b6",
+     "display_name": "Office",
+     "address_lines": [],
+     "locality": null,
+     "state_code": "IN-KA",
+     "gst_state_code": "29",
+     "postal_code": null,
+     "country_code": "IN",
+     "purposes": null,
+     "since": null,
+     "until": null
+    }
+   ],
+   "relationships": [
+    {
+     "relationship_code": "customer",
+     "with_party_id": "852e36a7-7b30-5886-a207-813198a2f620",
+     "since": null,
+     "until": null
+    }
+   ]
+  }
+ },
+ {
+  "step": "R3 search 'ravi'",
+  "status": 200,
+  "body": [
+   {
+    "party_id": "9be418ba-203b-4686-acaa-ecfb5f98285c",
+    "legal_name": "Ravi Hardware",
+    "gstins": []
+   }
+  ]
+ }
+]

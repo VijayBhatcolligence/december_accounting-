@@ -1,0 +1,1616 @@
+{
+ "engine_before": {
+  "documents": 9,
+  "entries": 19,
+  "tb": [
+   "1779000.00",
+   "1779000.00"
+  ],
+  "tally_maker_unknown_fields": [
+   {
+    "source_app": "tally_maker",
+    "route": "/accounting-billing/documents",
+    "field": "lines.godown",
+    "count": 1,
+    "first_seen": "2026-12-11T12:53:22.947406+05:30",
+    "last_seen": "2026-12-11T12:53:22.947406+05:30"
+   }
+  ]
+ },
+ "engine_after": {
+  "documents": 9,
+  "entries": 19,
+  "tb": [
+   "1779000.00",
+   "1779000.00"
+  ],
+  "tally_maker_unknown_fields": [
+   {
+    "source_app": "tally_maker",
+    "route": "/accounting-billing/documents",
+    "field": "lines.godown",
+    "count": 1,
+    "first_seen": "2026-12-11T12:53:22.947406+05:30",
+    "last_seen": "2026-12-11T12:53:22.947406+05:30"
+   }
+  ]
+ },
+ "event": {
+  "event_id": "AE-EV-001-run-t23",
+  "source": "sales role app (illustrative event, our own body)",
+  "invoice": {
+   "date": "2026-12-02",
+   "debtorAccountId": "dcd8f864-487a-52aa-81dd-35036b56a146",
+   "salesLedgerCode": "4319fa8c-e5fa-5708-add5-a68ba46cc31e",
+   "creditDays": 30,
+   "items": [
+    {
+     "itemCode": "ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
+     "qty": 100,
+     "rate": 5000
+    }
+   ],
+   "narration": "Event 001: 100 Hydraulic Valves to Ganesh Engineering",
+   "sourceKey": "0e1a2b3c-4d5e-4f60-8a71-b2c3d4e5f002"
+  }
+ },
+ "steps": [
+  {
+   "n": 1,
+   "what": "Which backend is active (badge)",
+   "path_kind": "hand",
+   "method": "GET",
+   "path": "/api/mode",
+   "body": null,
+   "status": 200,
+   "x_not_served": null,
+   "answer": {
+    "approvals": false,
+    "backend": "external",
+    "label": "Backend 1.1 · Aryan's engine + Shivaprasad's P&C",
+    "parts": [
+     {
+      "side": "engine",
+      "name": "Aryan's engine",
+      "url": "http://127.0.0.1:8000",
+      "detail": "workspace sales-uat"
+     },
+     {
+      "side": "pnc",
+      "name": "Shivaprasad's hosted P&C",
+      "url": "https://parties-contacts.aikyat.com",
+      "detail": "no party routes at main 9f9e1a6 (F-shivaprasad-03, -04)"
+     }
+    ],
+    "double": false,
+    "generation": "3994d5c2-de9d-434b-9418-9c71edcd3b59",
+    "switches": 0,
+    "since": "2026-12-11T12:55:16.204Z"
+   }
+  },
+  {
+   "n": 2,
+   "what": "Reachability of each part (engine, hosted P&C)",
+   "path_kind": "hand",
+   "method": "GET",
+   "path": "/api/backend/health",
+   "body": null,
+   "status": 200,
+   "x_not_served": null,
+   "answer": {
+    "backend": "external",
+    "engine": {
+     "configured": true,
+     "reachable": true,
+     "url": "http://127.0.0.1:8000",
+     "workspace": "sales-uat",
+     "books": [
+      {
+       "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+       "name": "UAT Valves books"
+      }
+     ],
+     "unknownFieldsWeSent": [
+      {
+       "source_app": "tally_maker",
+       "route": "/accounting-billing/documents",
+       "field": "lines.godown",
+       "count": 1,
+       "first_seen": "2026-12-11T12:53:22.947406+05:30",
+       "last_seen": "2026-12-11T12:53:22.947406+05:30"
+      }
+     ]
+    },
+    "pnc": {
+     "source": "Shivaprasad's hosted P&C",
+     "url": "https://parties-contacts.aikyat.com",
+     "reachable": true,
+     "note": "main 9f9e1a6 serves /healthz and /people only: no party route (F-shivaprasad-03, -04)."
+    }
+   }
+  },
+  {
+   "n": 3,
+   "what": "F3 company list",
+   "path_kind": "hand",
+   "method": "GET",
+   "path": "/api/companies",
+   "body": null,
+   "status": 200,
+   "x_not_served": null,
+   "answer": [
+    {
+     "database": "852e36a7-7b30-5886-a207-813198a2f620",
+     "name": "UAT Valves books",
+     "nameFrom": "engine book name",
+     "booksFrom": "2026-04-01",
+     "gstin": "29AAECU0000U1Z1",
+     "bookId": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+     "backend": "external",
+     "missing": [
+      "Company name (P&C, F-shivaprasad-03)",
+      "Mailing name (P&C, F-shivaprasad-03)",
+      "Address (P&C, F-shivaprasad-03)",
+      "PAN (P&C, F-shivaprasad-03)"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "what": "The open company (Gateway header)",
+   "path_kind": "hand",
+   "method": "GET",
+   "path": "/api/company",
+   "body": null,
+   "status": 200,
+   "x_not_served": null,
+   "answer": {
+    "id": "852e36a7-7b30-5886-a207-813198a2f620",
+    "bookId": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+    "name": "UAT Valves books",
+    "mailingName": null,
+    "nameFrom": "engine book name",
+    "stateGstCode": "29",
+    "booksFrom": "2026-04-01",
+    "gstEnabled": true,
+    "featuresSet": true,
+    "branch": {
+     "gstin": "29AAECU0000U1Z1",
+     "code": "29"
+    },
+    "pan": null,
+    "from": {
+     "company": "engine book (own_party_id); P&C company: no route (F-shivaprasad-03)",
+     "gstin": "engine GET /accounting-tax/registrations (T1)",
+     "book": "GET /accounting-core/books"
+    },
+    "missing": [
+     "Company name (P&C, F-shivaprasad-03)",
+     "Mailing name (P&C, F-shivaprasad-03)",
+     "Address (P&C, F-shivaprasad-03)",
+     "PAN (P&C, F-shivaprasad-03)"
+    ]
+   }
+  },
+  {
+   "n": 5,
+   "what": "F11 features (stock method from the engine)",
+   "path_kind": "hand",
+   "method": "GET",
+   "path": "/api/company/features",
+   "body": null,
+   "status": 200,
+   "x_not_served": null,
+   "answer": [
+    {
+     "code": "maintain_accounts",
+     "section": "Accounting",
+     "label": "Maintain Accounts",
+     "supported": true,
+     "enabled": true,
+     "from": "always on in the engine (E4)"
+    },
+    {
+     "code": "bill_wise_entry",
+     "section": "Accounting",
+     "label": "Enable Bill-wise entry",
+     "supported": true,
+     "enabled": true,
+     "from": "always on in the engine (E4)"
+    },
+    {
+     "code": "maintain_inventory",
+     "section": "Inventory",
+     "label": "Maintain Inventory",
+     "supported": true,
+     "enabled": true,
+     "from": "GET /accounting-inventory/settings/{book}"
+    },
+    {
+     "code": "integrate_accounts_inventory",
+     "section": "Inventory",
+     "label": "Integrate Accounts with Inventory",
+     "supported": true,
+     "enabled": true,
+     "from": "GET /accounting-inventory/settings/{book}"
+    },
+    {
+     "code": "gst",
+     "section": "Taxation",
+     "label": "Enable Goods and Services Tax (GST)",
+     "supported": true,
+     "enabled": true,
+     "from": "our GSTIN: engine GET /accounting-tax/registrations (T1)"
+    },
+    {
+     "code": "company_gst_rate",
+     "section": "Taxation",
+     "label": "Set/Alter GST Rate details",
+     "supported": false,
+     "enabled": null,
+     "from": null
+    },
+    {
+     "code": "tds",
+     "section": "Taxation",
+     "label": "Enable Tax Deducted at Source (TDS)",
+     "supported": false,
+     "enabled": null,
+     "from": null
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "what": "Ledgers (engine accounts + P&C customers)",
+   "path_kind": "hand",
+   "method": "GET",
+   "path": "/api/ledgers",
+   "body": null,
+   "status": 200,
+   "x_not_served": "Sundry Debtors: the customers (P&C, F-shivaprasad-04)",
+   "answer": [
+    {
+     "code": "7e063ccf-203d-504a-a700-bf1076af0ada",
+     "name": "Bank Charges",
+     "group_code": "INDIRECT_EXP",
+     "group_name": "Indirect Expenses",
+     "income_kind": null,
+     "source": "ledger",
+     "debtor_account_id": null,
+     "account_type": "expense",
+     "credit_days": null
+    },
+    {
+     "code": "2aa6c044-5b8e-5438-a981-1b60b57cd0af",
+     "name": "Cash in Hand",
+     "group_code": "CASH",
+     "group_name": "Cash-in-Hand",
+     "income_kind": null,
+     "source": "ledger",
+     "debtor_account_id": null,
+     "account_type": "asset",
+     "credit_days": null
+    },
+    {
+     "code": "a1468a7e-80e8-57ef-8d95-f8138240ec62",
+     "name": "Cost of Goods Sold",
+     "group_code": "INDIRECT_EXP",
+     "group_name": "Indirect Expenses",
+     "income_kind": null,
+     "source": "ledger",
+     "debtor_account_id": null,
+     "account_type": "expense",
+     "credit_days": null
+    },
+    {
+     "code": "176fba7f-039d-5e81-8078-cc45fa58bf91",
+     "name": "Discount Allowed",
+     "group_code": "INDIRECT_EXP",
+     "group_name": "Indirect Expenses",
+     "income_kind": null,
+     "source": "ledger",
+     "debtor_account_id": null,
+     "account_type": "expense",
+     "credit_days": null
+    },
+    {
+     "code": "be011f1b-fd26-4cc8-ac14-0b5ef3c2090d",
+     "name": "Freight Outward",
+     "group_code": "INDIRECT_EXP",
+     "group_name": "Indirect Expenses",
+     "income_kind": null,
+     "source": "ledger",
+     "debtor_account_id": null,
+     "account_type": "expense",
+     "credit_days": null
+    },
+    {
+     "code": "acc39f9c-7397-56cb-900e-e19619feb028",
+     "name": "HDFC Bank",
+     "group_code": "BANK",
+     "group_name": "Bank Accounts",
+     "income_kind": null,
+     "source": "ledger",
+     "debtor_account_id": null,
+     "account_type": "asset",
+     "credit_days": null
+    },
+    {
+     "code": "806019d2-e7d2-5959-90ad-f158d19a0675",
+     "name": "Inventory",
+     "group_code": "CURRENT_ASSETS",
+     "group_name": "Current Assets",
+     "income_kind": null,
+     "source": "ledger",
+     "debtor_account_id": null,
+     "account_type": "asset",
+     "credit_days": null
+    },
+    {
+     "code": "80454d29-295a-56fe-ae5e-10839716ac3c",
+     "name": "Opening Balances",
+     "group_code": "CAPITAL",
+     "group_name": "Capital Account",
+     "income_kind": null,
+     "source": "ledger",
+     "debtor_account_id": null,
+     "account_type": "equity",
+     "credit_days": null
+    },
+    {
+     "code": "aa966ef5-f9f5-59f6-8c35-242ae508baae",
+     "name": "Output CGST",
+     "group_code": "DUTIES_TAXES",
+     "group_name": "Duties & Taxes",
+     "income_kind": null,
+     "source": "ledger",
+     "debtor_account_id": null,
+     "account_type": "liability",
+     "credit_days": null
+    },
+    {
+     "code": "cf568b2e-0aa9-531f-8dbc-f121bc98986b",
+     "name": "Output IGST",
+     "group_code": "DUTIES_TAXES",
+     "group_name": "Duties & Taxes",
+     "income_kind": null,
+     "source": "ledger",
+     "debtor_account_id": null,
+     "account_type": "liability",
+     "credit_days": null
+    },
+    {
+     "code": "aa88f665-17b5-5222-9bb9-667e83f3ec6c",
+     "name": "Output SGST",
+     "group_code": "DUTIES_TAXES",
+     "group_name": "Duties & Taxes",
+     "income_kind": null,
+     "source": "ledger",
+     "debtor_account_id": null,
+     "account_type": "liability",
+     "credit_days": null
+    },
+    {
+     "code": "739ed2de-6a6a-540d-b2ff-df14117eb2de",
+     "name": "Sales Returns",
+     "group_code": "SALES",
+     "group_name": "Sales Accounts",
+     "income_kind": null,
+     "source": "ledger",
+     "debtor_account_id": null,
+     "account_type": "income",
+     "credit_days": null
+    },
+    {
+     "code": "4319fa8c-e5fa-5708-add5-a68ba46cc31e",
+     "name": "Sales – Domestic",
+     "group_code": "SALES",
+     "group_name": "Sales Accounts",
+     "income_kind": "goods",
+     "source": "ledger",
+     "debtor_account_id": null,
+     "account_type": "income",
+     "credit_days": null
+    },
+    {
+     "code": "e64eac07-390b-58bf-bf3f-457e634805c9",
+     "name": "Sales – Export",
+     "group_code": "SALES",
+     "group_name": "Sales Accounts",
+     "income_kind": "goods",
+     "source": "ledger",
+     "debtor_account_id": null,
+     "account_type": "income",
+     "credit_days": null
+    },
+    {
+     "code": "a827bbb9-0667-5329-bb76-c3ecebaa3fd6",
+     "name": "Service Income – AMC",
+     "group_code": "SALES",
+     "group_name": "Sales Accounts",
+     "income_kind": "service",
+     "source": "ledger",
+     "debtor_account_id": null,
+     "account_type": "income",
+     "credit_days": null
+    },
+    {
+     "code": "56b7c73d-2747-51c2-a97a-c9a7fee73eb6",
+     "name": "Service Income – Installation",
+     "group_code": "SALES",
+     "group_name": "Sales Accounts",
+     "income_kind": "service",
+     "source": "ledger",
+     "debtor_account_id": null,
+     "account_type": "income",
+     "credit_days": null
+    },
+    {
+     "code": "caa2f24c-8f5d-544b-8c04-86c14f855d5c",
+     "name": "Suspense",
+     "group_code": "CURRENT_ASSETS",
+     "group_name": "Current Assets",
+     "income_kind": null,
+     "source": "ledger",
+     "debtor_account_id": null,
+     "account_type": "asset",
+     "credit_days": null
+    },
+    {
+     "code": "1e96c6b7-79ea-514c-b010-18e82ce5f8c9",
+     "name": "TDS Receivable",
+     "group_code": "CURRENT_ASSETS",
+     "group_name": "Current Assets",
+     "income_kind": null,
+     "source": "ledger",
+     "debtor_account_id": null,
+     "account_type": "asset",
+     "credit_days": null
+    }
+   ]
+  },
+  {
+   "n": 7,
+   "what": "Stock items",
+   "path_kind": "hand",
+   "method": "GET",
+   "path": "/api/items",
+   "body": null,
+   "status": 200,
+   "x_not_served": null,
+   "answer": [
+    {
+     "item_code": "7022efdc-b05e-4224-976c-03dbc7b41e77",
+     "display_name": "Gate Valve  DN80",
+     "unit_code": "NOS",
+     "hsn_sac": "8481",
+     "gst_rate": 18,
+     "kind": "goods",
+     "tax_code": "GST18"
+    },
+    {
+     "item_code": "aa920242-f17e-4bcc-a6a9-b512cd997ed9",
+     "display_name": "Gate Valve DN80",
+     "unit_code": "NOS",
+     "hsn_sac": "8481",
+     "gst_rate": 18,
+     "kind": "goods",
+     "tax_code": "GST18"
+    },
+    {
+     "item_code": "ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
+     "display_name": "Hydraulic Valve",
+     "unit_code": "NOS",
+     "hsn_sac": "8481",
+     "gst_rate": 18,
+     "kind": "goods",
+     "tax_code": "GST18"
+    },
+    {
+     "item_code": "dc322c01-c7f0-5e45-9252-64f7b8dad66b",
+     "display_name": "Installation",
+     "unit_code": "JOB",
+     "hsn_sac": "9987",
+     "gst_rate": 18,
+     "kind": "service",
+     "tax_code": "GST18"
+    }
+   ]
+  },
+  {
+   "n": 8,
+   "what": "Tax codes",
+   "path_kind": "hand",
+   "method": "GET",
+   "path": "/api/tax-codes",
+   "body": null,
+   "status": 200,
+   "x_not_served": null,
+   "answer": [
+    {
+     "id": "f3a30903-f2fa-56c7-8554-62799cb69c7e",
+     "code": "EXEMPT",
+     "treatment": "exempt",
+     "gst_rate": 0,
+     "cgst": 0,
+     "sgst": 0,
+     "igst": 0
+    },
+    {
+     "id": "f4cabcbe-88dd-5019-8ada-9ab0900fb1ac",
+     "code": "GST0",
+     "treatment": "nil",
+     "gst_rate": 0,
+     "cgst": 0,
+     "sgst": 0,
+     "igst": 0
+    },
+    {
+     "id": "ca4ee165-811f-5f32-afce-eb7da94afa0d",
+     "code": "GST12",
+     "treatment": "taxable",
+     "gst_rate": 12,
+     "cgst": 6,
+     "sgst": 6,
+     "igst": 12
+    },
+    {
+     "id": "9c7ea88c-223d-5b81-bf3c-2ed5acb5cfcf",
+     "code": "GST18",
+     "treatment": "taxable",
+     "gst_rate": 18,
+     "cgst": 9,
+     "sgst": 9,
+     "igst": 18
+    },
+    {
+     "id": "d59dabca-5e61-5d9a-9029-83c6e3ef534a",
+     "code": "NON-GST",
+     "treatment": "non_gst",
+     "gst_rate": 0,
+     "cgst": 0,
+     "sgst": 0,
+     "igst": 0
+    },
+    {
+     "id": "74a8164b-f7c4-5daa-bb62-2776884004dc",
+     "code": "ZERO-LUT",
+     "treatment": "zero_rated",
+     "gst_rate": 0,
+     "cgst": 0,
+     "sgst": 0,
+     "igst": 0
+    }
+   ]
+  },
+  {
+   "n": 9,
+   "what": "F8 Sales: next voucher number on 2-Dec-2026",
+   "path_kind": "hand",
+   "method": "GET",
+   "path": "/api/sales-vouchers/next-number?date=2026-12-02",
+   "body": null,
+   "status": 200,
+   "x_not_served": null,
+   "answer": {
+    "number": "SI/26-27/0005",
+    "from": "GET /accounting-billing/series/invoice/peek",
+    "note": "The engine numbers on approve. Our own start number (SI/26-27/0420) is refused for 2026-27 (F-aryan-01)."
+   }
+  },
+  {
+   "n": 10,
+   "what": "F8 Sales: Party Details of Ganesh Engineering on 2-Dec-2026",
+   "path_kind": "hand",
+   "method": "GET",
+   "path": "/api/customers/dcd8f864-487a-52aa-81dd-35036b56a146/party-details?on=2026-12-02",
+   "body": null,
+   "status": 501,
+   "x_not_served": null,
+   "answer": {
+    "code": "PNC_NO_ROUTE",
+    "message": "The party (name, GSTIN, address): Shivaprasad's P&C API (main 9f9e1a6) has no route for it yet (F-shivaprasad-04). Backend 1.1 takes party data only from his APIs (Q-21).",
+    "side": "pnc"
+   }
+  },
+  {
+   "n": 11,
+   "what": "Path 1 (typed by hand): preview of EV-001",
+   "path_kind": "hand",
+   "method": "POST",
+   "path": "/api/sales-vouchers/preview",
+   "body": {
+    "date": "2026-12-02",
+    "debtorAccountId": "dcd8f864-487a-52aa-81dd-35036b56a146",
+    "salesLedgerCode": "4319fa8c-e5fa-5708-add5-a68ba46cc31e",
+    "creditDays": 30,
+    "items": [
+     {
+      "itemCode": "ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
+      "qty": 100,
+      "rate": 5000
+     }
+    ],
+    "narration": "Event 001: 100 Hydraulic Valves to Ganesh Engineering"
+   },
+   "status": 501,
+   "x_not_served": null,
+   "answer": {
+    "code": "PNC_NO_ROUTE",
+    "message": "The party (name, GSTIN, address): Shivaprasad's P&C API (main 9f9e1a6) has no route for it yet (F-shivaprasad-04). Backend 1.1 takes party data only from his APIs (Q-21).",
+    "side": "pnc"
+   }
+  },
+  {
+   "n": 12,
+   "what": "Path 1 (typed by hand): Accept EV-001",
+   "path_kind": "hand",
+   "method": "POST",
+   "path": "/api/sales-vouchers",
+   "body": {
+    "date": "2026-12-02",
+    "debtorAccountId": "dcd8f864-487a-52aa-81dd-35036b56a146",
+    "salesLedgerCode": "4319fa8c-e5fa-5708-add5-a68ba46cc31e",
+    "creditDays": 30,
+    "items": [
+     {
+      "itemCode": "ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
+      "qty": 100,
+      "rate": 5000
+     }
+    ],
+    "narration": "Event 001: 100 Hydraulic Valves to Ganesh Engineering",
+    "sourceKey": "0e1a2b3c-4d5e-4f60-8a71-b2c3d4e5f001"
+   },
+   "status": 501,
+   "x_not_served": null,
+   "answer": {
+    "code": "PNC_NO_ROUTE",
+    "message": "The party (name, GSTIN, address): Shivaprasad's P&C API (main 9f9e1a6) has no route for it yet (F-shivaprasad-04). Backend 1.1 takes party data only from his APIs (Q-21).",
+    "side": "pnc"
+   }
+  },
+  {
+   "n": 13,
+   "what": "Path 2 (filled from an event): the event's invoice, preview",
+   "path_kind": "event",
+   "method": "POST",
+   "path": "/api/sales-vouchers/preview",
+   "body": {
+    "date": "2026-12-02",
+    "debtorAccountId": "dcd8f864-487a-52aa-81dd-35036b56a146",
+    "salesLedgerCode": "4319fa8c-e5fa-5708-add5-a68ba46cc31e",
+    "creditDays": 30,
+    "items": [
+     {
+      "itemCode": "ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
+      "qty": 100,
+      "rate": 5000
+     }
+    ],
+    "narration": "Event 001: 100 Hydraulic Valves to Ganesh Engineering",
+    "sourceKey": "0e1a2b3c-4d5e-4f60-8a71-b2c3d4e5f002"
+   },
+   "status": 501,
+   "x_not_served": null,
+   "answer": {
+    "code": "PNC_NO_ROUTE",
+    "message": "The party (name, GSTIN, address): Shivaprasad's P&C API (main 9f9e1a6) has no route for it yet (F-shivaprasad-04). Backend 1.1 takes party data only from his APIs (Q-21).",
+    "side": "pnc"
+   }
+  },
+  {
+   "n": 14,
+   "what": "Path 2 (filled from an event): Accept",
+   "path_kind": "event",
+   "method": "POST",
+   "path": "/api/sales-vouchers",
+   "body": {
+    "date": "2026-12-02",
+    "debtorAccountId": "dcd8f864-487a-52aa-81dd-35036b56a146",
+    "salesLedgerCode": "4319fa8c-e5fa-5708-add5-a68ba46cc31e",
+    "creditDays": 30,
+    "items": [
+     {
+      "itemCode": "ae87d61c-66b0-5ffe-80c9-06ecb35592bf",
+      "qty": 100,
+      "rate": 5000
+     }
+    ],
+    "narration": "Event 001: 100 Hydraulic Valves to Ganesh Engineering",
+    "sourceKey": "0e1a2b3c-4d5e-4f60-8a71-b2c3d4e5f002"
+   },
+   "status": 501,
+   "x_not_served": null,
+   "answer": {
+    "code": "PNC_NO_ROUTE",
+    "message": "The party (name, GSTIN, address): Shivaprasad's P&C API (main 9f9e1a6) has no route for it yet (F-shivaprasad-04). Backend 1.1 takes party data only from his APIs (Q-21).",
+    "side": "pnc"
+   }
+  },
+  {
+   "n": 15,
+   "what": "Day Book, December 2026",
+   "path_kind": "hand",
+   "method": "GET",
+   "path": "/api/reports/day-book?from=2026-12-01&to=2026-12-31",
+   "body": null,
+   "status": 200,
+   "x_not_served": null,
+   "answer": {
+    "entries": [
+     {
+      "id": "4789d46c-3032-40f4-8cf3-68ab0133bbcb",
+      "date": "2026-12-12",
+      "voucherType": "customer_receipt",
+      "voucherNo": "RC/26-27/0001",
+      "narration": null,
+      "particulars": "dcd8f864-487a-52aa-81dd-35036b56a146",
+      "debit": null,
+      "credit": "490000.00",
+      "cancelled": false,
+      "documentId": null,
+      "documentStatus": null,
+      "ours": false,
+      "lines": [
+       {
+        "account": "HDFC Bank",
+        "side": "debit",
+        "amount": "490000.00"
+       },
+       {
+        "account": "Trade Receivables",
+        "side": "credit",
+        "amount": "490000.00"
+       }
+      ]
+     },
+     {
+      "id": "ae9eec8c-a4dd-4934-8636-2cddd4817141",
+      "date": "2026-12-09",
+      "voucherType": "goods_returned",
+      "voucherNo": "SI/26-27/0001",
+      "narration": null,
+      "particulars": "Inventory",
+      "debit": "300000.00",
+      "credit": null,
+      "cancelled": false,
+      "documentId": null,
+      "documentStatus": null,
+      "ours": false,
+      "lines": [
+       {
+        "account": "Inventory",
+        "side": "debit",
+        "amount": "300000.00"
+       },
+       {
+        "account": "Cost of Goods Sold",
+        "side": "credit",
+        "amount": "300000.00"
+       }
+      ]
+     },
+     {
+      "id": "51976386-cb69-4996-a553-29cc451fecfd",
+      "date": "2026-12-08",
+      "voucherType": "advance_adjusted",
+      "voucherNo": "SI/26-27/0002",
+      "narration": null,
+      "particulars": "dcd8f864-487a-52aa-81dd-35036b56a146",
+      "debit": "100000.00",
+      "credit": null,
+      "cancelled": false,
+      "documentId": null,
+      "documentStatus": null,
+      "ours": false,
+      "lines": [
+       {
+        "account": "Advance from Customers",
+        "side": "debit",
+        "amount": "100000.00"
+       },
+       {
+        "account": "Trade Receivables",
+        "side": "credit",
+        "amount": "100000.00"
+       }
+      ]
+     },
+     {
+      "id": "e2ccc485-3315-429b-a616-50209ceb9c57",
+      "date": "2026-12-08",
+      "voucherType": "Sales",
+      "voucherNo": "SI/26-27/0002",
+      "narration": "Being goods sold to Ganesh Engineering, SO 0402",
+      "particulars": "dcd8f864-487a-52aa-81dd-35036b56a146",
+      "debit": "590000.00",
+      "credit": null,
+      "cancelled": false,
+      "documentId": "53fef2ed-fc82-4731-86e3-5c70240f88ec",
+      "documentStatus": "approved",
+      "ours": true,
+      "lines": [
+       {
+        "account": "Trade Receivables",
+        "side": "debit",
+        "amount": "590000.00"
+       },
+       {
+        "account": "Sales – Domestic",
+        "side": "credit",
+        "amount": "500000.00"
+       },
+       {
+        "account": "Output CGST",
+        "side": "credit",
+        "amount": "45000.00"
+       },
+       {
+        "account": "Output SGST",
+        "side": "credit",
+        "amount": "45000.00"
+       }
+      ]
+     },
+     {
+      "id": "641bc6f6-244b-48fd-b4e3-468a3a656f5d",
+      "date": "2026-12-07",
+      "voucherType": "customer_advance",
+      "voucherNo": "RV/26-27/0001",
+      "narration": null,
+      "particulars": "dcd8f864-487a-52aa-81dd-35036b56a146",
+      "debit": null,
+      "credit": "100000.00",
+      "cancelled": false,
+      "documentId": null,
+      "documentStatus": null,
+      "ours": false,
+      "lines": [
+       {
+        "account": "HDFC Bank",
+        "side": "debit",
+        "amount": "100000.00"
+       },
+       {
+        "account": "Advance from Customers",
+        "side": "credit",
+        "amount": "100000.00"
+       }
+      ]
+     },
+     {
+      "id": "c0c537a0-7244-4719-a1bb-b8c4e9085e8c",
+      "date": "2026-12-06",
+      "voucherType": "Reversal",
+      "voucherNo": "DN/26-27/0001",
+      "narration": "Reversal: Price kept at 5,000",
+      "particulars": "dcd8f864-487a-52aa-81dd-35036b56a146",
+      "debit": null,
+      "credit": "23600.00",
+      "cancelled": false,
+      "documentId": "1171c01b-fa78-4bd4-b961-110373f14eaf",
+      "documentStatus": "cancelled",
+      "ours": true,
+      "lines": [
+       {
+        "account": "Trade Receivables",
+        "side": "credit",
+        "amount": "23600.00"
+       },
+       {
+        "account": "Sales – Domestic",
+        "side": "debit",
+        "amount": "20000.00"
+       },
+       {
+        "account": "Output CGST",
+        "side": "debit",
+        "amount": "1800.00"
+       },
+       {
+        "account": "Output SGST",
+        "side": "debit",
+        "amount": "1800.00"
+       }
+      ]
+     },
+     {
+      "id": "03400a1b-f1de-4955-bb27-2599ab317681",
+      "date": "2026-12-06",
+      "voucherType": "debit_note",
+      "voucherNo": "DN/26-27/0001",
+      "narration": null,
+      "particulars": "dcd8f864-487a-52aa-81dd-35036b56a146",
+      "debit": "23600.00",
+      "credit": null,
+      "cancelled": true,
+      "documentId": "1171c01b-fa78-4bd4-b961-110373f14eaf",
+      "documentStatus": "cancelled",
+      "ours": true,
+      "lines": [
+       {
+        "account": "Trade Receivables",
+        "side": "debit",
+        "amount": "23600.00"
+       },
+       {
+        "account": "Sales – Domestic",
+        "side": "credit",
+        "amount": "20000.00"
+       },
+       {
+        "account": "Output CGST",
+        "side": "credit",
+        "amount": "1800.00"
+       },
+       {
+        "account": "Output SGST",
+        "side": "credit",
+        "amount": "1800.00"
+       }
+      ]
+     },
+     {
+      "id": "8c369aa2-9164-4b6e-ad37-3136011a2a7a",
+      "date": "2026-12-05",
+      "voucherType": "Reversal",
+      "voucherNo": "CN/26-27/0001",
+      "narration": "Reversal: Return not accepted",
+      "particulars": "dcd8f864-487a-52aa-81dd-35036b56a146",
+      "debit": "59000.00",
+      "credit": null,
+      "cancelled": false,
+      "documentId": "8badedd1-7fd7-463c-a715-b77a45e343f3",
+      "documentStatus": "cancelled",
+      "ours": true,
+      "lines": [
+       {
+        "account": "Sales Returns",
+        "side": "credit",
+        "amount": "50000.00"
+       },
+       {
+        "account": "Output CGST",
+        "side": "credit",
+        "amount": "4500.00"
+       },
+       {
+        "account": "Output SGST",
+        "side": "credit",
+        "amount": "4500.00"
+       },
+       {
+        "account": "Trade Receivables",
+        "side": "debit",
+        "amount": "59000.00"
+       }
+      ]
+     },
+     {
+      "id": "1abfef9e-1e4b-4b5d-8a54-df0245224dca",
+      "date": "2026-12-05",
+      "voucherType": "credit_note",
+      "voucherNo": "CN/26-27/0001",
+      "narration": null,
+      "particulars": "dcd8f864-487a-52aa-81dd-35036b56a146",
+      "debit": null,
+      "credit": "59000.00",
+      "cancelled": true,
+      "documentId": "8badedd1-7fd7-463c-a715-b77a45e343f3",
+      "documentStatus": "cancelled",
+      "ours": true,
+      "lines": [
+       {
+        "account": "Sales Returns",
+        "side": "debit",
+        "amount": "50000.00"
+       },
+       {
+        "account": "Output CGST",
+        "side": "debit",
+        "amount": "4500.00"
+       },
+       {
+        "account": "Output SGST",
+        "side": "debit",
+        "amount": "4500.00"
+       },
+       {
+        "account": "Trade Receivables",
+        "side": "credit",
+        "amount": "59000.00"
+       }
+      ]
+     },
+     {
+      "id": "367bf526-2a42-4140-8883-ae82ad41093f",
+      "date": "2026-12-05",
+      "voucherType": "",
+      "voucherNo": null,
+      "narration": "Being sales booked to Domestic moved to Export",
+      "particulars": "Sales – Domestic",
+      "debit": "1000.00",
+      "credit": null,
+      "cancelled": false,
+      "documentId": null,
+      "documentStatus": null,
+      "ours": true,
+      "lines": [
+       {
+        "account": "Sales – Domestic",
+        "side": "debit",
+        "amount": "1000.00"
+       },
+       {
+        "account": "Sales – Export",
+        "side": "credit",
+        "amount": "1000.00"
+       }
+      ]
+     },
+     {
+      "id": "147d5b8b-4485-4cc6-906f-18086a53afed",
+      "date": "2026-12-04",
+      "voucherType": "goods_returned",
+      "voucherNo": "RN/26-27/0007",
+      "narration": null,
+      "particulars": "Inventory",
+      "debit": "6000.00",
+      "credit": null,
+      "cancelled": false,
+      "documentId": null,
+      "documentStatus": null,
+      "ours": false,
+      "lines": [
+       {
+        "account": "Inventory",
+        "side": "debit",
+        "amount": "6000.00"
+       },
+       {
+        "account": "Cost of Goods Sold",
+        "side": "credit",
+        "amount": "6000.00"
+       }
+      ]
+     },
+     {
+      "id": "2668b1ca-2970-465f-b4df-4bca6b92c4df",
+      "date": "2026-12-03",
+      "voucherType": "goods_issued",
+      "voucherNo": "DC/26-27/0112",
+      "narration": null,
+      "particulars": "Cost of Goods Sold",
+      "debit": "15000.00",
+      "credit": null,
+      "cancelled": false,
+      "documentId": null,
+      "documentStatus": null,
+      "ours": false,
+      "lines": [
+       {
+        "account": "Cost of Goods Sold",
+        "side": "debit",
+        "amount": "15000.00"
+       },
+       {
+        "account": "Inventory",
+        "side": "credit",
+        "amount": "15000.00"
+       }
+      ]
+     },
+     {
+      "id": "a4585203-8e32-4fe8-9934-f2b18726497a",
+      "date": "2026-12-02",
+      "voucherType": "Sales",
+      "voucherNo": "SI/26-27/0004",
+      "narration": "Being goods sold to Ganesh Engineering against SO 0391",
+      "particulars": "dcd8f864-487a-52aa-81dd-35036b56a146",
+      "debit": "590000.00",
+      "credit": null,
+      "cancelled": false,
+      "documentId": "92c94ed5-3f6e-453f-b9b2-0a9e5c7d55c7",
+      "documentStatus": "approved",
+      "ours": true,
+      "lines": [
+       {
+        "account": "Trade Receivables",
+        "side": "debit",
+        "amount": "590000.00"
+       },
+       {
+        "account": "Sales – Domestic",
+        "side": "credit",
+        "amount": "500000.00"
+       },
+       {
+        "account": "Output CGST",
+        "side": "credit",
+        "amount": "45000.00"
+       },
+       {
+        "account": "Output SGST",
+        "side": "credit",
+        "amount": "45000.00"
+       }
+      ]
+     },
+     {
+      "id": "a1b426bc-3ce8-413a-9e90-63019b914fd2",
+      "date": "2026-12-02",
+      "voucherType": "Sales",
+      "voucherNo": "SI/26-27/0003",
+      "narration": "Being goods sold to Ganesh Engineering against SO 0391",
+      "particulars": "dcd8f864-487a-52aa-81dd-35036b56a146",
+      "debit": "590000.00",
+      "credit": null,
+      "cancelled": false,
+      "documentId": "a1d0798b-1d3a-4a1c-a614-1582caa97d2e",
+      "documentStatus": "approved",
+      "ours": true,
+      "lines": [
+       {
+        "account": "Trade Receivables",
+        "side": "debit",
+        "amount": "590000.00"
+       },
+       {
+        "account": "Sales – Domestic",
+        "side": "credit",
+        "amount": "500000.00"
+       },
+       {
+        "account": "Output CGST",
+        "side": "credit",
+        "amount": "45000.00"
+       },
+       {
+        "account": "Output SGST",
+        "side": "credit",
+        "amount": "45000.00"
+       }
+      ]
+     },
+     {
+      "id": "5111d346-66f3-45fc-8204-e510704f2fe9",
+      "date": "2026-12-02",
+      "voucherType": "Reversal",
+      "voucherNo": "SI/26-27/0001",
+      "narration": "Reversal: Wrong rate",
+      "particulars": "dcd8f864-487a-52aa-81dd-35036b56a146",
+      "debit": null,
+      "credit": "590000.00",
+      "cancelled": false,
+      "documentId": "1643f297-65cc-4219-8609-459e56ce7cc9",
+      "documentStatus": "cancelled",
+      "ours": true,
+      "lines": [
+       {
+        "account": "Trade Receivables",
+        "side": "credit",
+        "amount": "590000.00"
+       },
+       {
+        "account": "Sales – Domestic",
+        "side": "debit",
+        "amount": "500000.00"
+       },
+       {
+        "account": "Output CGST",
+        "side": "debit",
+        "amount": "45000.00"
+       },
+       {
+        "account": "Output SGST",
+        "side": "debit",
+        "amount": "45000.00"
+       }
+      ]
+     },
+     {
+      "id": "bc6cc955-d9e4-4d13-8d31-e7cc87d2cf30",
+      "date": "2026-12-02",
+      "voucherType": "goods_issued",
+      "voucherNo": "SI/26-27/0001",
+      "narration": null,
+      "particulars": "Cost of Goods Sold",
+      "debit": "300000.00",
+      "credit": null,
+      "cancelled": false,
+      "documentId": null,
+      "documentStatus": null,
+      "ours": false,
+      "lines": [
+       {
+        "account": "Cost of Goods Sold",
+        "side": "debit",
+        "amount": "300000.00"
+       },
+       {
+        "account": "Inventory",
+        "side": "credit",
+        "amount": "300000.00"
+       }
+      ]
+     },
+     {
+      "id": "475b3e04-db41-46f0-be85-12b17aa4a421",
+      "date": "2026-12-02",
+      "voucherType": "Sales",
+      "voucherNo": "SI/26-27/0001",
+      "narration": "Being goods sold to Ganesh Engineering against SO 0391",
+      "particulars": "dcd8f864-487a-52aa-81dd-35036b56a146",
+      "debit": "590000.00",
+      "credit": null,
+      "cancelled": true,
+      "documentId": "1643f297-65cc-4219-8609-459e56ce7cc9",
+      "documentStatus": "cancelled",
+      "ours": true,
+      "lines": [
+       {
+        "account": "Trade Receivables",
+        "side": "debit",
+        "amount": "590000.00"
+       },
+       {
+        "account": "Sales – Domestic",
+        "side": "credit",
+        "amount": "500000.00"
+       },
+       {
+        "account": "Output CGST",
+        "side": "credit",
+        "amount": "45000.00"
+       },
+       {
+        "account": "Output SGST",
+        "side": "credit",
+        "amount": "45000.00"
+       }
+      ]
+     },
+     {
+      "id": "f4f83052-7e74-45b8-8be5-6aa072738a54",
+      "date": "2026-12-02",
+      "voucherType": "Reversal",
+      "voucherNo": "SI/26-27/0420",
+      "narration": "Reversal: Wrong rate on SI/26-27/0420",
+      "particulars": "dcd8f864-487a-52aa-81dd-35036b56a146",
+      "debit": null,
+      "credit": "590000.00",
+      "cancelled": false,
+      "documentId": null,
+      "documentStatus": null,
+      "ours": true,
+      "lines": [
+       {
+        "account": "Trade Receivables",
+        "side": "credit",
+        "amount": "590000.00"
+       },
+       {
+        "account": "Sales – Domestic",
+        "side": "debit",
+        "amount": "500000.00"
+       },
+       {
+        "account": "Output CGST",
+        "side": "debit",
+        "amount": "45000.00"
+       },
+       {
+        "account": "Output SGST",
+        "side": "debit",
+        "amount": "45000.00"
+       }
+      ]
+     },
+     {
+      "id": "2a6c7e18-be1c-4c84-a252-eb97ac57085a",
+      "date": "2026-12-02",
+      "voucherType": "sales_invoice",
+      "voucherNo": "SI/26-27/0420",
+      "narration": "Being goods sold to Ganesh Engineering against SO 0391",
+      "particulars": "dcd8f864-487a-52aa-81dd-35036b56a146",
+      "debit": "590000.00",
+      "credit": null,
+      "cancelled": true,
+      "documentId": null,
+      "documentStatus": null,
+      "ours": true,
+      "lines": [
+       {
+        "account": "Trade Receivables",
+        "side": "debit",
+        "amount": "590000.00"
+       },
+       {
+        "account": "Sales – Domestic",
+        "side": "credit",
+        "amount": "500000.00"
+       },
+       {
+        "account": "Output CGST",
+        "side": "credit",
+        "amount": "45000.00"
+       },
+       {
+        "account": "Output SGST",
+        "side": "credit",
+        "amount": "45000.00"
+       }
+      ]
+     }
+    ],
+    "nextCursor": null,
+    "from": "GET /accounting-core/books/{id}/entries, then GET /accounting-core/entries/{id} each",
+    "missing": [
+     "Party names (P&C, F-shivaprasad-04): ids shown"
+    ]
+   }
+  },
+  {
+   "n": 16,
+   "what": "Trial Balance as on 31-Dec-2026",
+   "path_kind": "hand",
+   "method": "GET",
+   "path": "/api/reports/trial-balance?asOf=2026-12-31",
+   "body": null,
+   "status": 200,
+   "x_not_served": null,
+   "answer": {
+    "asOf": "2026-12-31",
+    "book_id": "380ae7ba-31e9-56e6-b297-9b36c299561f",
+    "as_of": "2026-12-31",
+    "rows": [
+     {
+      "account_id": "a1468a7e-80e8-57ef-8d95-f8138240ec62",
+      "name": "Cost of Goods Sold",
+      "nature": "expense",
+      "code": null,
+      "group_id": null,
+      "group_name": "ungrouped",
+      "statement_line": null,
+      "active": true,
+      "debit": "9000.00",
+      "credit": null
+     },
+     {
+      "account_id": "acc39f9c-7397-56cb-900e-e19619feb028",
+      "name": "HDFC Bank",
+      "nature": "asset",
+      "code": null,
+      "group_id": null,
+      "group_name": "ungrouped",
+      "statement_line": null,
+      "active": true,
+      "debit": "590000.00",
+      "credit": null
+     },
+     {
+      "account_id": "806019d2-e7d2-5959-90ad-f158d19a0675",
+      "name": "Inventory",
+      "nature": "asset",
+      "code": null,
+      "group_id": null,
+      "group_name": "ungrouped",
+      "statement_line": null,
+      "active": true,
+      "debit": null,
+      "credit": "9000.00"
+     },
+     {
+      "account_id": "aa966ef5-f9f5-59f6-8c35-242ae508baae",
+      "name": "Output CGST",
+      "nature": "liability",
+      "code": null,
+      "group_id": null,
+      "group_name": "ungrouped",
+      "statement_line": null,
+      "active": true,
+      "debit": null,
+      "credit": "135000.00"
+     },
+     {
+      "account_id": "aa88f665-17b5-5222-9bb9-667e83f3ec6c",
+      "name": "Output SGST",
+      "nature": "liability",
+      "code": null,
+      "group_id": null,
+      "group_name": "ungrouped",
+      "statement_line": null,
+      "active": true,
+      "debit": null,
+      "credit": "135000.00"
+     },
+     {
+      "account_id": "4319fa8c-e5fa-5708-add5-a68ba46cc31e",
+      "name": "Sales – Domestic",
+      "nature": "income",
+      "code": null,
+      "group_id": null,
+      "group_name": "ungrouped",
+      "statement_line": null,
+      "active": true,
+      "debit": null,
+      "credit": "1499000.00"
+     },
+     {
+      "account_id": "e64eac07-390b-58bf-bf3f-457e634805c9",
+      "name": "Sales – Export",
+      "nature": "income",
+      "code": null,
+      "group_id": null,
+      "group_name": "ungrouped",
+      "statement_line": null,
+      "active": true,
+      "debit": null,
+      "credit": "1000.00"
+     },
+     {
+      "account_id": "f5ff1990-4be9-51a8-a7d4-0fc99b7add16",
+      "name": "Trade Receivables",
+      "nature": "asset",
+      "code": null,
+      "group_id": null,
+      "group_name": "ungrouped",
+      "statement_line": null,
+      "active": true,
+      "debit": "1180000.00",
+      "credit": null,
+      "parties": [
+       {
+        "name": "dcd8f864-487a-52aa-81dd-35036b56a146",
+        "debit": "1180000.00",
+        "credit": null
+       }
+      ]
+     }
+    ],
+    "total_debit": "1779000.00",
+    "total_credit": "1779000.00",
+    "from": "GET /accounting-core/books/{id}/trial-balance, counterparty-totals",
+    "missing": [
+     "Party names (P&C, F-shivaprasad-04): ids shown"
+    ]
+   }
+  },
+  {
+   "n": 17,
+   "what": "Field marks for the active backend",
+   "path_kind": "hand",
+   "method": "GET",
+   "path": "/api/backend/capabilities",
+   "body": null,
+   "status": 200,
+   "x_not_served": null,
+   "answer": {
+    "backend": "external",
+    "fields": [
+     {
+      "screen": "Company",
+      "field": "Company name, mailing name, address, PAN",
+      "state": "missing",
+      "side": "pnc",
+      "reason": "no route in Shivaprasad's API (main 9f9e1a6): F-shivaprasad-03"
+     },
+     {
+      "screen": "Company",
+      "field": "Our GSTIN and state",
+      "state": "saved",
+      "side": "engine",
+      "reason": "engine tax registration (T1); P&C has no route (F-shivaprasad-03)"
+     },
+     {
+      "screen": "Ledgers (Sundry Debtors)",
+      "field": "The customer list",
+      "state": "missing",
+      "side": "pnc",
+      "reason": "no route in Shivaprasad's API (main 9f9e1a6): F-shivaprasad-04"
+     },
+     {
+      "screen": "F8 Sales",
+      "field": "Party A/c name (pick list)",
+      "state": "missing",
+      "side": "pnc",
+      "reason": "no route in Shivaprasad's API (main 9f9e1a6): F-shivaprasad-04"
+     },
+     {
+      "screen": "F8 Sales · Party Details",
+      "field": "Buyer, mailing name, address, state, GSTIN, PAN",
+      "state": "missing",
+      "side": "pnc",
+      "reason": "no route in Shivaprasad's API (main 9f9e1a6): F-shivaprasad-04"
+     },
+     {
+      "screen": "F8 Sales · Party Details",
+      "field": "GST Registration type",
+      "state": "missing",
+      "side": "pnc",
+      "reason": "F-shivaprasad-02 (null in P&C)"
+     },
+     {
+      "screen": "F8 Sales",
+      "field": "Voucher No. (own series, start 420)",
+      "state": "not_saved",
+      "side": "engine",
+      "reason": "the engine numbers on approve; start 420 refused for 2026-27 (F-aryan-01)"
+     },
+     {
+      "screen": "F8 Sales",
+      "field": "Date, items, quantity, rate, discount, Sales ledger, narration, due date",
+      "state": "saved",
+      "side": "engine"
+     },
+     {
+      "screen": "F8 Sales · Dispatch Details",
+      "field": "Dispatch Doc No., through, destination, carrier, bill of lading, vehicle",
+      "state": "parked",
+      "side": "engine",
+      "reason": "in the engine's details (Aryan's advice; Q-13 on 1.1)"
+     },
+     {
+      "screen": "F8 Sales · e-Way Bill",
+      "field": "e-Way Bill No., mode, vehicle, transporter",
+      "state": "parked",
+      "side": "engine",
+      "reason": "in the engine's details (Aryan's advice; Q-13 on 1.1)"
+     },
+     {
+      "screen": "F8 Sales · Order Details",
+      "field": "Order No(s)., terms of payment, other references, terms of delivery",
+      "state": "parked",
+      "side": "engine",
+      "reason": "in the engine's details (Aryan's advice; Q-13 on 1.1)"
+     },
+     {
+      "screen": "F8 Sales",
+      "field": "Delivery Note No(s). typed on the invoice",
+      "state": "parked",
+      "side": "engine",
+      "reason": "in the engine's details (Aryan's advice; Q-13 on 1.1)"
+     },
+     {
+      "screen": "F8 Sales",
+      "field": "Ship to (consignee)",
+      "state": "parked",
+      "side": "engine",
+      "reason": "open: the engine has ship_to_party_id, P&C has no party read (Q-07, F-shivaprasad-05)"
+     },
+     {
+      "screen": "Alt+F6 Credit Note",
+      "field": "Ledger other than Sales Returns (EV-009 Discount Allowed)",
+      "state": "not_saved",
+      "side": "engine",
+      "reason": "the engine takes no ledger on a credit note line (f98e5ac, extra 13-17): feedback for Aryan"
+     },
+     {
+      "screen": "F11 Features",
+      "field": "Set/Alter GST Rate details, Enable TDS",
+      "state": "not_saved",
+      "side": "app",
+      "reason": "Tally layer: to agree (Bijay)"
+     },
+     {
+      "screen": "F6 Receipt",
+      "field": "Bank Allocations, Voucher No.",
+      "state": "not_saved",
+      "side": "engine",
+      "reason": "no place in the engine yet (E7)"
+     },
+     {
+      "screen": "Ledger",
+      "field": "Under (group), GST details, mailing details, opening balance",
+      "state": "not_saved",
+      "side": "engine",
+      "reason": "groups not mapped to Tally (J-029); others no place yet"
+     }
+    ]
+   }
+  }
+ ]
+}
